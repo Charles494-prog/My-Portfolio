@@ -532,6 +532,7 @@
         edu() { return { start() {}, stop() {} }; },
         certs() { return { start() {}, stop() {} }; },
         award() { return { start() {}, stop() {} }; },
+        mobile() { return { start() {}, stop() {} }; },   // CSS-only animation
     };
     const vizCards = $$('[data-viz]');
     const vizRuns = new Map(vizCards.map((card) => [card, viz[card.dataset.viz](card)]));

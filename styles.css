@@ -796,3 +796,20 @@ code.inline { padding: 0 .3rem; border-radius: 4px; background: var(--surface-2)
 .case-links { margin-top: .9rem; font-size: .9rem; color: var(--muted); }
 .case-links a { color: var(--machine); font-weight: 600; text-decoration: none; }
 .case-links a:hover, .case-links a:focus-visible { text-decoration: underline; }
+
+/* Toolkit: Mobile, testing & DevOps — a phone that re-skins per rank, and a release pipeline */
+.viz-mobile { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px 14px; }
+.mob-phone { width: 58px; height: 112px; border-radius: 12px; padding: 5px; background: #15151f; box-shadow: 0 6px 18px rgba(0,0,0,.18); flex: none; }
+.mob-screen { position: relative; height: 100%; border-radius: 8px; overflow: hidden; background: #f4f4f6; animation: mobTheme 8s steps(1) infinite; }
+.mob-screen i { position: absolute; left: 6px; right: 6px; border-radius: 4px; background: rgba(255,255,255,.75); }
+.mob-bar { top: 6px; height: 8px; background: var(--mob-acc, #9ca3af) !important; }
+.mob-card { top: 20px; height: 30px; }
+.mob-card.s { top: 56px; height: 20px; }
+.mob-nav { bottom: 5px; height: 10px; background: rgba(0,0,0,.12) !important; }
+@keyframes mobTheme {
+  0% { background: #eceef1; --mob-acc: #9ca3af; } 25% { background: #f6efe3; --mob-acc: #cd7f32; }
+  50% { background: #1d2430; --mob-acc: #3b82f6; } 75% { background: #2a2116; --mob-acc: #b8860b; } }
+.mob-pipe { display: flex; flex-direction: column; gap: 6px; font-size: .74rem; font-weight: 600; }
+.mob-pipe span { padding: 3px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); border: 1px solid transparent; animation: mobStep 4s ease infinite; animation-delay: calc(var(--i) * .7s); }
+.mob-pipe span:last-child { color: var(--machine); }
+@keyframes mobStep { 0%, 100% { border-color: transparent; } 15%, 35% { border-color: var(--machine); color: var(--text, inherit); } }
