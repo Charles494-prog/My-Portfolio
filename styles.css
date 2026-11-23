@@ -791,3 +791,8 @@ code.inline { padding: 0 .3rem; border-radius: 4px; background: var(--surface-2)
 .dsh .dsh-bars i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: var(--machine); transform-origin: bottom; animation: grow 5s cubic-bezier(.2,.8,.2,1) infinite; animation-delay: calc(var(--i) * .12s); }
 .dsh .dsh-bars i:last-child { background: var(--human); }
 @keyframes grow { 0% { transform: scaleY(.05); } 20%, 85% { transform: scaleY(1); } 100% { transform: scaleY(.05); } }
+
+/* RepWise case: source + download links */
+.case-links { margin-top: .9rem; font-size: .9rem; color: var(--muted); }
+.case-links a { color: var(--machine); font-weight: 600; text-decoration: none; }
+.case-links a:hover, .case-links a:focus-visible { text-decoration: underline; }
