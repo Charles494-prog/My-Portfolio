@@ -36,7 +36,7 @@
 
 <section class="hello" aria-labelledby="hello-h">
   <p class="q">So, you’re hiring.</p>
-  <h1 id="hello-h">Hi. I’m Charles, and I build software that takes the repetitive work off people’s&nbsp;desks.</h1>
+  <h1 id="hello-h"><span id="greet">Hi.</span> I’m Charles, and I build software that takes the repetitive work off people’s&nbsp;desks.</h1>
   <div class="hello-body">
     <p class="lede">I just finished my BS in Information Technology at FEU Roosevelt Marikina. Since 2023 I’ve been building and running a real records system that an office uses every day, and since 2020 I’ve looked after a church’s network, computers and live broadcasts. I’m looking for my first full-time role in <mark>software development, IT support or networking</mark>.</p>
     <dl class="facts">
@@ -47,13 +47,32 @@
     </dl>
   </div>
   <p class="belief">What I believe: machines won’t replace people. They’re the most reliable tools we’ve ever had. So I give them the counting, checking and copying, and give people their time back for judgment, care, ideas and teaching.</p>
+  <div class="ask">
+    <p class="ask-lead">Short on time? Pick a question and I’ll take you straight to my answer.</p>
+    <div class="ask-list">
+      <button type="button" data-go="why">Why should we hire you?</button>
+      <button type="button" data-go="built">What have you built?</button>
+      <button type="button" data-go="worked">Where have you worked?</button>
+      <button type="button" data-go="how">How do you work?</button>
+      <button type="button" data-go="tools">What can you do?</button>
+      <button type="button" data-go="start">When can you start?</button>
+    </div>
+  </div>
 </section>
 
 <section id="why" class="why" aria-labelledby="why-h">
   <p class="q">Why should we hire you?</p>
   <h2 id="why-h" class="vh">Why hire me</h2>
   <ol class="claims">
-    <li><p>I cut an office’s monthly reporting from <mark>more than 30 days of team work to 1–2 hours</mark> for one person, by automating the reports.</p></li>
+    <li><p>I cut an office’s monthly reporting from <mark>more than 30 days of team work to 1–2 hours</mark> for one person, by automating the reports.</p>
+      <div class="bench" data-state="before">
+        <div class="seg" role="group" aria-label="Compare monthly reporting">
+          <button type="button" data-set="before" aria-pressed="true">Before</button>
+          <button type="button" data-set="after" aria-pressed="false">After</button>
+        </div>
+        <div class="track" aria-hidden="true"><span class="fill"></span></div>
+        <p class="bench-label" aria-live="polite">Before: more than 30 days of manual work for a whole team.</p>
+      </div></li>
     <li><p>I write tests as I go. The records system is checked by <mark>about 500 automated tests</mark> before every change reaches staff.</p></li>
     <li><p>I’ve <mark>led a volunteer tech team since 2020</mark>: the network, the workstations, the weekly live broadcasts, and training every new volunteer.</p></li>
     <li><p>I can organise people, not just code. I was overall organiser of a TEDx-style university event for <mark>400 attendees</mark>: speakers, logistics, AV and program flow.</p></li>
@@ -89,6 +108,56 @@
     </figure>
   </article>
 
+  <div class="demo" id="demo">
+    <div class="demo-head">
+      <h3>Try a small piece of E-Skwela</h3>
+      <p>I wrote this mini version for this page so you can poke at how the real screens behave. Names and numbers are made up.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="E-Skwela demo">
+      <button type="button" role="tab" id="t-att" aria-controls="p-att" aria-selected="true">QR attendance</button>
+      <button type="button" role="tab" id="t-grd" aria-controls="p-grd" aria-selected="false" tabindex="-1">Gradebook</button>
+      <button type="button" role="tab" id="t-gate" aria-controls="p-gate" aria-selected="false" tabindex="-1">Gate pass</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p-att" aria-labelledby="t-att">
+      <p class="hint">Class starts 7:30 AM with a 10-minute grace period. Scan each student’s ID. Then switch the Wi-Fi off and keep scanning: nothing is lost.</p>
+      <div class="att-bar">
+        <button type="button" class="act" id="scanBtn">Scan next ID</button>
+        <button type="button" class="act ghost" id="netBtn" aria-pressed="false">Turn Wi-Fi off</button>
+        <button type="button" class="act ghost" id="attReset">Start over</button>
+      </div>
+      <p class="clock">Time now: <b id="attClock">7:26 AM</b> <span id="netState">Online</span></p>
+      <ul class="roll" id="roll"></ul>
+      <p class="msg" id="attMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="panel" role="tabpanel" id="p-grd" aria-labelledby="t-grd" hidden>
+      <p class="hint">DepEd weights for Junior High Math: written work 40%, performance tasks 40%, quarterly assessment 20%. Drag a score and watch the quarterly grade transmute.</p>
+      <div class="sliders">
+        <label>Written work <output id="o-ww">80</output>%<input type="range" min="0" max="100" value="80" id="r-ww"></label>
+        <label>Performance tasks <output id="o-pt">85</output>%<input type="range" min="0" max="100" value="85" id="r-pt"></label>
+        <label>Quarterly assessment <output id="o-qa">70</output>%<input type="range" min="0" max="100" value="70" id="r-qa"></label>
+      </div>
+      <div class="grade" aria-live="polite">
+        <p>Initial grade <b id="g-init">80.00</b></p>
+        <p class="big">Quarterly grade <b id="g-trans">87</b></p>
+        <p id="g-desc">Very satisfactory</p>
+      </div>
+    </div>
+    <div class="panel" role="tabpanel" id="p-gate" aria-labelledby="t-gate" hidden>
+      <p class="hint">A visitor pass works once. Issue one, scan it at the gate, then try to scan it again.</p>
+      <div class="gate">
+        <svg class="pass" id="passQr" viewBox="0 0 21 21" role="img" aria-label="Sample visitor pass QR code"></svg>
+        <div>
+          <div class="att-bar">
+            <button type="button" class="act" id="issueBtn">Issue a pass</button>
+            <button type="button" class="act ghost" id="gateBtn" disabled>Scan at the gate</button>
+          </div>
+          <p class="msg" id="gateMsg" role="status" aria-live="polite">No pass issued yet.</p>
+          <ol class="log" id="gateLog" aria-label="Gate logbook"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="list">
     <details>
       <summary><span class="name">Records &amp; Reporting Platform</span><span class="what">Production system, confidential</span></summary>
@@ -114,6 +183,12 @@
             <tr><th scope="row">Screens crashing</th><td>2</td><td>0</td></tr>
           </tbody>
         </table>
+        <div class="fast">
+          <label for="mealT">Slide to your last meal of the day: <output id="mealO">7:00 PM</output></label>
+          <input type="range" id="mealT" min="34" max="48" value="38" step="1">
+          <p aria-live="polite" id="fastO">Your usual window, 12:00 PM to 8:00 PM, stays the same tomorrow.</p>
+          <p class="small">RepWise’s late-meal rule on a 16-hour fast: eat after your window closes and tomorrow’s window opens a full fast later, for that day only.</p>
+        </div>
         <p class="result">217 automated tests (100 unit, 117 end-to-end in a real browser), no horizontal overflow on any screen at 320, 390 or 430 px. Ships with 186 exercises, 162 ingredients, 80 Filipino and everyday dishes, and 20 theme looks.</p>
         <p class="stack">JavaScript (ES2022), Capacitor 8, Android and iOS, GitHub Actions CI/CD, Chrome DevTools Protocol, Node test runner, CSS custom properties, Leaflet, local notifications</p>
         <p><a class="go" href="https://repwisedownload.vercel.app/" rel="noopener">Website and download</a> <span class="sep">or</span> <a class="go" href="https://github.com/Charles494-prog/Repwise" rel="noopener">source on GitHub</a> <span class="sep">or</span> <a class="go" href="https://github.com/Charles494-prog/Repwise/releases/latest" rel="noopener">latest release</a></p>
@@ -169,8 +244,13 @@
 <section id="worked" class="worked" aria-labelledby="worked-h">
   <p class="q">Where have you worked?</p>
   <h2 id="worked-h" class="vh">Experience</h2>
+  <div class="scrub">
+    <label for="yr">Drag through the years: <output id="yrO">2026</output></label>
+    <input type="range" id="yr" min="2019" max="2026" value="2026">
+    <p id="yrMsg" aria-live="polite"></p>
+  </div>
   <ol class="jobs">
-    <li>
+    <li data-from="2023" data-to="2026" data-doing="building the records platform">
       <p class="when">2023 – now</p>
       <div>
         <h3>Software Developer <span>Volunteer, Church Secretariat Office</span></h3>
@@ -183,7 +263,7 @@
         </ul>
       </div>
     </li>
-    <li>
+    <li data-from="2025" data-to="2026" data-doing="interning at Nephila">
       <p class="when">Dec 2025 – Apr 2026</p>
       <div>
         <h3>Web Content Developer Intern <span>Nephila Web Technology Inc.</span></h3>
@@ -193,7 +273,7 @@
         </ul>
       </div>
     </li>
-    <li>
+    <li data-from="2020" data-to="2026" data-doing="leading the church tech team">
       <p class="when">2020 – now</p>
       <div>
         <h3>Head of Technical Department <span>Volunteer, Church</span></h3>
@@ -205,7 +285,7 @@
         </ul>
       </div>
     </li>
-    <li>
+    <li data-from="2019" data-to="2026" data-doing="freelance video editing">
       <p class="when">2019 – now</p>
       <div>
         <h3>Freelance Video Editor <span>Gaming creators and film projects</span></h3>
@@ -219,6 +299,8 @@
   <p class="q">How do you work on a project?</p>
   <h2 id="how-h" class="vh">How I work</h2>
   <p class="intro">The same way every time, and it’s a loop, not a straight line.</p>
+  <div class="ring" id="ring" aria-hidden="true"></div>
+  <div class="att-bar loop-ctl"><button type="button" class="act ghost" id="loopPrev">Previous step</button><button type="button" class="act" id="loopNext">Next step</button></div>
   <ol class="loop">
     <li><b>Listen.</b> I sit with the people who do the work, watch where they repeat themselves, and write down every rule in their own words.</li>
     <li><b>Plan.</b> Break the work into small pieces I can finish and show, decide what matters most, list the risks early.</li>
@@ -234,14 +316,22 @@
 <section id="tools" class="tools" aria-labelledby="tools-h">
   <p class="q">What can you actually do?</p>
   <h2 id="tools-h" class="vh">Skills</h2>
+  <div class="seg filter" role="group" aria-label="Show the skills for a role">
+    <span>I’m hiring for</span>
+    <button type="button" data-f="all" aria-pressed="true">Anything</button>
+    <button type="button" data-f="dev" aria-pressed="false">Software development</button>
+    <button type="button" data-f="support" aria-pressed="false">IT support</button>
+    <button type="button" data-f="net" aria-pressed="false">Networking</button>
+    <button type="button" data-f="mobile" aria-pressed="false">Mobile</button>
+  </div>
   <div class="inventory">
-    <p><b>Software.</b> PHP, JavaScript, TypeScript, Python, Rust, Java, SQL, Laravel, React, Node.js, Tauri, Tailwind CSS, WordPress, Shopify, UI/UX design, Batch, PowerShell. I build for desktop, mobile and games.</p>
-    <p><b>Data.</b> MySQL/MariaDB, SQLite, database design, Excel VBA, Power BI, dashboards with Chart.js, data visualisation.</p>
-    <p><b>Networking.</b> LAN design, routers and switches, firewalls, SSH, cybersecurity, cloud computing.</p>
-    <p><b>Linux and virtual machines.</b> Ubuntu, Linux admin, VMs for cloud and security labs, SSH.</p>
-    <p><b>Windows support.</b> Blue-screen analysis with WhoCrashed, clean driver reinstalls with DDU, System Restore, driver troubleshooting, Windows admin, RustDesk remote desktop.</p>
-    <p><b>Mobile, testing and DevOps.</b> Capacitor 8, Android (Gradle, signed APK), iOS builds, offline-first apps, local notifications, Leaflet/OpenStreetMap, GPS tracking, GitHub Actions CI/CD, Vercel, Node.js test runner, Chrome DevTools Protocol, end-to-end UI testing, CSS theming with custom properties, WCAG AA accessibility. One codebase, Android and iPhone, released on every push.</p>
-    <p><b>AV and video.</b> OBS Studio, live streaming over NDI and RTMP, sound systems, Premiere Pro.</p>
+    <p data-tags="dev"><b>Software.</b> PHP, JavaScript, TypeScript, Python, Rust, Java, SQL, Laravel, React, Node.js, Tauri, Tailwind CSS, WordPress, Shopify, UI/UX design, Batch, PowerShell. I build for desktop, mobile and games.</p>
+    <p data-tags="dev support"><b>Data.</b> MySQL/MariaDB, SQLite, database design, Excel VBA, Power BI, dashboards with Chart.js, data visualisation.</p>
+    <p data-tags="net"><b>Networking.</b> LAN design, routers and switches, firewalls, SSH, cybersecurity, cloud computing.</p>
+    <p data-tags="net support"><b>Linux and virtual machines.</b> Ubuntu, Linux admin, VMs for cloud and security labs, SSH.</p>
+    <p data-tags="support"><b>Windows support.</b> Blue-screen analysis with WhoCrashed, clean driver reinstalls with DDU, System Restore, driver troubleshooting, Windows admin, RustDesk remote desktop.</p>
+    <p data-tags="mobile dev"><b>Mobile, testing and DevOps.</b> Capacitor 8, Android (Gradle, signed APK), iOS builds, offline-first apps, local notifications, Leaflet/OpenStreetMap, GPS tracking, GitHub Actions CI/CD, Vercel, Node.js test runner, Chrome DevTools Protocol, end-to-end UI testing, CSS theming with custom properties, WCAG AA accessibility. One codebase, Android and iPhone, released on every push.</p>
+    <p data-tags="support"><b>AV and video.</b> OBS Studio, live streaming over NDI and RTMP, sound systems, Premiere Pro.</p>
   </div>
   <div class="papers">
     <div>
@@ -271,6 +361,12 @@
   <p class="q">Can you go deeper on the technical side?</p>
   <h2 id="deeper-h" class="vh">Technical deep dive</h2>
   <p class="intro">Happily. These are the things I’d love to be asked about in an interview. Open any of them.</p>
+  <div class="idx">
+    <p><b>Why indexes matter, in one click.</b> A toy table of 10,000 members. Find member #7,342:</p>
+    <div class="att-bar"><button type="button" class="act ghost" id="noIdx">Without an index</button><button type="button" class="act" id="withIdx">With an index</button><button type="button" class="act ghost" id="randTopic">Pick a topic for me</button></div>
+    <div class="rows" aria-hidden="true"><span id="idxFill"></span></div>
+    <p id="idxMsg" aria-live="polite">Rows checked: 0</p>
+  </div>
   <div class="topics">
     <details><summary>Systems architecture</summary><dl>
       <dt>Laravel MVC + service layer</dt><dd>Business rules live in focused service classes (report builders, exporters, eligibility, security policy), not in controllers.</dd>
@@ -378,6 +474,12 @@
       <span>GitHub</span>
     </a>
   </div>
+  <form class="draft" id="draft">
+    <p><b>Want to save time?</b> Tell me the role and I’ll start the email for you.</p>
+    <label>Role <select id="dRole"><option>Software developer</option><option>IT support</option><option>Network technician</option><option>Web developer</option><option>Another role</option></select></label>
+    <label>Company <input id="dCo" type="text" autocomplete="organization" placeholder="Your company"></label>
+    <a class="btn solid" id="dGo" href="mailto:formalcharlesandreigalvan@gmail.com">Open the email</a>
+  </form>
   <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
 </section>
 </main>
