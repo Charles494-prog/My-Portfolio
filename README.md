@@ -1,29 +1,17 @@
 # Charles Andrei Galvan · Portfolio
 
-A static, story-style portfolio (HTML, CSS, JavaScript, Three.js). No build step.
-
-Scrolling reads like a story: Prologue → Chapter 1 *What I believe* → Chapter 2 *The proof* (four animated stats)
-→ Chapter 3 *The journey* (vertical or horizontal timeline) → Chapter 4 *How I build* (the development cycle as a quest map)
-→ Chapter 5 *Things I've built* → Chapter 6 *My toolkit* (animated skill cards) → *More stack* (opt-in technical deep dive)
-→ Epilogue (contact). A 3D particle field behind the page reshapes for each chapter. Navigation is the floating dock at the bottom.
+A static portfolio written as an interview: the recruiter's questions sit in the margin in blue-pen serif, the answers beside them. HTML, CSS and a little JavaScript. No build step.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | All the text: edit wording here |
-| `styles.css` | Colours (top of file, `:root`), layout, light/dark theme |
-| `script.js` | Dock, chapter animations, timeline switch, card tilt, copy email, résumé download |
-| `scene.js` | The 3D particle field and its chapter shapes |
-| `vendor/three.module.min.js` | Three.js r160, served with the site (no CDN dependency) |
-| `resume.pdf` | The résumé the "Download résumé" button gives out. Replace it with your own PDF any time (keep the name) |
-| `favicon.svg` | Browser tab icon |
-| `tools/resume.html` | Source of `resume.pdf` (not deployed). Regenerate: `chrome --headless --no-pdf-header-footer --print-to-pdf=resume.pdf tools/resume.html` |
-
-Notes
-- The leadership calendar counts months from January 2020 to today, so "6+ years" updates by itself.
-- If `resume.pdf` is ever missing, the button shows a short "coming soon" message instead of a broken download.
-- Visitors who turn off animations in their device settings get every animation in its finished state.
+| `index.html` | All the text |
+| `styles.css` | Colours (`:root`), layout, light/dark theme |
+| `script.js` | Theme toggle and copy-email button |
+| `img/eskwela-site.webp` | Screenshot of the E-Skwela installation site |
+| `resume.pdf` | The résumé download |
+| `tools/resume.html` | Source of `resume.pdf` (not deployed) |
 
 ## Run it locally
 
