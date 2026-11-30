@@ -230,6 +230,10 @@ function start() {
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         time += dt;
+        // The field belongs to the hero: it fades out as the visitor scrolls on, and stops drawing once gone.
+        const fade = Math.max(0, Math.min(1, 1 - (scrollY - innerHeight * 0.25) / (innerHeight * 0.6)));
+        canvas.style.setProperty('--fade', fade.toFixed(3));
+        if (fade === 0) { if (running) requestAnimationFrame(frame); return; }
         const { i, blend } = scrollState();
         const a = formations[i], b = formations[Math.min(i + 1, formations.length - 1)];
         const pa = positionsFor(a), pb = positionsFor(b);

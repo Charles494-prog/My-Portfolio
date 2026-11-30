@@ -92,7 +92,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 
 /* 3D background */
 #scene { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
-#scene.ready { opacity: 1; }
+#scene.ready { opacity: var(--fade, 1); transition: opacity .25s linear; }
 main { position: relative; z-index: 1; }
 
 /* ---------- Buttons ---------- */
@@ -913,7 +913,7 @@ input[type="range"]:active::-webkit-slider-thumb, input[type="range"]:hover::-we
 .roll li.queued .st::after { content: " (saved, waiting)"; color: var(--muted); font-weight: 400; }
 .msg { min-height: 1.6em; margin-top: 1rem; font-weight: 500; }
 .sliders { display: grid; gap: .6rem; max-width: 30rem; }
-.sliders label, .fast label, .scrub label { display: grid; gap: .1rem; font-weight: 500; }
+.sliders label, .fastbox label, .scrub label { display: grid; gap: .1rem; font-weight: 500; }
 .gradebox { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; }
 .dial { width: 9.5rem; height: 9.5rem; flex: none; }
 .dial circle { fill: none; stroke-width: 10; }
@@ -923,8 +923,8 @@ input[type="range"]:active::-webkit-slider-thumb, input[type="range"]:hover::-we
 .dial text { fill: var(--ink); font: 500 30px var(--serif); text-anchor: middle; dominant-baseline: central; }
 .grade p { margin: 0 0 .25rem; }
 #g-desc { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--machine); }
-.gate { display: grid; gap: 1.3rem; align-items: start; }
-@media (min-width: 600px) { .gate { grid-template-columns: 10rem 1fr; } }
+.gatebox { display: grid; gap: 1.3rem; align-items: start; }
+@media (min-width: 600px) { .gatebox { grid-template-columns: 10rem 1fr; } }
 .passwrap { position: relative; width: 10rem; }
 .pass { width: 10rem; height: 10rem; border-radius: 12px; padding: .45rem; background: #fff; border: 1px solid var(--line); transition: opacity .4s, filter .4s; }
 .pass rect { fill: #17191e; }
@@ -941,12 +941,12 @@ input[type="range"]:active::-webkit-slider-thumb, input[type="range"]:hover::-we
 .log li { animation: rowIn .5s var(--out); }
 
 /* RepWise late-meal clock */
-.fast { margin: 1.2rem 0; padding: 1rem; border-radius: 14px; background: var(--surface-2); display: grid; gap: .6rem; }
-.fast .clockface { width: 100%; max-width: 22rem; height: auto; }
-.fast .day { fill: none; stroke: var(--line); stroke-width: 12; }
-.fast .win { fill: none; stroke: var(--machine); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset .6s var(--out), transform .6s var(--out); transform-origin: 100px 100px; }
-.fast .meal { fill: var(--human); transition: transform .4s var(--out); transform-origin: 100px 100px; }
-.fast .clockface text { fill: var(--muted); font: 500 11px var(--sans); text-anchor: middle; }
+.fastbox { margin: 1.2rem 0; padding: 1rem; border-radius: 14px; background: var(--surface-2); display: grid; gap: .6rem; }
+.fastbox .clockface { width: 100%; max-width: 22rem; height: auto; }
+.fastbox .day { fill: none; stroke: var(--line); stroke-width: 12; }
+.fastbox .win { fill: none; stroke: var(--machine); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset .6s var(--out), transform .6s var(--out); transform-origin: 100px 100px; }
+.fastbox .meal { fill: var(--human); transition: transform .4s var(--out); transform-origin: 100px 100px; }
+.fastbox .clockface text { fill: var(--muted); font: 500 11px var(--sans); text-anchor: middle; }
 .small { font-size: .88rem; color: var(--muted); margin: 0; }
 #fastO { font-weight: 600; }
 
@@ -1001,3 +1001,40 @@ input[type="range"]:active::-webkit-slider-thumb, input[type="range"]:hover::-we
 }
 .shot img { display: block; width: 100%; max-width: 100%; height: auto; } .feature > * { min-width: 0; }
 .js .chapter-title.reveal3d:not(.in) { transform: translateY(18px); }
+
+/* demo layout: sensible minimums, nothing crushed */
+.demo .act, .demo .tabs button, .ask button, .seg button { white-space: nowrap; flex: none; }
+.demo .panel { min-height: 0; }
+.scanner { grid-template-columns: 6.5rem minmax(0, 1fr); }
+.roll li > span:first-child { white-space: nowrap; }
+.roll li { flex-wrap: wrap; }
+.roll .st { margin-left: auto; }
+@media (max-width: 420px) { .scanner { grid-template-columns: 1fr; } .viewfinder { width: 100%; height: 4.5rem; } }
+.gatebox { display: grid; grid-template-columns: 1fr; gap: 1.3rem; align-items: start; }
+@media (min-width: 640px) { .gatebox { grid-template-columns: 10rem minmax(18rem, 1fr); } }
+.gatebox > div:last-child { min-width: 0; }
+.gatebox .msg, .gatebox .log { overflow-wrap: anywhere; }
+.gradebox { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: center; }
+@media (min-width: 640px) { .gradebox { grid-template-columns: auto minmax(14rem, 1fr); } }
+@media (min-width: 1000px) { #p-grd { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(20rem, 1fr); gap: 2rem; align-items: start; } #p-grd[hidden] { display: none; } #p-grd .hint { grid-column: 1 / -1; } }
+.demo { isolation: isolate; }
+/* heading never collides with what follows, before or after the reveal */
+.work .chapter-title { position: relative; z-index: 2; margin-bottom: 0; }
+.eskwela { clear: both; }
+/* project rows: even rhythm on phones */
+.project.row { transform: none !important; margin: 0; }
+.project.row + .project.row { margin-top: 0; }
+.eskwela { margin-top: clamp(4rem, 7vw, 6rem); padding-top: 2rem; border-top: 1px solid var(--line); }
+.feat-title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.epilogue .draft { margin-inline: auto; text-align: left; }
+.sliders label, .fastbox label, .scrub label { display: block; }
+.sliders input, .fastbox input, .scrub input { display: block; }
+@media (max-width: 420px) { .scanner { grid-template-columns: 1fr; } .viewfinder { width: 4.5rem; height: 4.5rem; } .viewfinder .who { display: none; } }
+.fastbox .clockface { max-width: 18rem; }
+.fastbox .clockface text { font: 500 9px var(--sans); }
+@media (min-width: 800px) { .fastbox { grid-template-columns: minmax(16rem, 1fr) 18rem; align-items: center; column-gap: 2rem; } .fastbox .clockface { grid-column: 2; grid-row: 1 / span 4; } }
+html { scroll-padding-bottom: 120px; }
+.project.case { padding-bottom: 2.5rem; margin-bottom: 1rem; }
+main { padding-bottom: 40px; }
+.preview { text-align: left; } .epilogue { padding-bottom: 9rem; }
+.process, .chapter { overflow-x: clip; }
