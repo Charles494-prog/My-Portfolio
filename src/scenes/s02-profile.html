@@ -2,20 +2,11 @@
 <div class="s02-profile">
     <h2 class="sr-only s02-profile__h" id="s02-profile-title">Profile: View Profile</h2>
 
-    <!-- Echo of the chat window from scene 1: it slides aside as the profile loads. -->
-    <div class="s02-chat" aria-hidden="true">
-        <div class="s02-chat__bar"><span class="s02-chat__dot"></span><span>Chat</span></div>
-        <p class="s02-chat__msg"><span class="s02-chat__name">Charles Andrei Galvan</span> Hi. Want to know who I am?</p>
-        <div class="s02-menu" role="presentation">
-            <span class="s02-menu__item s02-menu__item--active">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-                View Profile
-            </span>
-            <span class="s02-menu__item">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
-                Reply
-            </span>
-        </div>
+    <!-- Skeleton loading state (animation only, hidden in static mode). -->
+    <div class="s02-skel" aria-hidden="true">
+        <span class="s02-skel__cover"></span>
+        <span class="s02-skel__row"><span class="s02-skel__av"></span><span class="s02-skel__lines"><i></i><i></i><i></i></span></span>
+        <span class="s02-skel__bio"><i></i><i></i><i></i><i></i></span>
     </div>
 
     <article class="s02-card" aria-labelledby="s02-profile-title">
@@ -23,8 +14,7 @@
             <svg class="s02-cover__lines" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 90 C120 40 220 110 340 60 S520 20 600 50"/><path d="M0 105 C140 70 260 120 380 80 S540 50 600 70"/></svg>
         </div>
         <div class="s02-id">
-            <!-- TODO(open-question): replace monogram with a real profile photo in public/scenes/s02/. -->
-            <div class="s02-avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>
+                        <div class="s02-avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></div>
             <div class="s02-id__text">
                 <p class="s02-name">Charles Andrei Galvan</p>
                 <p class="s02-headline">BS Information Technology graduate. Software, networks and live broadcast.</p>
