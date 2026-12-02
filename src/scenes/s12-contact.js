@@ -1,4 +1,7 @@
-// s12-contact: Contact (feedback items 6, 7).
+// s12-contact: Contact (feedback items 6, 7; Round 4 items 24, 35).
+// Round 4: Part 13 starts on Part 12's exact end (transition 'seamless'): the same desktop, terminal and macOS-style
+// banner. The desktop is cloned from s11b at mount (decorative, inert); the cursor clicks the banner and the chat
+// opens over the dimmed terminal. Only the contact actions are visitor-clickable (data-visitor).
 // Beats: a notification "You have 1 new message" pops in. The cursor clicks it and the chat window opens
 // (same messenger look as Scene 1): typing dots, then Charles: "I'm ready to start right away...", then three
 // action cards: resume.pdf, Copy email, Open Gmail. Item 21: the fake cursor only touches the notification and
@@ -10,6 +13,7 @@ import './s12-contact.css';
 export default {
     id: 's12-contact',
     title: 'Contact: New Message',
+    transition: 'seamless',
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomIn',
@@ -25,7 +29,35 @@ export default {
         const msg = q('.s12-chat__msg');
         const actions = [...stage.querySelectorAll('.s12-chat__action')];
         const copyBtn = q('.s12-chat__copy');
-        const status = q('.s12-chat__status');
+        const status = q('.s12-chat__toast');
+
+        // Desktop backdrop: clone s11b's finished desk, keep terminal + Dock + menu bar, drop its MyTools and banner.
+        const src = document.querySelector('#s11b-trophies .mac-desk');
+        if (src && !wrap.querySelector('.mac-desk')) {
+            const desk = src.cloneNode(true);
+            desk.querySelectorAll('.s11b-tools, .s11b-banner').forEach((el) => el.remove());
+            desk.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
+            desk.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+            ['ssh charles@arch', 'sudo pacman -S mytrophycase', 'mytrophycase']
+                .forEach((t, i) => { const c = desk.querySelectorAll('.s11b-cmd')[i]; if (c) c.textContent = t; });
+            const menuName = desk.querySelector('.s11b-menu-app');
+            if (menuName) menuName.textContent = 'Terminal';
+            desk.querySelector('.s11b-dock-tools')?.classList.remove('is-running');
+            desk.querySelector('.s11b-dock-term')?.classList.add('is-running');
+            const deskTerm = desk.querySelector('.s11b-term');
+            deskTerm?.classList.add('s12-desk-term');
+            [deskTerm, desk.querySelector('.mac-menubar'), desk.querySelector('.mac-dock')].forEach((el) => {
+                if (!el) return;
+                el.setAttribute('aria-hidden', 'true');
+                el.inert = true;
+            });
+            const area = desk.querySelector('.mac-area');
+            area.append(note, chat);
+            wrap.append(desk);
+            wrap.classList.add('has-desk');
+            const tb = deskTerm?.querySelector('.s11b-term__body');
+            if (tb) requestAnimationFrame(() => { tb.scrollTop = tb.scrollHeight; });
+        }
         const resumeLink = q('[data-action="resume"] .s12-chat__card');
         const revealed = [chat, msg, ...actions];
 
@@ -64,28 +96,24 @@ export default {
         const tl = gsap.timeline({ defaults: { immediateRender: false } });
         if (!isStatic) {
             setOpen(false);
-            gsap.set(note, { autoAlpha: 0, y: -30, scale: .95 });
             gsap.set([...revealed, typing], { autoAlpha: 0 });
         }
 
-        // 1. Notification pops in, holds so it can be read.
-        tl.fromTo(note, { autoAlpha: 0, y: -30, scale: .95 }, { autoAlpha: 1, y: 0, scale: 1, duration: .7, ease: 'expo.out' })
-            .to({}, { duration: .6 });
-
-        // 2. Cursor clicks it.
-        tl.add(cursor.enter(note, { from: 'bottom' }))
+        // 1-2. The banner is already up (Part 12 ended on it). Cursor clicks it.
+        tl.to({}, { duration: .3 })
+            .add(cursor.enter(note, { from: 'bottom', duration: .6 }))
             .add(cursor.hover(note, { duration: .3, move: .4 }))
             .add(cursor.click({ onClick: (fwd) => setOpen(fwd) }))
             .add(cursor.exit({ to: 'right', duration: .7 }));
 
         // 3. Chat window opens; typing dots, then the message.
-        tl.fromTo(chat, { autoAlpha: 0, y: 24, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'expo.out' }, '<.1')
+        tl.fromTo(chat, { autoAlpha: 0, y: 24, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'power3.inOut' }, '<.1')
             .fromTo(typing, { autoAlpha: 0, display: 'none' }, { autoAlpha: 1, display: 'flex', duration: .2 })
-            .to({}, { duration: 1 })
+            .to({}, { duration: .8 })
             .fromTo(typing, { autoAlpha: 1, display: 'flex' }, { autoAlpha: 0, display: 'none', duration: .15 })
-            .fromTo(msg, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'expo.out' }, '<')
+            .fromTo(msg, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.inOut', onStart: () => ctx.sound?.play?.('receive') }, '<')
             .to({}, { duration: .5 })
-            .fromTo(actions, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .7, ease: 'expo.out', stagger: .18 });
+            .fromTo(actions, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.inOut', stagger: .12 });
 
         // 4. Hold. The visitor takes it from here (cursor never clicks the actions).
         tl.to({}, { duration: .8 });

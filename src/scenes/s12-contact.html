@@ -2,14 +2,13 @@
 <div class="s12-contact">
     <h2 class="s12-sr" id="s12-contact-title">Contact: New Message</h2>
 
-    <button type="button" class="s12-note" aria-controls="s12-contact-chat" aria-expanded="true">
-        <span class="s12-note__avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-        <span class="s12-note__text">
-            <span class="s12-note__top"><span class="s12-note__app">Messages</span><span class="s12-note__time">now</span></span>
-            <span class="s12-note__title">You have 1 new message</span>
-            <span class="s12-note__from">Charles Andrei Galvan</span>
+    <button type="button" class="mac-banner s12-note" aria-controls="s12-contact-chat" aria-expanded="true">
+        <span class="mac-banner__ico" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+        <span class="mac-banner__text">
+            <span class="mac-banner__top"><span>Messages</span><span>now</span></span>
+            <span class="mac-banner__title">Charles Andrei Galvan</span>
+            <span class="mac-banner__body">You have 1 new message</span>
         </span>
-        <span class="s12-note__badge" aria-hidden="true">1</span>
     </button>
 
     <div class="s12-chat" id="s12-contact-chat" role="region" aria-label="Chat with Charles Andrei Galvan">
@@ -32,7 +31,7 @@
                 <p class="s12-chat__bubble"><span class="s12-sr">Charles: </span>I&rsquo;m ready to start right away. Let&rsquo;s talk about how I can help your team.</p>
             </div>
 
-            <ul class="s12-chat__actions" aria-label="Ways to reach me">
+            <ul class="s12-chat__actions" aria-label="Ways to reach me" data-visitor>
                 <li class="s12-chat__action" data-action="resume">
                     <a class="s12-chat__card" href="/resume.pdf" download="Charles-Andrei-Galvan-resume.pdf">
                         <span class="s12-chat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></span>
@@ -55,7 +54,7 @@
                     </a>
                 </li>
             </ul>
-            <p class="s12-chat__status" role="status" aria-live="polite"></p>
+            <p class="s12-chat__toast" role="status" aria-live="polite"></p>
         </div>
 
         <div class="s12-chat__composer" aria-hidden="true">

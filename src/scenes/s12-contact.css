@@ -3,19 +3,19 @@
 .s12-contact .s12-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .s12-contact img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 
-/* Notification */
-.s12-contact .s12-note { display: flex; align-items: center; gap: var(--space-3); width: min(100%, 24rem); min-height: 64px; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid); color: var(--ink); box-shadow: var(--shadow); font: inherit; text-align: left; cursor: pointer; transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out); }
-.s12-contact .s12-note:hover { transform: translateY(-2px); }
+/* Notification: the shared .mac-banner (s11b-trophies.css); here it is a real button */
+.s12-contact .s12-note { cursor: pointer; transition: transform .25s ease-in-out, background .25s ease-in-out; }
 .s12-contact .s12-note:focus-visible, .s12-contact .s12-chat__card:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-.s12-contact .s12-note__avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; }
-.s12-contact .s12-note__text { display: grid; min-width: 0; flex: 1; line-height: 1.3; }
-.s12-contact .s12-note__top { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); }
-.s12-contact .s12-note__app { font-weight: 600; letter-spacing: .02em; }
-.s12-contact .s12-note__title { font-weight: 600; }
-.s12-contact .s12-note__from { font-size: var(--fs-small); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.s12-contact .s12-note__badge { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; flex: none; border-radius: 999px; background: var(--machine); color: var(--accent-ink); font-size: .75rem; font-weight: 700; }
-.s12-contact.is-open .s12-note { box-shadow: none; background: var(--surface-2); }
-.s12-contact.is-open .s12-note__badge { visibility: hidden; }
+.s12-contact.is-open .s12-note { background: var(--surface-2); box-shadow: none; }
+
+/* Desktop mode (JS): the chat opens over Part 12's desktop and terminal */
+.s12-contact.has-desk { max-width: 80rem; height: 100%; min-height: 0; display: grid; align-content: stretch; justify-items: stretch; }
+.s12-contact.has-desk .s12-desk-term, .s12-contact.has-desk .mac-menubar, .s12-contact.has-desk .mac-dock { pointer-events: none; }
+.s12-contact.has-desk .s12-chat {
+    z-index: 6; justify-self: center; align-self: center; width: min(100%, 30rem); max-height: 100%; min-height: 0;
+}
+.s12-contact.has-desk .s12-chat__thread { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+.s12-contact.has-desk.is-open .s12-desk-term { filter: blur(2px); opacity: .55; transition: filter .4s ease-in-out, opacity .4s ease-in-out; }
 
 /* Chat window */
 .s12-contact .s12-chat { width: 100%; display: grid; grid-template-rows: auto 1fr auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow); overflow: hidden; }
@@ -44,20 +44,20 @@
 .s12-contact .s12-chat__ico { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--machine-soft); color: var(--machine); }
 .s12-contact .s12-chat__what { font-weight: 600; line-height: 1.2; }
 .s12-contact .s12-chat__hint { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
-.s12-contact .s12-chat__status { min-height: 1.3em; margin: 0; padding-left: 36px; font-size: .78rem; color: var(--good); }
+.s12-contact .s12-chat__toast { min-height: 1.3em; margin: 0; padding-left: 36px; font-size: .78rem; color: var(--good); }
 
 .s12-contact .s12-chat__composer { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border-top: 1px solid var(--line); }
 .s12-contact .s12-chat__field { flex: 1; padding: .55rem .9rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .88rem; }
 .s12-contact .s12-chat__send { display: grid; place-items: center; width: 36px; height: 36px; color: var(--machine); }
 
 @media (max-width: 400px) {
-    .s12-contact .s12-chat__actions, .s12-contact .s12-chat__status { padding-left: 0; }
+    .s12-contact .s12-chat__actions, .s12-contact .s12-chat__toast { padding-left: 0; }
     .s12-contact .s12-chat__thread { padding: .75rem; }
 }
 @media (max-height: 700px) {
     .s12-contact .s12-chat__composer, .s12-contact .s12-chat__stamp { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .s12-contact .s12-note { transition: none; }
+    .s12-contact .s12-note, .s12-contact .s12-desk-term { transition: none; }
     .s12-contact .s12-chat__dots i { animation: none; }
 }

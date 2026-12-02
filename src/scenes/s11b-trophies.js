@@ -1,6 +1,8 @@
-// s11b-trophies: Trophy Case (feedback Round 3 item 20). Achievements moved out of the Toolkit window.
-// Beats: the shelves draw in, the case pans across (left to right) as each trophy rises onto its plank,
-// the cursor glides over the CCNA medal, then leaves. All text is real DOM; no 3D (nothing crude to ship).
+// s11b-trophies: Trophy Case (Round 4 item 35).
+// Beats: the cursor closes MyTools; the desktop again; it opens Terminal from the Dock; types `ssh charles@arch`,
+// `sudo pacman -S mytrophycase` (install output), then `mytrophycase`, which prints every achievement. While the
+// terminal is still up, a macOS-style banner slides in ("You have 1 new message"); s12-contact starts on that
+// exact banner (transition 'seamless') and the cursor clicks it there. All text is real DOM; no 3D.
 import './s11b-trophies.css';
 
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
@@ -8,41 +10,100 @@ const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 export default {
     id: 's11b-trophies',
     title: 'Trophy Case',
+    transition: 'seamless', // starts on Part 11's end: MyTools open on the same desktop
     camera: { home: HOME, handoff: 'zoomOut' },
 
     mount(ctx) {
         const { gsap, cursor, stage, isStatic } = ctx;
+        const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
-        const shelves = $$('.s11b-shelf');
-        const items = $$('.s11b-item');
-        const icons = $$('.s11b-icon');
+        const tools = $('.s11b-tools');
+        const toolsClose = $('.s11b-tools__close');
+        const dockTools = $('.s11b-dock-tools');
+        const dockTerm = $('.s11b-dock-term');
+        const menuApp = $('.s11b-menu-app');
+        const term = $('.s11b-term');
+        const body = $('.s11b-term__body');
+        const banner = $('.s11b-banner');
+        const cmds = $$('.s11b-cmd');
+        const full = cmds.map((c) => c.textContent);
+        const lines = $$('.s11b-term__body > *');
+        const barFill = $('.s11b-bar__track b');
         const fr = { immediateRender: false };
-        const apple = 'expo.out';
+        const io = 'power3.inOut';
+        const toBottom = () => { body.scrollTop = body.scrollHeight; };
+        const menu = (name) => () => { menuApp.textContent = name; };
 
         if (!isStatic) {
-            gsap.set(shelves, { '--plank': 0, x: 0 });
-            gsap.set(items, { autoAlpha: 0, y: 24, filter: 'blur(6px)' });
+            cmds.forEach((c) => { c.textContent = ''; });
+            gsap.set(term, { autoAlpha: 0, scale: .9, y: 40 });
+            gsap.set(lines, { autoAlpha: 0 });
+            gsap.set(banner, { autoAlpha: 0, x: 40 });
+            gsap.set(barFill, { scaleX: 0 });
         }
 
-        const tl = gsap.timeline({ defaults: { ease: apple } });
-        // Shelves draw left to right while the case pans right into place (a DOM pan; page text never rides the 3D camera).
-        tl.fromTo(shelves, { '--plank': 0, x: -40 }, { '--plank': 1, x: 0, duration: 1.4, stagger: .2, ease: 'sine.inOut', ...fr }, 0)
-            .fromTo(items, { autoAlpha: 0, y: 24, filter: 'blur(6px)' },
-                { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: .12, ...fr }, .4)
-            .fromTo(icons, { scale: .8 }, { scale: 1, duration: 1.1, stagger: .12, ...fr }, .4);
+        // Typing: a proxy counter writes a growing slice, so scrubbing back un-types cleanly.
+        const type = (i, dur) => {
+            const p = { n: 0 };
+            return gsap.fromTo(p, { n: 0 }, {
+                n: full[i].length, duration: dur, ease: 'none', ...fr,
+                onUpdate: () => { cmds[i].textContent = full[i].slice(0, Math.round(p.n)); toBottom(); },
+            });
+        };
+        const show = (els, gap = .08) => gsap.fromTo(els, { autoAlpha: 0 }, {
+            autoAlpha: 1, duration: .12, stagger: gap, ease: 'power1.inOut', ...fr, onUpdate: toBottom,
+        });
+        const lineOf = (el) => el.closest('.s11b-ln');
+        const [ssh, pac, run] = cmds.map(lineOf);
+        const afterSsh = lines.slice(lines.indexOf(ssh) + 1, lines.indexOf(pac));
+        const afterPac = lines.slice(lines.indexOf(pac) + 1, lines.indexOf(run));
+        const afterRun = lines.slice(lines.indexOf(run) + 1);
 
-        tl.add(cursor.enter({ x: .15, y: 1.1 }, { from: 'bottom' }), '-=.4')
-            .add(cursor.hover(items[1], { move: 1, hold: .7 }))
-            .add(cursor.exit({ to: 'right' }))
-            .to({}, { duration: .4 });
+        const tl = gsap.timeline({ defaults: { ease: io } });
+
+        // 1. Close MyTools.
+        tl.add(cursor.enter({ x: .6, y: .8 }, { from: 'bottom', duration: .6 }), .15)
+            .add(cursor.moveTo(toolsClose, { duration: .7 }))
+            .add(cursor.click({ onClick: (fwd) => { toolsClose.classList.toggle('is-pressed', fwd); dockTools.classList.toggle('is-running', !fwd); } }))
+            .fromTo(tools, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .9, y: 60, duration: .4, ...fr })
+            .call(menu('Finder'), null, '<');
+
+        // 2. Open Terminal from the Dock.
+        tl.add(cursor.hover(dockTerm, { move: .7, hold: .2 }))
+            .add(cursor.click({ onClick: (fwd) => { dockTerm.classList.toggle('is-running', fwd); dockTerm.classList.toggle('is-hover', fwd); } }))
+            .to(dockTerm, { y: -12, duration: .2, yoyo: true, repeat: 1, ease: 'power2.inOut' })
+            .call(menu('Terminal'), null, '<.2')
+            .fromTo(term, { autoAlpha: 0, scale: .9, y: 40 }, { autoAlpha: 1, scale: 1, y: 0, duration: .5, ...fr }, '<.1')
+            .add(cursor.exit({ to: 'right', duration: .5 }), '<')
+            .call(() => dockTerm.classList.remove('is-hover'));
+
+        // 3. ssh, install, run.
+        tl.add(show(ssh, 0)).add(type(0, .7)).add(show(afterSsh), '+=.2')
+            .add(show(pac, 0), '+=.25').add(type(1, 1)).add(show(afterPac.slice(0, -1), .18), '+=.15')
+            .add(show(afterPac.slice(-1), 0))
+            .fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: .7, ease: 'power2.inOut', ...fr })
+            .add(show(run, 0), '+=.25').add(type(2, .5))
+            .add(show(afterRun[0], 0), '+=.2')
+            .fromTo(afterRun[0].children, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: .25, stagger: .09, ...fr, onUpdate: toBottom }, '<')
+            .add(show(afterRun.slice(1), 0));
+
+        // 4. Read time, then the banner slides in while the terminal stays up.
+        tl.to({}, { duration: 1.6 })
+            .fromTo(banner, { autoAlpha: 0, x: 40 }, {
+                autoAlpha: 1, x: 0, duration: .5, ...fr,
+                onStart: () => ctx.sound?.play?.('notify'),
+            })
+            .to({}, { duration: .5 });
 
         return {
             timeline: tl,
             static() {
-                gsap.set(shelves, { '--plank': 1, clearProps: 'transform' });
-                gsap.set([...items, ...icons], { clearProps: 'opacity,visibility,transform,filter' });
+                cmds.forEach((c, i) => { c.textContent = full[i]; });
+                gsap.set([term, ...lines, banner, barFill, ...afterRun[0].children], { clearProps: 'opacity,visibility,transform' });
+                gsap.set(tools, { autoAlpha: 0 });
+                menuApp.textContent = 'Terminal';
             },
-            dispose() {},
+            dispose() { cmds.forEach((c, i) => { c.textContent = full[i]; }); },
         };
     },
 };
