@@ -1,3 +1,21 @@
-/* s04-hire styles. Owned by the s04-hire scene agent. Scope every rule under .s04-hire or #s04-hire. */
-.s04-hire { display: grid; gap: var(--space-4); max-width: 60rem; }
-.s04-hire__todo { color: var(--human); }
+/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire. */
+.s04-hire { display: grid; gap: var(--space-5); width: 100%; max-width: 52rem; margin-inline: auto; }
+.s04-hire__feed { display: grid; gap: var(--space-5); min-width: 0; will-change: transform; }
+.s04-hire__old { display: grid; gap: var(--space-4); }
+.s04-hire__ghost { display: grid; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: var(--hairline, 1px) solid var(--line); }
+.s04-hire__ghost span { display: block; height: .6rem; border-radius: 999px; background: var(--line); }
+.s04-hire__ghost span:first-child { width: 30%; }
+.s04-hire__ghost span:last-child { width: 72%; }
+.s04-hire__post { display: grid; gap: var(--space-4); padding-block: var(--space-4); border-top: var(--hairline, 1px) solid var(--ink); border-bottom: var(--hairline, 1px) solid var(--line); min-width: 0; }
+.s04-hire__meta { display: flex; align-items: center; gap: var(--space-3); font: 500 var(--fs-small)/1.2 var(--sans); color: var(--ink-2); }
+.s04-hire__time { color: var(--muted); }
+.s04-hire__avatar { display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: var(--hairline, 1px) solid var(--line); color: var(--ink-2); font: 600 .75rem/1 var(--sans); letter-spacing: .04em; }
+.s04-hire__avatar--me { background: var(--machine); color: var(--bg); border-color: var(--machine); }
+.s04-hire__q { font-family: var(--serif); font-size: var(--fs-display); line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; margin: 0; }
+.s04-hire__q .s04-hire__ch { display: inline; }
+.s04-hire__actions { display: flex; gap: var(--space-4); color: var(--muted); }
+.s04-hire__comment { display: flex; align-items: flex-start; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--hairline, 1px) solid var(--line); }
+.s04-hire__comment p { margin: 0; font-size: var(--fs-lead); color: var(--ink); line-height: 1.35; }
+.s04-hire__comment strong { display: block; font: 600 var(--fs-small)/1.4 var(--sans); color: var(--ink-2); }
+.s04-hire__reply { font-family: var(--serif); font-style: italic; color: var(--human); }
+@media (max-width: 767px) { .s04-hire__old .s04-hire__ghost:first-child { display: none; } }
