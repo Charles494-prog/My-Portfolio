@@ -10,7 +10,8 @@ export default {
     id: 's03-belief',
     title: 'Belief: Machine vs Human',
     speed: 1.1,
-    transition: 'flyIn',
+    // Round 5 item 40: begins on Part 2's end state (the open profile), then morphs into the My Day tray.
+    continuesFrom: true,
     camera: { home: HOME, handoff: 'zoomIn' },
 
     mount(ctx) {
@@ -33,7 +34,45 @@ export default {
             gsap.set(viewer, { autoAlpha: 0, scale: .2, transformOrigin: '50% 20%' });
             gsap.set([sM, sH], { autoAlpha: 0 });
             gsap.set(bars, { scaleX: 0 });
-            gsap.set(tray, { autoAlpha: 1, scale: 1 });
+            gsap.set(tray, { autoAlpha: 0, scale: 1 });
+        };
+
+        // Opening replica of Part 2's end UI (profile + Intro), laid on <body> at the exact rects s02 left it.
+        // The profile body tilts away in 3D while its avatar flies into the "My Day" ring.
+        const layer = document.createElement('div');
+        layer.className = 's03-belief__from';
+        layer.setAttribute('aria-hidden', 'true');
+        const page = document.createElement('div');
+        const face = document.createElement('div');
+        layer.append(page, face);
+        if (!isStatic) document.body.append(layer);
+        let avR = null;
+        const place = (el, r) => Object.assign(el.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        const onEnter = ({ from } = {}) => {
+            page.replaceChildren(); face.replaceChildren(); avR = null;
+            const pr = from?.rectOf('.s02-profile');
+            const p0 = pr && from.clone('.s02-profile');
+            if (!p0) return;
+            place(page, pr);
+            p0.style.margin = '0';
+            p0.querySelector('.s02-avatar')?.style.setProperty('visibility', 'hidden');
+            page.append(p0);
+            avR = from.rectOf('.s02-avatar');
+            const f0 = avR && from.clone('.s02-avatar');
+            if (!f0) return;
+            place(face, avR);
+            f0.style.margin = '0';
+            // Keep s02's scoped avatar styles by wrapping the clone in a bare .s02-profile shell.
+            const shell = document.createElement('div');
+            shell.className = 's02-profile';
+            shell.style.cssText = 'display:block;width:100%;height:100%;max-width:none;margin:0';
+            shell.append(f0);
+            face.append(shell);
+        };
+        const ringBox = () => {
+            const r = q('.s03-belief__bubble--me .s03-belief__ring');
+            const b = r.getBoundingClientRect();
+            return { cx: b.left + b.width / 2, cy: b.top + b.height / 2, w: r.offsetWidth };
         };
         if (!isStatic) reset();
 
@@ -48,9 +87,20 @@ export default {
         };
 
         const tl = gsap.timeline();
-        tl.fromTo(tray, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .6, ease: E, ...fr }, .1);
+        // Beat 0 (item 40): the profile page tips back in 3D and dissolves; its avatar flies into the ring.
+        tl.addLabel('morph', .25)
+            .fromTo(page, { autoAlpha: 1, rotateX: 0, y: 0, scale: 1 },
+                { autoAlpha: 0, rotateX: 38, y: -40, scale: .9, transformPerspective: 1400, transformOrigin: '50% 0%', duration: 1, ease: E, ...fr }, 'morph')
+            .fromTo(face, { x: 0, y: 0, scale: 1 }, {
+                x: () => (avR ? ringBox().cx - (avR.left + avR.width / 2) : 0),
+                y: () => (avR ? ringBox().cy - (avR.top + avR.height / 2) : 0),
+                scale: () => (avR ? ringBox().w / avR.width : 1), duration: 1.1, ease: E, ...fr,
+            }, 'morph')
+            .fromTo(tray, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, y: 0, duration: .6, ease: E, ...fr }, 'morph+=.55')
+            .fromTo(face, { autoAlpha: 1 }, { autoAlpha: 0, duration: .25, ease: E, ...fr }, 'morph+=1.1')
+            .fromTo(layer, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01, ...fr }, 'morph+=1.36');
         // The cursor taps "My Day".
-        tl.add(cursor.enter({ el: ring, at: [.5, .4] }, { from: 'right', duration: .9, ease: E }), .5)
+        tl.add(cursor.enter({ el: ring, at: [.5, .4] }, { from: 'right', duration: .9, ease: E }), 'morph+=1.2')
             .add(cursor.hover(ring, { hold: .25 }))
             .add(cursor.click())
             .add(director.to({ position: [0, 0, 10.5], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: E }), '<');
@@ -76,11 +126,14 @@ export default {
 
         return {
             timeline: tl,
+            onEnter,
             static() {
+                layer.remove();
                 seen(true);
                 gsap.set(viewer, { autoAlpha: 0 });
                 gsap.set(tray, { clearProps: 'all' });
             },
+            dispose() { layer.remove(); },
         };
     },
 };

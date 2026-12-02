@@ -57,3 +57,9 @@
 
 @media (prefers-reduced-motion: reduce) { .s03-belief__ring, .s03-belief__ring img { animation: none !important; } }
 .is-static .s03-belief__ring, .is-static .s03-belief__ring img { animation: none; }
+
+/* Round 5 item 40: opening replica of Part 2's end state, fixed on <body> above the stage; non-interactive. */
+.s03-belief__from { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.s03-belief__from > div { transform-origin: 50% 50%; }
+.s03-belief__from .s02-profile { width: 100%; height: 100%; }
+.s03-belief__from .s02-avatar { width: 100%; height: 100%; }
