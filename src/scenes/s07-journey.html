@@ -1,7 +1,50 @@
 <!-- s07-journey markup. Owned by the s07-journey scene agent. Inlined into index.html at build time. -->
 <div class="s07-journey">
-    <span class="eyebrow scene-index">Scene 07</span>
-    <h2 class="scene-title" id="s07-journey-title">Journey: 2020 to now</h2>
-    <p class="lead s07-journey__line">A road of light, from volunteer to Tech Lead.</p>
-    <p class="s07-journey__todo eyebrow">Stub. Built in a later phase.</p>
+    <header class="s07-journey__head">
+        <span class="eyebrow scene-index">Journey</span>
+        <h2 class="scene-title" id="s07-journey-title">2020 to now</h2>
+        <p class="lead s07-journey__lead">A road of light, from volunteer to Tech Lead.</p>
+    </header>
+
+    <ol class="s07-road" aria-label="Milestones">
+        <li class="s07-stop" data-stop="2020">
+            <span class="s07-stop__year">2020</span>
+            <span class="s07-stop__text">Joined the church tech volunteer team.</span>
+        </li>
+        <li class="s07-stop s07-stop--small" data-stop="moments">
+            <span class="s07-stop__year">2020&ndash;24</span>
+            <span class="s07-stop__text">Network cabling, workstations, the first live broadcasts, training every new volunteer.</span>
+        </li>
+        <li class="s07-stop s07-stop--big" data-stop="2024">
+            <span class="s07-stop__year">2024</span>
+            <span class="s07-stop__text">Promoted to Tech Lead.</span>
+        </li>
+        <li class="s07-stop" data-stop="present">
+            <span class="s07-stop__year">Now</span>
+            <span class="s07-stop__text s07-stop__quote">&hellip;and we&rsquo;re not done.</span>
+        </li>
+        <li class="s07-stop s07-stop--party" data-stop="party">
+            <span class="s07-stop__year">Stage</span>
+            <span class="s07-stop__text">Overall Organizer of a TEDx-style event. <strong>400 attendees.</strong></span>
+        </li>
+    </ol>
+
+    <aside class="s07-desk" aria-label="Live production desk">
+        <div class="s07-desk__bar">
+            <span class="s07-tally" aria-hidden="true"></span>
+            <span class="s07-desk__live">Live</span>
+            <span class="s07-timecode" aria-label="Timecode">00:00:00:00</span>
+        </div>
+        <ol class="s07-angles" aria-label="Camera angles">
+            <li class="s07-angle" data-angle="1">Cam 1 <span>Wide</span></li>
+            <li class="s07-angle" data-angle="2">Cam 2 <span>Stage</span></li>
+            <li class="s07-angle" data-angle="3">Cam 3 <span>Crowd</span></li>
+        </ol>
+        <div class="s07-mixer" aria-hidden="true">
+            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Mic</span></div>
+            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Band</span></div>
+            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Video</span></div>
+            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Stream</span></div>
+        </div>
+    </aside>
 </div>
