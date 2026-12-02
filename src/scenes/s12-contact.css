@@ -50,7 +50,22 @@
 .s12-contact .s12-chat__field { flex: 1; padding: .55rem .9rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .88rem; }
 .s12-contact .s12-chat__send { display: grid; place-items: center; width: 36px; height: 36px; color: var(--machine); }
 
+/* Item 46: system line + email chip with its own copy button (like Claude's shared-contact line) */
+.s12-contact .s12-chat__mailitem { display: grid; gap: .35rem; margin-bottom: .2rem; }
+.s12-contact .s12-chat__sys { margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
+.s12-contact .s12-chat__mail { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .65rem; padding: .5rem .5rem .5rem .7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-solid); }
+.s12-contact .s12-chat__mail .s12-chat__ico { grid-row: auto; }
+.s12-contact .s12-chat__email { flex: 1 1 10rem; min-width: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; line-height: 1.3; user-select: all; }
+.s12-contact .s12-chat__copy { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .2s ease-in-out, background .2s ease-in-out, color .2s ease-in-out; }
+.s12-contact .s12-chat__copy:hover { border-color: var(--machine); background: var(--machine-soft); }
+.s12-contact .s12-chat__copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.s12-contact .s12-chat__done-ico { display: none; }
+.s12-contact .s12-chat__copy.is-copied { border-color: var(--good); color: var(--good); }
+.s12-contact .s12-chat__copy.is-copied .s12-chat__copy-ico { display: none; }
+.s12-contact .s12-chat__copy.is-copied .s12-chat__done-ico { display: inline; }
+
 @media (max-width: 400px) {
+    .s12-contact .s12-chat__copy { flex: 1 1 100%; justify-content: center; }
     .s12-contact .s12-chat__actions, .s12-contact .s12-chat__toast { padding-left: 0; }
     .s12-contact .s12-chat__thread { padding: .75rem; }
 }
@@ -58,6 +73,6 @@
     .s12-contact .s12-chat__composer, .s12-contact .s12-chat__stamp { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .s12-contact .s12-note, .s12-contact .s12-desk-term { transition: none; }
+    .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact .s12-chat__copy { transition: none; }
     .s12-contact .s12-chat__dots i { animation: none; }
 }

@@ -39,12 +39,17 @@
                         <span class="s12-chat__hint">PDF attachment. Download</span>
                     </a>
                 </li>
-                <li class="s12-chat__action" data-action="copy">
-                    <button type="button" class="s12-chat__card s12-chat__copy" data-email="formalcharlesandreigalvan@gmail.com">
-                        <span class="s12-chat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span>
-                        <span class="s12-chat__what">Copy email</span>
-                        <span class="s12-chat__hint s12-chat__email">formalcharlesandreigalvan@gmail.com</span>
-                    </button>
+                <li class="s12-chat__action s12-chat__mailitem" data-action="copy">
+                    <p class="s12-chat__sys">Charles Andrei Galvan has sent his email address</p>
+                    <div class="s12-chat__mail">
+                        <span class="s12-chat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                        <span class="s12-chat__email" id="s12-email">formalcharlesandreigalvan@gmail.com</span>
+                        <button type="button" class="s12-chat__copy" data-email="formalcharlesandreigalvan@gmail.com" aria-describedby="s12-email">
+                            <svg class="s12-chat__copy-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                            <svg class="s12-chat__done-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            <span class="s12-chat__copy-label">Copy email address</span>
+                        </button>
+                    </div>
                 </li>
                 <li class="s12-chat__action" data-action="gmail">
                     <a class="s12-chat__card" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=formalcharlesandreigalvan%40gmail.com&amp;su=Let%27s%20talk" target="_blank" rel="noopener">

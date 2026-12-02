@@ -1,4 +1,4 @@
-// s12-contact: Contact (feedback items 6, 7; Round 4 items 24, 35).
+// s12-contact: Contact (feedback items 6, 7; Round 4 items 24, 35; Round 6 item 46: system line + email chip with Copy button).
 // Round 4: Part 13 starts on Part 12's exact end (transition 'seamless'): the same desktop, terminal and macOS-style
 // banner. The desktop is cloned from s11b at mount (decorative, inert); the cursor clicks the banner and the chat
 // opens over the dimmed terminal. Only the contact actions are visitor-clickable (data-visitor).
@@ -77,13 +77,22 @@ export default {
             clearTimeout(statusTimer);
             statusTimer = setTimeout(() => { status.textContent = ''; }, 5000);
         };
+        const label = copyBtn.querySelector('.s12-chat__copy-label');
+        let copiedTimer = 0;
+        const markCopied = () => {
+            copyBtn.classList.add('is-copied');
+            label.textContent = 'Copied';
+            clearTimeout(copiedTimer);
+            copiedTimer = setTimeout(() => { copyBtn.classList.remove('is-copied'); label.textContent = 'Copy email address'; }, 2500);
+        };
         const onCopy = async () => {
             try {
                 await navigator.clipboard.writeText(copyBtn.dataset.email);
-                say('Email copied. Paste it anywhere.');
+                markCopied();
+                say('Email address copied. Paste it anywhere.');
             } catch {
                 const range = document.createRange();
-                range.selectNodeContents(copyBtn.querySelector('.s12-chat__email'));
+                range.selectNodeContents(q('.s12-chat__email'));
                 const sel = window.getSelection();
                 sel.removeAllRanges();
                 sel.addRange(range);
@@ -130,6 +139,7 @@ export default {
                 note.removeEventListener('click', onNote);
                 copyBtn.removeEventListener('click', onCopy);
                 clearTimeout(statusTimer);
+                clearTimeout(copiedTimer);
                 clearInline();
                 setOpen(true);
             },
