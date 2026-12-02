@@ -38,7 +38,6 @@
 .s12-contact .s12-chat__dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes s12-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
 
-.s12-contact .s12-chat__toast { order: 100; min-height: 1.3em; margin: 0; padding-left: 36px; font-size: .78rem; color: var(--muted); }
 .s12-contact .s12-chat__typing { order: 99; }
 
 /* Item 58: real Messenger bubbles. Grouped incoming run: tight gaps, tail corner only on the last. */
@@ -47,7 +46,7 @@
 .s12-contact a.s12-chat__bubble { text-decoration: none; color: var(--ink); cursor: pointer; transition: background .2s var(--ease-spring), transform .2s var(--ease-spring); }
 .s12-contact a.s12-chat__bubble:hover { background: var(--line); }
 .s12-contact a.s12-chat__bubble:active { transform: scale(.97); }
-.s12-contact .s12-chat__bubble:focus-visible, .s12-contact .s12-chat__email:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.s12-contact .s12-chat__bubble:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* File attachment */
 .s12-contact .s12-chat__file { display: flex; align-items: center; gap: .65rem; min-height: 56px; padding: .55rem 1rem .55rem .6rem; }
@@ -56,26 +55,8 @@
 .s12-contact .s12-chat__file-name { font-weight: 600; }
 .s12-contact .s12-chat__file-size { font-size: .78rem; color: var(--muted); }
 
-/* Shared link preview (article card) */
-.s12-contact .s12-chat__link { display: grid; width: min(16rem, 80%); padding: 0; overflow: hidden; }
-.s12-contact .s12-chat__thumb { display: grid; place-items: center; aspect-ratio: 1.91 / 1; background: var(--surface-solid); color: var(--ink); border-bottom: 1px solid var(--line); }
-.s12-contact .s12-chat__link-text { display: grid; gap: .1rem; padding: .55rem .85rem .65rem; line-height: 1.3; }
-.s12-contact .s12-chat__link-title { font-weight: 600; }
-.s12-contact .s12-chat__link-domain { font-size: .78rem; color: var(--muted); }
-
-/* Email text bubble + Messenger-style hover action */
-.s12-contact .s12-chat__email { display: inline-block; min-height: 24px; color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-.s12-contact .s12-chat__copy { display: grid; place-items: center; width: 44px; height: 44px; flex: none; align-self: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: background .2s var(--ease-spring), color .2s var(--ease-spring); }
-.s12-contact .s12-chat__copy:hover { background: var(--surface-2); color: var(--ink); }
-.s12-contact .s12-chat__copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.s12-contact .s12-chat__done-ico { display: none; }
-.s12-contact .s12-chat__copy.is-copied { color: var(--good); }
-.s12-contact .s12-chat__copy.is-copied .s12-chat__copy-ico { display: none; }
-.s12-contact .s12-chat__copy.is-copied .s12-chat__done-ico { display: block; }
-@media (hover: hover) and (pointer: fine) {
-    .s12-contact [data-action="copy"] .s12-chat__copy { opacity: .55; }
-    .s12-contact [data-action="copy"]:hover .s12-chat__copy, .s12-contact .s12-chat__copy:focus-visible, .s12-contact .s12-chat__copy.is-copied { opacity: 1; }
-}
+/* Item 60: links & contact bubble (styles in contact-links.css); hover matches the other bubbles. */
+.s12-contact .cl-links:hover { background: var(--line); }
 
 .s12-contact .s12-chat__composer { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border-top: 1px solid var(--line); }
 .s12-contact .s12-chat__field { flex: 1; padding: .55rem .9rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .88rem; }
@@ -89,6 +70,6 @@
     .s12-contact .s12-chat__composer, .s12-contact .s12-chat__stamp { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact .s12-chat__copy, .s12-contact a.s12-chat__bubble { transition: none; }
+    .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact a.s12-chat__bubble { transition: none; }
     .s12-contact .s12-chat__dots i { animation: none; }
 }

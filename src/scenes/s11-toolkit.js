@@ -3,7 +3,7 @@
 // opt-in Tech Stack button. Achievements live in s11b-trophies (terminal).
 // TODO(open-question): star ratings in s11-toolkit.html are placeholders (only Software = 5 is from the storyboard).
 import './s11-toolkit.css';
-import { socialItems, linkPreviewHTML, contactCardHTML } from './contact-links.js';
+import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
@@ -23,11 +23,10 @@ export default {
         const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
 
-        // Item 59: Messages window gets the shared socials + contact card (same links as Part 13).
+        // Item 60: Messages window gets the same "links & contact" bubble as Part 13; it opens the shared popup.
         const msgBox = $('#s11-w-chat .s11-msgs');
-        if (msgBox && !msgBox.querySelector('.cl-card')) {
-            msgBox.insertAdjacentHTML('beforeend', socialItems().map((i) => linkPreviewHTML(i)).join('') + contactCardHTML());
-        }
+        if (msgBox && !msgBox.querySelector('[data-cl-open]')) msgBox.insertAdjacentHTML('beforeend', linksBubbleHTML());
+        const unbindPopup = msgBox ? bindContactPopup(msgBox) : () => {};
 
         // ---------- DOM: stars (meaning lives in aria-label; these are the visuals) ----------
         $$('.s11-stars').forEach((el) => {
@@ -265,6 +264,7 @@ export default {
             },
             dispose() {
                 offFrame();
+                unbindPopup();
                 ghost.remove();
                 toolsBtn.removeEventListener('click', onTools);
                 dockBtns.forEach((b) => b.removeEventListener('click', onDock));

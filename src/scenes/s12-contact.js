@@ -4,12 +4,13 @@
 // opens over the dimmed terminal. Only the contact actions are visitor-clickable (data-visitor).
 // Beats: a notification "You have 1 new message" pops in. The cursor clicks it and the chat window opens
 // (same messenger look as Scene 1): typing dots, then Charles: "I'm ready to start right away...", then three
-// action cards: resume.pdf, Copy email, Open Gmail. Item 21: the fake cursor only touches the notification and
+// resume.pdf and one "links & contact" bubble that opens the
+// shared contact popup (item 60). Item 21: the fake cursor only touches the notification and
 // leaves before the actions appear; the visitor clicks the actions themselves.
 // No 3D here: the chat window owns the screen and nothing may cover its text.
 // End state: notification read, chat open, all actions visible.
 import './s12-contact.css';
-import { socialItems, linkPreviewHTML, contactCardHTML } from './contact-links.js';
+import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 export default {
@@ -28,17 +29,14 @@ export default {
         const note = q('.s12-note');
         const chat = q('.s12-chat');
         const typing = q('.s12-chat__typing');
-        // Item 59: socials + contact card as incoming Messenger rows, appended after the email bubble.
+        // Item 60: one "links & contact" bubble after the resume; it opens the shared popup (contact-links.js).
         const thread = q('.s12-chat__thread');
-        if (thread && !thread.querySelector('[data-action="social"]')) {
+        if (thread && !thread.querySelector('[data-action="links"]')) {
             const mini = '<span class="s12-chat__mini" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>';
-            const rows = [...socialItems().map((i) => linkPreviewHTML(i)), contactCardHTML()]
-                .map((b) => `<div class="s12-chat__row s12-chat__msg" data-action="social">${mini}${b}</div>`).join('');
-            q('.s12-chat__toast').insertAdjacentHTML('beforebegin', rows);
+            thread.insertAdjacentHTML('beforeend', `<div class="s12-chat__row s12-chat__msg" data-action="links">${mini}${linksBubbleHTML()}</div>`);
         }
+        const unbindPopup = bindContactPopup(thread);
         const msgs = [...stage.querySelectorAll('.s12-chat__msg')];
-        const copyBtn = q('.s12-chat__copy');
-        const status = q('.s12-chat__toast');
 
         // Desktop backdrop: clone s11b's finished desk, keep terminal + Dock + menu bar, drop its MyTools and banner.
         const src = document.querySelector('#s11b-trophies .mac-desk');
@@ -80,35 +78,7 @@ export default {
             gsap.set(typing, { display: 'none' });
             resumeLink?.focus({ preventScroll: true });
         };
-        let statusTimer = 0;
-        const say = (text) => {
-            status.textContent = text;
-            clearTimeout(statusTimer);
-            statusTimer = setTimeout(() => { status.textContent = ''; }, 5000);
-        };
-        let copiedTimer = 0;
-        const markCopied = () => {
-            copyBtn.classList.add('is-copied');
-            copyBtn.setAttribute('aria-label', 'Copied');
-            clearTimeout(copiedTimer);
-            copiedTimer = setTimeout(() => { copyBtn.classList.remove('is-copied'); copyBtn.setAttribute('aria-label', 'Copy email address'); }, 2500);
-        };
-        const onCopy = async () => {
-            try {
-                await navigator.clipboard.writeText(copyBtn.dataset.email);
-                markCopied();
-                say('Copied.');
-            } catch {
-                const range = document.createRange();
-                range.selectNodeContents(q('.s12-chat__email'));
-                const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
-                say('Press Ctrl+C (or Cmd+C) to copy the selected email.');
-            }
-        };
         note.addEventListener('click', onNote);
-        copyBtn.addEventListener('click', onCopy);
 
         const tl = gsap.timeline({ defaults: { immediateRender: false } });
         if (!isStatic) {
@@ -165,9 +135,7 @@ export default {
             static() { setOpen(true); clearInline(); },
             dispose() {
                 note.removeEventListener('click', onNote);
-                copyBtn.removeEventListener('click', onCopy);
-                clearTimeout(statusTimer);
-                clearTimeout(copiedTimer);
+                unbindPopup();
                 clearInline();
                 setOpen(true);
             },
