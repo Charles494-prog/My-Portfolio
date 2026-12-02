@@ -1,7 +1,50 @@
 <!-- s02-profile markup. Owned by the s02-profile scene agent. Inlined into index.html at build time. -->
 <div class="s02-profile">
-    <span class="eyebrow scene-index">Scene 02</span>
-    <h2 class="scene-title" id="s02-profile-title">Profile: View Profile</h2>
-    <p class="lead s02-profile__line">The chat slides aside and a profile loads.</p>
-    <p class="s02-profile__todo eyebrow">Stub. Built in a later phase.</p>
+    <h2 class="sr-only s02-profile__h" id="s02-profile-title">Profile: View Profile</h2>
+
+    <!-- Echo of the chat window from scene 1: it slides aside as the profile loads. -->
+    <div class="s02-chat" aria-hidden="true">
+        <div class="s02-chat__bar"><span class="s02-chat__dot"></span><span>Chat</span></div>
+        <p class="s02-chat__msg"><span class="s02-chat__name">Charles Andrei Galvan</span> Hi. Want to know who I am?</p>
+        <div class="s02-menu" role="presentation">
+            <span class="s02-menu__item s02-menu__item--active">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                View Profile
+            </span>
+            <span class="s02-menu__item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
+                Reply
+            </span>
+        </div>
+    </div>
+
+    <article class="s02-card" aria-labelledby="s02-profile-title">
+        <div class="s02-cover" aria-hidden="true">
+            <svg class="s02-cover__lines" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 90 C120 40 220 110 340 60 S520 20 600 50"/><path d="M0 105 C140 70 260 120 380 80 S540 50 600 70"/></svg>
+        </div>
+        <div class="s02-id">
+            <!-- TODO(open-question): replace monogram with a real profile photo in public/scenes/s02/. -->
+            <div class="s02-avatar" aria-hidden="true"><span>CG</span></div>
+            <div class="s02-id__text">
+                <p class="s02-name">Charles Andrei Galvan</p>
+                <p class="s02-headline">BS Information Technology graduate. Software, networks and live broadcast.</p>
+                <ul class="s02-meta">
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Metro Manila, Philippines</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>BS Information Technology</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Open to entry-level roles</li>
+                </ul>
+            </div>
+        </div>
+        <div class="s02-tabs" aria-hidden="true"><span class="is-on">About</span><span>Posts</span><span>Work</span></div>
+    </article>
+
+    <blockquote class="s02-bio">
+        <p>
+            <span class="s02-line">I don’t believe machines will replace people.</span>
+            <span class="s02-line">I believe they are the most reliable tools we have ever had.</span>
+            <span class="s02-line">So I give them the repetitive work, the counting and checking and copying,</span>
+            <span class="s02-line">and give people their time back for the work that really matters.</span>
+        </p>
+        <footer class="s02-sign">Charles</footer>
+    </blockquote>
 </div>
