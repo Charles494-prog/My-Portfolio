@@ -4,10 +4,12 @@
 // settles into the full list. Two film strips of frames run up the sides in 3D, tied to the roll.
 // End state: the complete list, all entries at full opacity (what static mode / Next mid-scene shows).
 import './s08-credits.css';
+import { createReplica } from './s06-tests.replica.js';
 
 export default {
     id: 's08-credits',
     title: 'Where I have worked',
+    continuesFrom: true, // Round 5 item 40: begins on Part 7's end frame, which becomes a film frame and rolls up
     camera: {
         home: { position: [0, 0, 16], target: [0, 0, 0], fov: 40 },
         handoff: 'cut', // a hard cut to black suits end credits
@@ -129,6 +131,15 @@ export default {
             .fromTo(fin, { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, ease: 'power2.out' }, 'settle+=.8')
             .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: 'power2.inOut' }), 'settle');
 
+        // Beat 0 (Round 5 item 40): Part 7's end frame (the lit stage) is on screen at progress 0. It shrinks into
+        // a single film frame and rolls up and away over the dark curtain, and the credits begin.
+        const rep = createReplica(ctx, 's08-replica');
+        const MORPH = 1.2;
+        tl.shiftChildren(MORPH, true);
+        tl.fromTo(rep.plate, { scale: 1, yPercent: 0, rotationX: 0 }, { scale: .4, rotationX: -10, duration: .55, ease: 'power2.inOut' }, 0)
+            .fromTo(rep.plate, { yPercent: 0, rotationX: -10 }, { yPercent: -190, rotationX: -18, duration: .65, ease: 'power2.inOut' }, .55)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ease: 'power2.inOut' }, MORPH - .3);
+
         // Layout-dependent values (roll offsets) must be re-measured when the viewport changes.
         let rt = 0;
         const onResize = () => {
@@ -141,12 +152,15 @@ export default {
 
         return {
             timeline: tl,
+            onEnter({ from }) { rep.build(from); },
             static() {
+                gsap.set(rep.wrap, { autoAlpha: 0 });
                 // Plain flow: nothing clipped, nothing scaled, film black gone.
                 clearInline();
             },
             dispose() {
                 window.removeEventListener('resize', onResize);
+                rep.dispose();
                 clearTimeout(rt);
                 offTheme();
                 strips.forEach((g) => scene.remove(g));

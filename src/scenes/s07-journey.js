@@ -8,6 +8,7 @@
 // three camera angles, LIVE timecode + red tally light, a camera rig orbiting the stage.
 // End state: every milestone listed, desk live on Cam 1, stage lit. Static mode shows the same.
 import './s07-journey.css';
+import { createReplica } from './s06-tests.replica.js';
 
 const ROAD_START = 6;
 const ROAD_LEN = 66;
@@ -17,6 +18,7 @@ const CROWD = 400; // storyboard: "a crowd made of 400 small dots"
 export default {
     id: 's07-journey',
     title: 'Journey: 2020 to now',
+    continuesFrom: true, // Round 5 item 40: begins on Part 6's end frame, which tips down into the road
     speed: 1.8,                  // 22.8 timeline units -> about 12.7 s of real time
     camera: {
         home: { position: [0, 3.2, 14], target: [0, 0, -6], fov: 45 },
@@ -285,6 +287,15 @@ export default {
             .add(director.to(cam1, { duration: 1, ease: 'power2.inOut' }))
             .to({}, { duration: .4 }); // hold the finished frame
 
+        // Beat 0 (Round 5 item 40): Part 6's end frame (the wall of 500 passing tests) is on screen at progress 0.
+        // It tips back on its bottom edge and lies down, becoming the road this part travels along.
+        const rep = createReplica(ctx, 's07-replica');
+        const MORPH = 1.3;
+        tl.shiftChildren(MORPH, true);
+        tl.fromTo(rep.plate, { rotationX: 0, yPercent: 0, scale: 1, transformOrigin: '50% 100%' },
+            { rotationX: 76, yPercent: 14, scale: .92, duration: MORPH, ease: 'power2.inOut', immediateRender: false }, 0)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: 'power2.inOut', immediateRender: false }, MORPH - .45);
+
         const showEnd = () => {
             gsap.set([...hidden, desk], { autoAlpha: 1, y: 0 });
             knobs.forEach((k, i) => gsap.set(k, { bottom: knobTo[i] }));
@@ -296,8 +307,10 @@ export default {
             timeline: tl,
             scrub: true,            // item 31: the visitor scrolls through 2020 to now
             scrubDistance: 3200,
-            static: showEnd,
+            static() { showEnd(); gsap.set(rep.wrap, { autoAlpha: 0 }); },
+            onEnter({ from }) { rep.build(from); },
             dispose() {
+                rep.dispose();
                 offFrame(); offTheme();
                 tl.kill();
                 scene.remove(root);

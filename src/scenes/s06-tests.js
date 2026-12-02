@@ -4,6 +4,7 @@
 // (one InstancedMesh) -> a scan line sweeps, failing tiles flash red then turn green one by one while the
 // counter climbs to 500 of 500 passing -> copy lands, end line. End state: copy + counter at 500 (static too).
 import './s06-tests.css';
+import { createReplica } from './s06-tests.replica.js';
 
 const COLS = 25;
 const ROWS = 20;
@@ -14,6 +15,7 @@ const SCAN_END = .55;  // share of the sweep progress spent scanning; the rest f
 export default {
     id: 's06-tests',
     title: 'Proof B: 500 tests',
+    continuesFrom: true, // Round 5 item 40: begins on Part 5's end frame, which sinks into the test machine
     camera: {
         home: { position: [0, 0, 16], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomOut',
@@ -132,6 +134,7 @@ export default {
         const close = { position: [isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 5], target: [isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 0], fov: 40 };
         const ws = isMobile ? .5 : .78;
         const tl = gsap.timeline();
+        const rep = createReplica(ctx, 's06-replica');
 
         // Beat 1: boot screen loads, then a red Critical error takes over; camera shakes.
         tl.add(director.to(close, { duration: .3, ease: 'power3.inOut' }))
@@ -164,6 +167,15 @@ export default {
         // Beat 4: scan line sweeps; failing tiles flash red, then turn green one by one; counter climbs to 500.
         tl.fromTo(sweep, { p: 0 }, { p: 1, duration: 3, ease: 'none', onUpdate: paint, ...F }, 'reveal+=1.2');
 
+        // Beat 0 (Round 5 item 40): Part 5's end frame is on screen at progress 0. It shrinks into the test rig:
+        // pushed back and turned in 3D as the boot screen rises in front of it, so the report is "run through tests".
+        const MORPH = 1.1;
+        tl.shiftChildren(MORPH, true);
+        tl.fromTo(rep.plate, { scale: 1, rotationY: 0, rotationX: 0, z: 0, borderRadius: 0 },
+            { scale: .34, rotationY: -22, rotationX: 8, z: -260, borderRadius: 12, duration: MORPH, ease: 'power2.inOut', ...F }, 0)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: 'power2.inOut', ...F }, MORPH - .4)
+            .fromTo(boot, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: .6, ease: 'power2.inOut', ...F }, MORPH - .5);
+
         // Beat 5: text lands, then the end line.
         tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', ...F }, '>-.2')
             .fromTo(end, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', ...F }, '>+.2')
@@ -171,13 +183,15 @@ export default {
 
         return {
             timeline: tl,
+            onEnter({ from }) { rep.build(from); },
             static() {
+                gsap.set(rep.wrap, { autoAlpha: 0 });
                 gsap.set([...heading, count, meter, line, end, copy], { clearProps: 'all' });
                 countEl.textContent = String(N);
                 meterFill.style.transform = 'scaleX(1)';
             },
             dispose() {
-                offFrame(); offTheme();
+                offFrame(); offTheme(); rep.dispose();
                 wall.remove(tiles, scan);
                 scene.remove(wall);
                 tiles.dispose(); tileGeo.dispose(); tileMat.dispose(); scanGeo.dispose(); scanMat.dispose();

@@ -41,3 +41,6 @@
 /* Static mode: the boot overlay is story decoration only; the copy is the full end state. */
 .is-static .s06-tests { height: auto; }
 .is-static .s06-tests .s06-boot { display: none; }
+
+/* Round 5 item 40: Part 5's end frame, shrinking into the test rig (see s06-tests.replica.js). */
+.s06-replica .replica__plate { box-shadow: var(--shadow); outline: var(--hairline); }

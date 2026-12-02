@@ -87,3 +87,6 @@
 }
 /* Static mode: plain flow, nothing clipped. */
 .is-static #s08-credits .s08-credits__window,
+
+/* Round 5 item 40: Part 7's end frame, becoming a film frame (see s06-tests.replica.js). */
+.s08-replica .replica__plate { outline: 2px solid var(--machine); }
