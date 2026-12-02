@@ -1,12 +1,11 @@
 // s04-hire: Why should we hire you? Owned by the s04-hire scene agent (see docs/SCENE-CONTRACT.md).
-// Storyboard: the feed scrolls up, a new post types itself, my comment lands, then the feed
+// Storyboard: the feed slides up, a new post types itself, my comment lands, then the feed
 // swipes sideways into the dashboard (s05) like switching apps.
 import './s04-hire.css';
 
 export default {
     id: 's04-hire',
     title: 'Why should we hire you?',
-    length: 3,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
         handoff: 'push',
@@ -57,7 +56,7 @@ export default {
         const F = { immediateRender: false };
         const tl = gsap.timeline();
 
-        // Beat 1: the feed scrolls up, the new post arrives.
+        // Beat 1: the feed slides up, the new post arrives.
         tl.fromTo(old, { y: 0, autoAlpha: 1 }, { y: -40, autoAlpha: .35, duration: 1, ease: 'power2.inOut', ...F }, 0)
             .fromTo(column.position, { y: 4 }, { y: 4 + 1.6 * 2, duration: 1, ease: 'power2.inOut', ...F }, 0)
             .fromTo(post, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, ease: 'power2.out', ...F }, .3)
@@ -81,7 +80,7 @@ export default {
 
         return {
             timeline: tl,
-            // Static mode (Skip animation / reduced motion / no WebGL): the timeline sits at its end,
+            // Static mode (reduced motion / no WebGL): the timeline sits at its end,
             // where the feed has swiped away. Put the finished post back so the layout reads.
             static() {
                 gsap.set([feed, post, comment, reply, ...chars], { clearProps: 'all' });

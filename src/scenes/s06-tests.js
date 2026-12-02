@@ -14,7 +14,6 @@ const SCAN_END = .55;  // share of the sweep progress spent scanning; the rest f
 export default {
     id: 's06-tests',
     title: 'Proof B: 500 tests',
-    length: 4,
     camera: {
         home: { position: [0, 0, 16], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomOut',

@@ -10,7 +10,6 @@ const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 export default {
     id: 's11-toolkit',
     title: 'Toolkit: the skill game',
-    length: 4,
     camera: {
         home: HOME,
         handoff: 'zoomOut', // storyboard: "zoom out again, then exit the browser to a desktop"

@@ -9,7 +9,6 @@ const MONTHS = 12;
 export default {
     id: 's05-reports',
     title: 'Proof A: 30+ days to 1 to 2 hours',
-    length: 3.5,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomIn',

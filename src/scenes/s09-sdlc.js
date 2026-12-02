@@ -10,7 +10,6 @@ const HOME = { position: [0, 0, 24], target: [0, 0, 0], fov: 40 };
 export default {
     id: 's09-sdlc',
     title: 'How I work: my SDLC',
-    length: 5,
     camera: { home: HOME, handoff: 'zoomIn' },
 
     mount(ctx) {

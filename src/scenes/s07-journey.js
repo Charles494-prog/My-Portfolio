@@ -4,7 +4,7 @@
 //   first broadcasts) -> 2024 promoted to Tech Lead (bigger marker) -> present, the road keeps going,
 //   "...and we're not done." -> the party: lights come up, 3D stage with truss lights, a 400-dot
 //   instanced crowd, sweeping spotlights; Overall Organizer of a TEDx-style event, 400 attendees.
-// AV ideas, all included: mixing console faders that move with scroll, OBS-style switcher cutting between
+// AV ideas, all included: mixing console faders that move through the scene, OBS-style switcher cutting between
 // three camera angles, LIVE timecode + red tally light, a camera rig orbiting the stage.
 // End state: every milestone listed, desk live on Cam 1, stage lit. Static mode shows the same.
 import './s07-journey.css';
@@ -17,7 +17,7 @@ const CROWD = 400; // storyboard: "a crowd made of 400 small dots"
 export default {
     id: 's07-journey',
     title: 'Journey: 2020 to now',
-    length: 7,
+    speed: 1.8,                  // 22.8 timeline units -> about 12.7 s of real time
     camera: {
         home: { position: [0, 3.2, 14], target: [0, 0, -6], fov: 45 },
         handoff: 'push',
@@ -53,7 +53,7 @@ export default {
         root.add(road);
         const edgeGeo = keep(new THREE.PlaneGeometry(.05, ROAD_LEN).rotateX(-Math.PI / 2).translate(0, .005, -ROAD_LEN / 2));
         [-1.3, 1.3].forEach((x) => { const e = new THREE.Mesh(edgeGeo, edgeMat); e.position.set(x, 0, ROAD_START); root.add(e); });
-        // the light that travels with you: a centre strip that grows as you scroll
+        // the light that travels with you: a centre strip that grows as the scene plays
         const stripGeo = keep(new THREE.PlaneGeometry(.18, ROAD_LEN).rotateX(-Math.PI / 2).translate(0, .01, -ROAD_LEN / 2));
         const strip = new THREE.Mesh(stripGeo, litMat);
         strip.position.z = ROAD_START;
@@ -193,7 +193,7 @@ export default {
             timecode.textContent = `${pad(Math.floor(f / (fps * 3600)))}:${pad(Math.floor(f / (fps * 60)) % 60)}:${pad(Math.floor(f / fps) % 60)}:${pad(f % fps)}`;
         };
 
-        // initial (pre-scroll) state; the timeline's end restores everything
+        // initial state; the timeline's end restores everything
         const hidden = [stops['2020'], stops.moments, stops['2024'], stops.present, stops.party];
         gsap.set(hidden, { autoAlpha: 0, y: 16 });
         gsap.set(desk, { autoAlpha: 0, y: 24 });

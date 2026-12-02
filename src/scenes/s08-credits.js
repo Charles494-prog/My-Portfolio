@@ -2,13 +2,12 @@
 // Beats (storyboard): black-to-cream fade -> roles roll up like film end credits (role in large serif,
 // organization in italics, dates small) -> the roll slows to a stop on each entry so it stays readable ->
 // settles into the full list. Two film strips of frames run up the sides in 3D, tied to the roll.
-// End state: the complete list, all entries at full opacity (what static mode / Skip animation shows).
+// End state: the complete list, all entries at full opacity (what static mode / Next mid-scene shows).
 import './s08-credits.css';
 
 export default {
     id: 's08-credits',
     title: 'Where I have worked',
-    length: 4,
     camera: {
         home: { position: [0, 0, 16], target: [0, 0, 0], fov: 40 },
         handoff: 'cut', // a hard cut to black suits end credits

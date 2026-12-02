@@ -7,7 +7,6 @@ import './s02-profile.css';
 export default {
     id: 's02-profile',
     title: 'Profile: View Profile',
-    length: 4,
     camera: {
         home: { position: [0, 0, 14], target: [0, 0, 0], fov: 40 },
         handoff: 'push',

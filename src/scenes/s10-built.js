@@ -2,13 +2,12 @@
 // Beats (storyboard): camera zooms out and the site becomes a window inside a browser -> cursor clicks the
 // address bar, charlesandreigalvan.com becomes WhatIhaveBuilt.com -> zoom out again, a skeleton loader
 // resolves into a file manager of project folders -> cursor opens a folder and its README.txt window.
-// End state (static / Skip animation): browser with the new URL, all folders listed, E-Skwela open with README.
+// End state (static / Next mid-scene): browser with the new URL, all folders listed, E-Skwela open with README.
 import './s10-built.css';
 
 export default {
     id: 's10-built',
     title: 'What I have built',
-    length: 4,
     camera: {
         home: { position: [0, 0, 14], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomOut',

@@ -34,15 +34,11 @@
     .s12-contact .s12-contact__hint { text-align: right; }
 }
 
-/* Leave the right side clear for the 3D envelope on wide screens; on phones it floats above the text. */
+/* Leave the right side clear for the 3D envelope on wide screens; below 1024px it is hidden. */
 @media (min-width: 1024px) {
     .s12-contact { max-width: 72rem; grid-template-columns: minmax(0, 40rem) 1fr; }
     .s12-contact > * { grid-column: 1; }
     .s12-contact .s12-contact__note { justify-self: start; }
-}
-@media (max-width: 767px) {
-    .s12-contact { padding-top: 22svh; }
-    html.is-static .s12-contact { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
     .s12-contact .s12-contact__note { transition: none; }

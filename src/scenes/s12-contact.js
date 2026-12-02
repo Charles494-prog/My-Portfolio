@@ -1,15 +1,14 @@
 // s12-contact: Contact: "New Message" (storyboard Scene 12).
-// Beats: after the last scroll a "New Message" notification drops in (clickable). The cursor clicks it,
+// Beats: on entering, a "New Message" notification drops in (clickable). The cursor clicks it,
 // the chat opens again with Charles: "So... when can I start?". Three actions appear: resume.pdf attachment,
 // Copy email, Open Gmail (new message already addressed). The cursor points at the attachment, then leaves.
 // 3D: a paper envelope floats beside the text; its flap opens on the click and a letter rises out of it.
-// End state (static / Skip animation): notification read, chat open, all three actions visible.
+// End state (static / Next pressed mid-scene): notification read, chat open, all three actions visible.
 import './s12-contact.css';
 
 export default {
     id: 's12-contact',
     title: 'Contact: New Message',
-    length: 3,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomIn',
@@ -118,6 +117,10 @@ export default {
         group.rotation.set(-.08, baseRotY, .04);
         group.position.set(isMobile ? 0 : 4.8, baseY, -2);
         group.scale.setScalar(s);
+        // 3D must never cover text: the envelope only shows where the layout reserves a column for it (>= 1024px).
+        const fitEnvelope = () => { group.visible = window.innerWidth >= 1024; };
+        fitEnvelope();
+        window.addEventListener('resize', fitEnvelope);
         scene.add(group);
 
         let bobT = 0;
@@ -181,6 +184,7 @@ export default {
             },
             dispose() {
                 note.removeEventListener('click', onNote);
+                window.removeEventListener('resize', fitEnvelope);
                 copyBtn.removeEventListener('click', onCopy);
                 clearTimeout(statusTimer);
                 offFrame(); offTheme();

@@ -1,7 +1,6 @@
 // s01-chat: Start: the chat. Owned by the s01-chat scene agent (see docs/SCENE-CONTRACT.md).
 // Storyboard Scene 1: an empty cream room, one floating chat bubble. The cursor clicks it, the chat window
-// opens, a time-of-day greeting and lines type in, a visitor asks "Who are you?", Charles replies, and
-// question chips jump to chapters.
+// opens, a time-of-day greeting and lines type in, a visitor asks "Who are you?", and Charles replies.
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import './s01-chat.css';
 
@@ -15,14 +14,13 @@ function greeting(date = new Date()) {
 export default {
     id: 's01-chat',
     title: 'Start: the chat',
-    length: 4,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
         handoff: 'cut',
     },
 
     mount(ctx) {
-        const { THREE, gsap, scene, cursor, director, root, stage, theme, isMobile, quality, isStatic, goTo, onFrame, onTheme } = ctx;
+        const { THREE, gsap, scene, cursor, director, root, stage, theme, isMobile, quality, isStatic, onFrame, onTheme } = ctx;
         const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
 
@@ -36,20 +34,12 @@ export default {
         const [line1, line2] = $$('.s01-chat__msg:not(.s01-chat__msg--visitor):not(.s01-chat__msg--reply)');
         const visitor = $('.s01-chat__msg--visitor');
         const reply = $('.s01-chat__msg--reply');
-        const chips = $$('.s01-chat__chip');
         const typed = [greet, line1, line2, reply];
         const fullText = new Map(typed.map((el) => [el, el.textContent]));
 
-        const onChip = (e) => {
-            const id = e.currentTarget.dataset.goto;
-            if (!id || !document.getElementById(id)) return;
-            e.preventDefault();
-            goTo(id);
-        };
-        chips.forEach((c) => c.addEventListener('click', onChip));
-
-        // Real click on the bubble: scroll far enough into the scene that the chat is open.
-        const onOpen = () => goTo(root, { progress: .45 });
+        // Real click on the bubble: open the chat right away (finish this scene's timeline).
+        let tlRef = null;
+        const onOpen = () => { if (tlRef && tlRef.progress() < 1) tlRef.progress(1); };
         openBtn.addEventListener('click', onOpen);
 
         // ---------- 3D: floating bubble + drifting particles ----------
@@ -106,10 +96,10 @@ export default {
             ptsGeo.attributes.position.needsUpdate = true;
         });
 
-        // ---------- Initial (pre-scroll) state ----------
+        // ---------- Initial state ----------
         if (!isStatic) {
             gsap.set(win, { autoAlpha: 0, scale: .9 });
-            gsap.set([head, dots1, dots2, visitor, ...chips], { autoAlpha: 0 });
+            gsap.set([head, dots1, dots2, visitor], { autoAlpha: 0 });
             typed.forEach((el) => { el.textContent = ''; });
         }
 
@@ -150,21 +140,20 @@ export default {
         tl.add(ff(visitor, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power2.out' }), '+=.3')
             .add(typingDots(dots2), '+=.2')
             .add(type(reply, 1.6));
-        // Beat 5: question chips appear; settle the camera back toward home for the handoff.
-        tl.add(ff(chips, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, stagger: .1, ease: 'power2.out' }), '+=.2')
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1 }), '<');
+        // Beat 5: settle the camera back toward home for the handoff.
+        tl.add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1 }), '+=.2');
+        tlRef = tl;
 
         return {
             timeline: tl,
             static() {
                 gsap.set(win, { autoAlpha: 1, scale: 1 });
-                gsap.set([head, visitor, ...chips], { autoAlpha: 1, y: 0 });
+                gsap.set([head, visitor], { autoAlpha: 1, y: 0 });
                 gsap.set([dots1, dots2], { autoAlpha: 0 });
                 typed.forEach((el) => { el.textContent = fullText.get(el); });
             },
             dispose() {
                 offFrame(); offTheme();
-                chips.forEach((c) => c.removeEventListener('click', onChip));
                 openBtn.removeEventListener('click', onOpen);
                 scene.remove(bubble, points);
                 [bodyGeo, tailGeo, dotGeo, ptsGeo].forEach((g) => g.dispose());
