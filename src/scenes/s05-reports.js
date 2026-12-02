@@ -1,8 +1,8 @@
 // s05-reports: Proof A: 30+ days to 1 to 2 hours. Owned by the s05-reports scene agent (see docs/SCENE-CONTRACT.md).
-// Round 5 (items 38, 40): the part BEGINS on Part 4's end, the "I'm glad you asked!" post, replicated at the exact
-// same rect. The post flies up and settles into a compact post; a report attachment slides out of it; the cursor
-// opens it and it unfolds into one bar (item 43): it fills while days tick past 30 and a whole team works; the
-// cursor clicks Automate; the bar drops to 1-2 hours, one person; only then the headline lands as the payoff.
+// Round 8 (items 40, 50): the part BEGINS on Part 4's end, the editorial page "I'm glad you asked!", replicated at the
+// exact same rect. The camera pushes in on the article's Fig. 1 inset; the page falls away behind it while the inset
+// lifts off and flies (FLIP) into the meter, which takes over: one bar (item 43) fills while days tick past 30 and a
+// whole team works; the cursor clicks Automate; the bar drops to 1-2 hours, one person; then the headline lands.
 // The HTML/CSS default is the end state (static mode, no-JS).
 import './s05-reports.css';
 
@@ -17,36 +17,54 @@ export default {
     mount(ctx) {
         const { gsap, cursor, director, stage, root, isMobile } = ctx;
         const $ = (s) => stage.querySelector(s);
-        const post = $('.s05-post'), file = $('.s05-file'), proof = $('.s05-proof');
+        const proof = $('.s05-proof');
         const cap = $('.s05-proof__cap'), line = $('.s05-proof__line');
         const meter = $('.s05-meter'), mode = $('.s05-meter__mode'), num = $('.s05-meter__num'), unit = $('.s05-meter__unit');
         const fillBar = $('.s05-bar__fill'), who = $('.s05-team__who'), auto = $('.s05-auto');
         const people = stage.querySelectorAll('.s05-person');
         const io = 'power3.inOut';
 
-        // Replica of Part 4's post; `fit` maps it onto this part's compact post (FLIP), driven by a proxy.
+        // Replica of Part 4's page (`page`) plus its Fig. 1 chart lifted into its own layer (`fig`); `fit` maps the
+        // chart onto .s05-meter (FLIP). One proxy drives both, so scrubbing is reversible.
         const ghost = document.createElement('div');
         ghost.className = 's05-ghost';
         ghost.setAttribute('aria-hidden', 'true');
         root.appendChild(ghost);
-        const fit = { x: 0, y: 0, s: 1 };
+        const fit = { x: 0, y: 0, sx: 1, sy: 1, ox: 50, oy: 50 };
         const fly = { p: 0 };
+        let page = null, fig = null;
         const renderFly = () => {
-            const g = ghost.firstElementChild; if (!g) return;
-            const p = fly.p;
-            gsap.set(g, { x: fit.x * p, y: fit.y * p, scale: 1 + (fit.s - 1) * p, rotateX: Math.sin(p * Math.PI) * 10, transformPerspective: 1400, opacity: p < .7 ? 1 : 1 - (p - .7) / .3 });
+            if (!page) return;
+            const p = fly.p, z = gsap.parseEase(io)(Math.min(1, p / .55));
+            // Push in on the figure, then the page drops back and away (depth, not a plain fade).
+            gsap.set(page, { transformOrigin: `${fit.ox}% ${fit.oy}%`, scale: 1 + .35 * z - .5 * Math.max(0, p - .45), opacity: p < .45 ? 1 : Math.max(0, 1 - (p - .45) / .35) });
+            if (fig) {
+                const q = gsap.parseEase(io)(Math.max(0, (p - .3) / .7));
+                gsap.set(fig, { x: fit.x * q, y: fit.y * q, scaleX: 1 + (fit.sx - 1) * q, scaleY: 1 + (fit.sy - 1) * q, opacity: p < .9 ? 1 : 1 - (p - .9) / .1 });
+            }
         };
         const fill = (from) => {
-            ghost.replaceChildren();
-            const r = from?.rectOf('.s04-post');
+            ghost.replaceChildren(); page = fig = null;
+            const r = from?.rectOf('.s04-article');
             const c = r && from.clone('.s04-hire');
             if (!c) return;
-            // Keep only the post visible inside the cloned scene wrapper, at its exact rect.
+            const base = root.getBoundingClientRect();
             c.querySelector('.s04-news')?.remove();
-            Object.assign(c.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, maxWidth: 'none' });
-            ghost.appendChild(c);
-            const t = post.getBoundingClientRect();
-            fit.s = t.width / r.width; fit.x = t.left - r.left; fit.y = t.top - r.top;
+            Object.assign(c.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px`, maxWidth: 'none' });
+            ghost.appendChild(c); page = c;
+            const chart = c.querySelector('.s04-article__chart');
+            const fr = from.rectOf('.s04-article__chart');
+            if (!chart || !fr || !fr.width) return;
+            // Lift the chart out of the page into its own layer at the same spot (wrapped so its scoped styles hold).
+            const wrap = document.createElement('div');
+            wrap.className = 's04-hire s05-ghost__fig';
+            wrap.appendChild(chart.cloneNode(true));
+            chart.style.visibility = 'hidden';
+            Object.assign(wrap.style, { left: `${fr.left - base.left}px`, top: `${fr.top - base.top}px`, width: `${fr.width}px`, height: `${fr.height}px`, maxWidth: 'none' });
+            ghost.appendChild(wrap); fig = wrap;
+            const t = meter.getBoundingClientRect();
+            fit.sx = t.width / fr.width; fit.sy = t.height / fr.height; fit.x = t.left - fr.left; fit.y = t.top - fr.top;
+            fit.ox = ((fr.left + fr.width / 2 - r.left) / r.width) * 100; fit.oy = ((fr.top + fr.height / 2 - r.top) / r.height) * 100;
         };
 
         // One state, rendered from two proxies (reversible when scrubbed): `run` = days of manual work (0..1),
@@ -63,29 +81,20 @@ export default {
             gsap.set(fillBar, { scaleX: st.done ? full + (.05 - full) * st.drop : full });
         };
         const tl = gsap.timeline();
-        // Progress 0: Part 4's post, exactly. Everything of ours hidden.
+        // Progress 0: Part 4's editorial page, exactly. Everything of ours hidden.
         tl.set(ghost, { autoAlpha: 1 }, 0)
-            .fromTo([post, proof], { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
-            .set(file, { autoAlpha: 0 }, 0);
-        // Beat 1: the post lifts and flies up into its compact place; the real post takes over underneath.
-        tl.to(fly, { p: 1, duration: 1.1, ease: io, onUpdate: renderFly }, .15)
-            .to(post, { autoAlpha: 1, duration: .35, ease: io }, .9)
-            .set(ghost, { autoAlpha: 0 }, 1.3)
-            .add(director.to({ position: [0, .2, 11], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: io }), .1);
-        // Beat 2: the report attachment slides out of the post; the cursor opens it.
-        tl.fromTo(file, { autoAlpha: 0, y: -10, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: .5, ease: io, immediateRender: false }, 1.3)
-            .add(cursor.enter(file, { from: isMobile ? 'bottom' : 'right' }), 1.6)
-            .add(cursor.click({ onClick: (fwd) => file.classList.toggle('is-pressed', fwd) }), 2.6)
-            .addLabel('open', 2.9);
-        // Beat 3: the attachment unfolds into ONE bar: manual monthly reports, a busy team, days ticking past 30.
-        tl.fromTo(proof, { autoAlpha: 0, rotateX: -70, y: -20, scale: .9, transformPerspective: 1400 },
-            { autoAlpha: 1, rotateX: 0, y: 0, scale: 1, duration: .9, ease: io, immediateRender: false }, 'open')
-            .fromTo(cap, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 'open')
-            .fromTo(line, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 'open')
-            .add(cursor.exit({ to: 'right' }), 'open+=.2')
-            .fromTo(st, { run: 0 }, { run: 1, duration: 3.2, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, 'open+=.6')
-            .fromTo(people, { y: 0 }, { y: -4, duration: .2, ease: 'sine.inOut', yoyo: true, repeat: 15, stagger: .07, immediateRender: false }, 'open+=.6')
-            .addLabel('click', 'open+=4');
+            .fromTo(proof, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
+            .fromTo([cap, line], { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0);
+        // Beat 1: push in on Fig. 1; the page falls away and the inset lifts into the meter, which takes over.
+        tl.to(fly, { p: 1, duration: 1.8, ease: 'none', onUpdate: renderFly }, .15)
+            .add(director.to({ position: [0, .2, 11], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: io }), .1)
+            .fromTo(proof, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25, ease: io, immediateRender: false }, 1.7)
+            .set(ghost, { autoAlpha: 0 }, 1.95)
+            .addLabel('open', 1.95);
+        // Beat 2: manual monthly reports, a busy team, days ticking past 30.
+        tl.fromTo(st, { run: 0 }, { run: 1, duration: 3.2, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, 'open+=.2')
+            .fromTo(people, { y: 0 }, { y: -4, duration: .2, ease: 'sine.inOut', yoyo: true, repeat: 15, stagger: .07, immediateRender: false }, 'open+=.2')
+            .addLabel('click', 'open+=3.6');
         // Beat 4: the cursor clicks Automate; the bar drops to a sliver, one person, "1-2 hours".
         tl.add(cursor.enter(auto, { from: isMobile ? 'bottom' : 'right' }), 'click')
             .add(cursor.click({ onClick: (fwd) => { st.done = fwd; render(); } }), '>')
@@ -104,14 +113,13 @@ export default {
             timeline: tl,
             onEnter({ from, direction }) {
                 fill(direction > 0 ? from : null);
-                if (direction > 0) { fly.p = 0; renderFly(); gsap.set(ghost, { autoAlpha: 1 }); gsap.set([post, proof, file], { autoAlpha: 0 }); Object.assign(st, { run: 0, drop: 0, done: false }); render(); }
+                if (direction > 0) { fly.p = 0; renderFly(); gsap.set(ghost, { autoAlpha: 1 }); gsap.set([proof, cap, line], { autoAlpha: 0 }); Object.assign(st, { run: 0, drop: 0, done: false }); render(); }
             },
             dispose() { ghost.remove(); },
             static() {
                 ghost.replaceChildren();
                 Object.assign(st, { run: 1, drop: 1, done: true }); render();
-                file.classList.remove('is-pressed');
-                gsap.set([post, proof, file, cap, line, num, ghost, ...people], { clearProps: 'all' });
+                gsap.set([proof, cap, line, num, ghost, ...people], { clearProps: 'all' });
             },
         };
     },

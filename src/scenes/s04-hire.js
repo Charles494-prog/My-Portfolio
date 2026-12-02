@@ -2,7 +2,7 @@
 // Round 5 (items 40, 42): the part BEGINS on Part 3's end UI (the stories tray with the "seen" ring), cloned
 // into a replica at the exact same rect. The tray tips back onto the desk in 3D while a full-bleed broadsheet
 // drops over it; the camera pushes in on "Why Should We Hire You?"; the cursor takes the page corner and the
-// front page turns into Charles's post: "I'm glad you asked!" (Part 5 begins on that post).
+// front page turns to page 2, Charles's editorial "I'm glad you asked!" (Part 5 begins on that page; item 50).
 import './s04-hire.css';
 
 export default {
@@ -19,7 +19,7 @@ export default {
         const news = $('.s04-news'), head = $('.s04-news__head'), mast = $('.s04-news__mast');
         const sides = stage.querySelectorAll('.s04-news__side, .s04-news__strip, .s04-news__deck, .s04-news__more, .s04-news__kicker');
         const corner = $('.s04-news__corner');
-        const post = $('.s04-post'), reply = $('.s04-post__reply'), sub = $('.s04-post__sub');
+        const post = $('.s04-article'), reply = $('.s04-article__head'), sub = stage.querySelectorAll('.s04-article__by, .s04-article__cols');
         const io = 'power3.inOut';
 
         // Replica layer for Part 3's end state (filled in onEnter, empty on deep links / static).
@@ -68,7 +68,7 @@ export default {
             .add(cursor.exit({ to: 'right' }), 'turn+=.2')
             .fromTo(post, { scale: .96, y: 10 }, { scale: 1, y: 0, duration: .8, ease: io, immediateRender: false }, 'turn+=.2')
             .fromTo(reply, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: io }, 'turn+=.55')
-            .fromTo(sub, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, 'turn+=.8')
+            .fromTo(sub, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .5, ease: io, stagger: .12 }, 'turn+=.75')
             .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: io }), 'turn+=.4')
             .to({}, { duration: .4 });
 

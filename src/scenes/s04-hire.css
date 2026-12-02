@@ -1,4 +1,4 @@
-/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire / #s04-hire. Default = end state (post visible). */
+/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire / #s04-hire. Default = end state (page 2 editorial visible). */
 .s04-hire { display: grid; width: 100%; max-width: 46rem; margin-inline: auto; min-width: 0; }
 .s04-hire .s04-book { display: grid; min-width: 0; }
 
@@ -57,14 +57,30 @@
 }
 @media (max-height: 560px) { .s04-hire .s04-news__deck, .s04-hire .s04-news__strip { display: none; } }
 
-/* Profile post */
-.s04-hire .s04-post { display: grid; gap: var(--space-3); align-content: center; min-width: 0; border-radius: var(--radius); background: var(--surface-solid);
-    box-shadow: var(--shadow); border: 1px solid var(--line); padding: clamp(1rem, 4vw, 2.25rem); }
-.s04-hire .s04-post__meta { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.s04-hire .s04-post__avatar { flex: none; width: 3rem; height: 3rem; border-radius: 50%; padding: 2px; background: var(--machine); }
-.s04-hire .s04-post__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid var(--surface-solid); }
-.s04-hire .s04-post__who { display: grid; min-width: 0; font: 400 var(--fs-small)/1.35 var(--sans); color: var(--muted); }
-.s04-hire .s04-post__who strong { font-weight: 600; color: var(--ink); font-size: var(--fs-body); }
-.s04-hire .s04-post__reply { margin: 0; font: 600 clamp(2rem, 8vw, 4.25rem)/1.02 var(--serif); letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; }
-.s04-hire .s04-post__sub { margin: 0; font-size: var(--fs-lead); color: var(--muted); }
+/* Page 2: the editorial (end state). Same paper stock as the front page. */
+.s04-hire .s04-article { position: absolute; inset: 0; z-index: 2; overflow: hidden; display: grid; gap: clamp(.4rem, 1.4vh, .9rem); align-content: center; min-width: 0;
+    padding: clamp(.9rem, 3vh, 2rem) max(clamp(1rem, 4vw, 3.5rem), calc((100% - 56rem) / 2)) calc(var(--controls-h) + var(--space-2));
+    background: var(--surface-solid); color: var(--ink); }
+.s04-hire .s04-article > * { min-width: 0; }
+.s04-hire .s04-article__folio { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding-bottom: .35rem; border-bottom: 1px solid var(--ink);
+    font: 600 .68rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.s04-hire .s04-article__kicker { font: 700 .72rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--machine); }
+.s04-hire .s04-article__head { margin: 0; font: 700 clamp(2.1rem, 8vw, 4.75rem)/.98 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
+.s04-hire .s04-article__by { margin: 0; padding-bottom: .5rem; border-bottom: 1px solid var(--line); font: 600 var(--fs-small)/1.3 var(--sans); color: var(--ink-2); }
+.s04-hire .s04-article__cols { display: grid; gap: var(--space-3); min-width: 0; }
+.s04-hire .s04-article__lede { margin: 0; font: 400 var(--fs-body)/1.55 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+.s04-hire .s04-article__lede::first-letter { float: left; font: 700 3.1em/.8 var(--serif); padding: .08em .1em 0 0; color: var(--ink); }
+.s04-hire .s04-article__pull { margin: 0; padding-block: .5rem; border-block: 2px solid var(--ink); }
+.s04-hire .s04-article__pull p { margin: 0; font: italic 600 clamp(1.15rem, 1rem + 1vw, 1.6rem)/1.2 var(--serif); color: var(--ink); }
+.s04-hire .s04-article__fig { margin: 0; display: grid; gap: .35rem; min-width: 0; }
+.s04-hire .s04-article__chart { display: grid; gap: .4rem; padding: .6rem; border: 1px solid var(--line); background: var(--surface-2); }
+.s04-hire .s04-article__chart i { display: block; height: .7rem; border-radius: 999px; background: var(--human); }
+.s04-hire .s04-article__chart i + i { width: 6%; background: var(--machine); }
+.s04-hire .s04-article__fig figcaption { font: 500 .75rem/1.3 var(--sans); color: var(--muted); }
+@media (min-width: 768px) {
+    .s04-hire .s04-article__cols { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: clamp(1rem, 3vw, 2rem); }
+    .s04-hire .s04-article__lede { grid-row: span 2; padding-right: clamp(1rem, 3vw, 2rem); border-right: 1px solid var(--line); }
+}
+@media (max-height: 560px) { .s04-hire .s04-article__fig { display: none; } }
+.no-js .s04-hire .s04-article { position: relative; min-height: 100svh; }
 .no-js .s04-hire .s04-news { position: relative; visibility: visible; min-height: 100svh; }

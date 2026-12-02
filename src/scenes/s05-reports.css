@@ -2,25 +2,10 @@
 .s05-reports { display: grid; gap: clamp(var(--space-3), 3vh, var(--space-5)); width: 100%; max-width: 60rem; margin-inline: auto; align-content: center; min-width: 0; }
 .s05-reports svg { flex: none; }
 
-/* Replica of Part 4's end (the post), laid over the section at the same rect, then flown into .s05-post. */
-#s05-reports .s05-ghost { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; }
-#s05-reports .s05-ghost > * { position: absolute; margin: 0; transform-origin: 0 0; }
-
-/* The post, continued (compact). */
-.s05-reports .s05-post { display: flex; gap: var(--space-3); align-items: flex-start; min-width: 0; padding: clamp(.8rem, 2.5vw, 1.25rem);
-    background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.s05-reports .s05-post__avatar { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; padding: 2px; background: var(--machine); }
-.s05-reports .s05-post__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid var(--surface-solid); }
-.s05-reports .s05-post__body { display: grid; gap: var(--space-2); min-width: 0; flex: 1; }
-.s05-reports .s05-post__who { margin: 0; font-size: var(--fs-small); color: var(--muted); }
-.s05-reports .s05-post__who strong { color: var(--ink); font-weight: 600; }
-.s05-reports .s05-post__reply { margin: 0; font: 600 clamp(1.1rem, 1rem + 1vw, 1.5rem)/1.25 var(--serif); color: var(--ink); }
-.s05-reports .s05-file { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; max-width: 100%; padding: 0 var(--space-3);
-    border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); font: 500 var(--fs-small)/1.2 var(--sans); }
-.s05-reports .s05-file svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--machine); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.s05-reports .s05-file__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.s05-reports .s05-file__open { font-weight: 600; color: var(--machine); }
-.s05-reports .s05-file.is-pressed { background: var(--machine-soft); border-color: var(--machine); }
+/* Replica of Part 4's end (the editorial page) at the same rect; its Fig. 1 inset lifts off into .s05-meter. */
+#s05-reports .s05-ghost { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; overflow: hidden; }
+#s05-reports .s05-ghost > * { position: absolute; margin: 0; }
+#s05-reports .s05-ghost .s05-ghost__fig { transform-origin: 0 0; box-shadow: var(--shadow); }
 
 /* The proof: one big before -> after. */
 .s05-reports .s05-proof { margin: 0; display: grid; gap: clamp(var(--space-3), 2.5vh, var(--space-4)); min-width: 0; transform-origin: 50% 0; }
