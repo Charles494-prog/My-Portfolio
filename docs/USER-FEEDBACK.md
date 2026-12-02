@@ -20,3 +20,16 @@
    h. Cursor right-clicks Charles's avatar circle in the chat -> context menu "View profile" -> click.
    i. A skeleton-loading social home/profile UI appears, then resolves into the profile (Scene 2). Remove the old 3D grey speech-bubble mesh.
    Each step is a beat (plays in order, Next continues).
+
+## Round 3 (user, 2026-12-02 late night)
+11. NAVIGATION (most important): mouse/scroll navigated by SECTION. One wheel/scroll gesture (debounced; the user's Linux touchpad is very fast, so ignore further wheel events for ~1.2s after a move and require a minimum delta) moves to the next/previous part; arriving at a part plays ALL of that part's animation automatically in time (NOT scrubbed per scroll tick). Scrolling back goes to the previous part (shows its end state). Keep Next/Back buttons and keys as well. Touch swipe up/down too.
+12. Transitions between parts must feel like Apple's site: smooth, eased (expo/cubic), subtle scale+fade+blur, never jumpy.
+13. Fake 3D cursor: ALWAYS on top of everything (it went under a tab/panel). It changes shape on hover like a real cursor: pointer hand on buttons/links, I-beam text cursor on text fields. Scene 6: the cursor sits BELOW the critical error message; fix positioning.
+14. Camera: use zoom in, zoom out and pan (left/right) as cinematic moves; at least one pan-right/pan-left instance.
+15. Scene 2 profile: a Facebook-like "Intro/Bio" section in this UI where the bio is truncated with "See more..."; camera zooms in, the cursor clicks "See more...", then the bio typewrites: "I don't believe machines will replace people... — Charles". Not the huge always-visible quote.
+16. Scene 3 Machine vs Human: use the user's photos: public/scenes/s03/machine.jpg (RGB gaming PC) and public/scenes/s03/human.jpg (bodybuilder flexing, black-and-white). Replace any drawn/3D figures.
+17. Scene 4 "Why should we hire you?": remove the meaningless tilted grey 3D slabs on the right; make it a clean feed post.
+18. Scene 5 reports: remove the big translucent 3D bars behind the chart (they cover the title and chart).
+19. Scene 6: the button says "Debug", not "Restart".
+20. Achievements get their OWN part after Toolkit: a "Trophy Case" (trophies/medals on shelves, each with its title and detail: BS IT FEU Roosevelt Marikina 2022-2026, CCNA (SRWE and ENSA), CISDSP, Best in Cinematography "Para Pasada" documentary, TEDx-style overall organizer 400 attendees, Cisco NetRiders international competitor). Remove achievements from the Toolkit window. Total parts becomes 13.
+21. Contact: the VISITOR clicks resume.pdf / Copy email / Open Gmail themselves (the fake cursor must not click them; it may point to the notification only). Rewrite the copy: "So... when can I start?" is vague. Use something clear and confident, e.g. "I'm ready to start right away. Let's talk about how I can help your team." and the composer placeholder "Write me a message" (fix "Talk to me here" grammar wherever it appears).
