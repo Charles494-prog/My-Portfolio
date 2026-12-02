@@ -14,7 +14,8 @@
 /* "View story" menu: a child of the avatar, so it can only sit beside it. */
 .s03-belief__menu { position: absolute; left: calc(100% + .75rem); top: 50%; translate: 0 -50%; z-index: 2; display: grid; padding: .3rem; min-width: 10rem;
     background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); visibility: hidden; transform-origin: 0 50%; white-space: nowrap; }
-.s03-belief__menu span { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .75rem; border-radius: 8px; font: 500 .9rem/1 var(--sans); color: var(--ink); }
+.s03-belief__menu, .s02-profile .s02-avatar .s03-belief__menu span { letter-spacing: normal; }
+.s02-profile .s02-avatar .s03-belief__menu span, .s03-belief__menu span { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .75rem; border-radius: 8px; font: 500 .9rem/1 var(--sans); color: var(--ink); }
 .s03-belief__menu span.is-hover { background: var(--surface-2); }
 .s03-belief__menu svg { width: 1.1em; height: 1.1em; }
 .s03-belief__scrim { place-self: stretch; z-index: 1; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); visibility: hidden; border-radius: var(--radius); }

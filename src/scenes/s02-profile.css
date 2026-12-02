@@ -80,7 +80,8 @@
 /* Round 7 item 49: the avatar carries a blue gradient story ring (an active "My Day"). Drawn as a thin annulus
    just outside the avatar's own background border, so the gap between ring and photo stays visible. */
 .s02-profile .s02-avatar.has-story::before { content: ""; position: absolute; inset: -9px; z-index: 1; border-radius: 50%; pointer-events: none;
-    background: conic-gradient(from 210deg, var(--machine), color-mix(in srgb, var(--machine) 50%, #fff), var(--machine), color-mix(in srgb, var(--machine) 60%, var(--human)), var(--machine));
+    /* Instagram-style story ring (user item 54): yellow -> orange -> pink -> purple, visible on the blue cover */
+    background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
             mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
     transition: background .4s cubic-bezier(.65,0,.35,1); }
