@@ -69,12 +69,18 @@ export function createDirector({ camera, gsap }) {
         let last = rel(home);
         return {
             home: () => rel(home),
+            /** Absolute shot the scene's timeline ends on (build-time). The shell starts the next handoff here. */
+            end: () => last,
             /** Snap the camera to a shot (relative). Use for static mode / mount. */
             set(shot) { last = rel(shot); apply(last); },
             /** Tween from the previous shot (build-time order) to `shot`. Add the result to your timeline. */
             to(shot, opts) { const from = last; last = rel(shot); return path([from, last], opts); },
             /** Tween through several shots: [a, b, c]. */
             path(shots, opts) { const abs = shots.map(rel); const from = last; last = abs[abs.length - 1]; return path([from, ...abs], opts); },
+            /** Hard cut: hold the previous shot, then snap to `shot` (a near-zero-length tween, exact when scrubbed). */
+            cut(shot) { const from = last; last = rel(shot); return path([from, last], { duration: .001, ease: 'none' }); },
+            /** Tween back to this scene's home shot. */
+            toHome(opts) { const from = last; last = rel(home); return path([from, last], opts); },
             /** Camera shake as a tween (e.g. scene 6 critical error). */
             shake(amount = .15, duration = .4) { return gsap.fromTo(shake, { amount }, { amount: 0, duration, ease: 'power2.out', immediateRender: false }); },
         };

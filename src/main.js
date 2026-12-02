@@ -57,11 +57,15 @@ if (!isStatic) {
 }
 gsap.ticker.lagSmoothing(0);
 
-function goTo(target, { immediate = false } = {}) {
+/** Scroll to a scene. `progress` (0..1) lands part-way through the scene's own scroll span. */
+function goTo(target, { immediate = false, progress = 0 } = {}) {
     const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return;
-    if (lenis && !immediate) lenis.scrollTo(el, { duration: 1.4 });
-    else el.scrollIntoView({ behavior: immediate || reducedMotion ? 'auto' : 'smooth' });
+    const span = Math.max(0, el.offsetHeight - innerHeight);
+    const top = el.getBoundingClientRect().top + scrollY + span * Math.min(1, Math.max(0, progress));
+    if (lenis && !immediate) lenis.scrollTo(top, { duration: 1.4 });
+    else scrollTo({ top, behavior: immediate || reducedMotion || isStatic ? 'auto' : 'smooth' });
+    if (el.id && history.replaceState) history.replaceState(null, '', `#${el.id}`);
 }
 
 // ---------- Frame hooks + render loop ----------
@@ -92,7 +96,7 @@ addEventListener('resize', resize); resize();
 
 // ---------- Mount scenes ----------
 const mounted = [];
-let prevHome = null;
+let prevEnd = null; // absolute shot the previous scene's timeline ends on
 SCENES.forEach((mod, i) => {
     const section = document.getElementById(mod.id);
     if (!section) { console.warn(`[shell] no section for ${mod.id}`); return; }
@@ -130,11 +134,14 @@ SCENES.forEach((mod, i) => {
     const absHome = sceneDirector.home();
     const sceneDur = Math.max(sceneTl.duration(), 1);
     const handoffDur = sceneDur * HANDOFF_SHARE / (1 - HANDOFF_SHARE);
-    const from = prevHome ?? absHome;
-    master.add(director.path(director.handoffShots(from, absHome, prevHome ? (mod.camera?.handoff ?? 'zoomOut') : 'cut'), { duration: handoffDur, ease: 'power2.inOut' }), 0);
+    // Continuous handoff: start exactly where the previous scene's camera ended (not its home), so
+    // consecutive scenes never jump. 'cut' only applies to the very first scene; between scenes it becomes a glide.
+    let style = prevEnd ? (mod.camera?.handoff ?? 'zoomOut') : 'cut';
+    if (prevEnd && style === 'cut') style = 'glide';
+    master.add(director.path(director.handoffShots(prevEnd ?? absHome, absHome, style), { duration: handoffDur, ease: 'power2.inOut' }), 0);
     master.add(sceneTl, handoffDur);
     master.addLabel('scene', handoffDur);
-    prevHome = absHome;
+    prevEnd = sceneDirector.end();
 
     mounted.push({ mod, section, group, master, result, home: absHome });
 });
@@ -195,10 +202,19 @@ skipBtn.addEventListener('click', () => {
 const dockLinks = document.getElementById('dockLinks');
 const firstOf = new Map(CHAPTERS.map((c) => [c.from, c]));
 dockLinks.innerHTML = CHAPTERS.map((c) => `<a href="#${c.from}" data-chapter="${c.key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.icon}"/></svg><span>${c.label}</span></a>`).join('');
-dockLinks.addEventListener('click', (e) => {
-    const a = e.target.closest('a'); if (!a) return;
-    e.preventDefault(); goTo(a.getAttribute('href').slice(1));
+// Any in-page link to a scene (dock, question chips, scene links) jumps through goTo so Lenis stays in sync.
+const sceneIds = new Set(SCENES.map((s) => s.id));
+document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!sceneIds.has(id)) return;
+    e.preventDefault(); goTo(id);
+    const sec = document.getElementById(id);
+    if (sec) { if (!sec.hasAttribute('tabindex')) sec.setAttribute('tabindex', '-1'); sec.focus({ preventScroll: true }); }
 });
+// Deep link on load (e.g. /#s10-built).
+if (location.hash && sceneIds.has(location.hash.slice(1))) requestAnimationFrame(() => goTo(location.hash.slice(1), { immediate: true }));
 const chapterOf = new Map(); let cur = CHAPTERS[0];
 SCENES.forEach((s) => { cur = firstOf.get(s.id) ?? cur; chapterOf.set(s.id, cur.key); });
 const progressBar = document.getElementById('dockProgress');

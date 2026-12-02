@@ -94,7 +94,7 @@ export default {
 | `isMobile` | `(max-width: 767px), (pointer: coarse)` -> simpler version |
 | `quality` | `'low'` on mobile, else `'high'`: scale particle/instance counts with it |
 | `reducedMotion`, `isStatic` | if `isStatic`, the timeline is jumped to its end and the canvas is hidden |
-| `goTo(sceneId)` | smooth-scroll to a scene (question chips in s01 use this) |
+| `goTo(sceneId, { progress })` | smooth-scroll to a scene, optionally part-way (0..1) through it. Plain `<a href="#sNN-id">` links anywhere are routed through it too |
 | `id`, `index` | this scene's id and position |
 
 ### Timeline rules
@@ -162,3 +162,8 @@ Every scene that uses the cursor must `enter` it and `exit`/`hide` it by the end
 
 `npm run build` passes; the scene works scrolling down AND back up; Skip animation shows a full static layout;
 375 px and 1440 px have no horizontal scroll; no console errors.
+
+## Integration notes (shell)
+- Camera handoffs start from the shot the previous scene's timeline ENDS on (`director.end()`), not its home, so consecutive scenes are continuous. `handoff: 'cut'` is only a hard cut for the first scene; between scenes it becomes a straight glide.
+- `director.cut(shot)` hard-cuts (scrub-exact); `director.toHome(opts)` tweens back to the scene's home shot.
+- Setting the pre-scroll start state with `gsap.set` in `mount()` behind `!isStatic` is the expected pattern. Play animation reloads the page, so `mount()` always runs again.

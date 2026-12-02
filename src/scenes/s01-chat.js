@@ -49,11 +49,7 @@ export default {
         chips.forEach((c) => c.addEventListener('click', onChip));
 
         // Real click on the bubble: scroll far enough into the scene that the chat is open.
-        const onOpen = () => {
-            const top = root.getBoundingClientRect().top + window.scrollY;
-            const span = Math.max(0, root.offsetHeight - window.innerHeight);
-            window.scrollTo({ top: top + span * .45, behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
-        };
+        const onOpen = () => goTo(root, { progress: .45 });
         openBtn.addEventListener('click', onOpen);
 
         // ---------- 3D: floating bubble + drifting particles ----------
