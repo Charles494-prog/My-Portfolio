@@ -5,7 +5,40 @@
 // the visitor browses folders, README.txt and .exe files themselves (the only data-visitor area) ->
 // on > the cursor clicks the window's close button and the browser closes (lead-in to the macOS desktop, s11).
 import './s10-built.css';
+import { PROJECTS, byId, pathTo, infoOf, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
+
+// Item 64: every folder view is rendered from the shared project list (src/scenes/projects.js).
+function itemHTML(n) {
+    const name = `<span class="s10-fname">${esc(n.name)}</span>`;
+    if (n.children) {
+        const lock = n.confidential ? `${LOCK.replace('pj-lock', 's10-badge')}<span class="s10-sr">, confidential</span>` : '';
+        return `<li><button type="button" class="s10-folder" data-open="${n.id}">${iconOf(n)}${name}${lock}</button></li>`;
+    }
+    const icon = iconOf(n).replace('class="pj-ico', `class="s10-ficon s10-ficon--${n.type} pj-ico`);
+    if (n.href) return `<li><a class="s10-file s10-exe" href="${esc(n.href)}" target="_blank" rel="noopener">${icon}${name}<span class="s10-fmeta">${esc(n.meta)}</span></a></li>`;
+    if (n.readme) return `<li><button type="button" class="s10-file" data-readme="${n.id}">${icon}${name}<span class="s10-fmeta">${TYPE_LABEL.txt}</span></button></li>`;
+    if (n.confidential) return `<li><button type="button" class="s10-file s10-exe s10-locked" data-readme="${n.id}">${icon}${name}<span class="s10-fmeta">${TYPE_LABEL[n.type] || 'File'} · Confidential</span></button></li>`;
+    return `<li><button type="button" class="s10-file s10-exe" data-nolink>${icon}${name}<span class="s10-fmeta">${esc(n.meta)}</span></button></li>`;
+}
+function viewHTML(key, nodes, label) {
+    const grid = `<ul class="s10-grid${key === 'root' ? '' : ' s10-grid--files'}" role="list">${nodes.map(itemHTML).join('')}</ul>`;
+    const viewer = key === 'root' ? '' : `<div class="s10-viewer" role="dialog" aria-label="${esc(label)}" hidden><p class="s10-viewer__bar"><span class="s10-viewer__name">README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p><div class="s10-viewer__text"></div></div>`;
+    return `<div class="s10-view" data-view="${key}"${key === 'root' ? '' : ' hidden'}>${grid}${viewer}</div>`;
+}
+function renderViews(host) {
+    const out = [viewHTML('root', PROJECTS)];
+    const walk = (list) => list.forEach((n) => { if (n.children) { out.push(viewHTML(n.id, n.children, n.name)); walk(n.children); } });
+    walk(PROJECTS);
+    host.innerHTML = out.join('');
+}
+function infoHTML(id) {
+    const i = infoOf(id);
+    const tail = i.locked
+        ? `<p class="s10-note">${LOCK.replace('pj-lock', 's10-badge')}<span>${esc(CONFIDENTIAL_NOTE)}</span></p>${i.context ? `<p class="s10-muted">${esc(i.context)}</p>` : ''}`
+        : i.launcher ? `<p>Open <strong>${esc(i.launcher)}</strong> to visit the project.</p>` : '<p class="s10-muted">Public link coming soon.</p>';
+    return `<p class="s10-viewer__title">${esc(i.title)}</p><p>${esc(i.desc)}</p>${tail}`;
+}
 
 // Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
 // the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
@@ -56,17 +89,19 @@ export default {
             if (src) ghost.appendChild(replicaOf(src, section));
         };
         const $ = (s) => stage.querySelector(s);
+        renderViews($('.s10-views'));
+        $('.s10-count').textContent = `${PROJECTS.length} projects`;
+        const trail = $('.s10-trail');
         const browser = $('.s10-browser');
         const address = $('.s10-address');
         const skeleton = $('.s10-skeleton');
         const drive = $('.s10-drive');
         const content = $('.s10-content');
         const head = $('.s10-head');
-        const here = $('.s10-here');
         const hint = $('.s10-hint');
         const closeDot = $('.s10-dot--close');
         const views = [...stage.querySelectorAll('.s10-view')];
-        const folders = [...stage.querySelectorAll('.s10-folder')];
+        const folders = [...stage.querySelectorAll('[data-view="root"] .s10-folder')];
         const typed = $('.s10-typed');
         const OLD = 'charlesandreigalvan.com';
         const NEW = typed.textContent.trim() || 'WhatIhaveBuilt.com';
@@ -82,14 +117,21 @@ export default {
                 if (vw) vw.hidden = true;
             });
             const sub = k !== 'root';
-            stage.querySelectorAll('.s10-sub').forEach((el) => { el.hidden = !sub; });
-            here.textContent = sub ? viewOf('root').querySelector(`[data-open="${k}"] .s10-fname`).textContent : '';
+            const chain = sub ? pathTo(k) : [];
+            trail.innerHTML = chain.map((n, i) => `<span class="s10-sep" aria-hidden="true">/</span>${i < chain.length - 1
+                ? `<button type="button" class="s10-crumb" data-open="${n.id}">${esc(n.name)}</button>`
+                : `<span class="s10-crumb s10-here" aria-current="page">${esc(n.name)}</span>`}`).join('');
             hint.textContent = sub ? 'Open a file' : 'Open a folder';
             content.scrollTop = 0;
         }
-        function readme(on) {
+        function readme(on, id) {
             const vw = viewOf(openKey)?.querySelector('.s10-viewer');
             if (!vw) return;
+            if (on) {
+                const key = id || `${openKey}-readme`;
+                vw.querySelector('.s10-viewer__name').textContent = byId(key)?.name || 'README.txt';
+                vw.querySelector('.s10-viewer__text').innerHTML = infoHTML(key);
+            }
             vw.hidden = !on;
             if (on) gsap.fromTo(vw, { autoAlpha: 0, scale: .94, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.fast, ease: SPRING_POP });
         }
@@ -98,7 +140,7 @@ export default {
             if (!t) return;
             if (t.dataset.open) show(t.dataset.open);
             else if (t.hasAttribute('data-root')) show('root');
-            else if (t.dataset.readme) readme(true);
+            else if (t.dataset.readme) readme(true, t.dataset.readme);
             else if (t.hasAttribute('data-close-readme')) readme(false);
             else if (t.hasAttribute('data-nolink')) {
                 const meta = t.querySelector('.s10-fmeta');
@@ -110,7 +152,7 @@ export default {
         content.addEventListener('keydown', onKey);
 
         const eskFolder = $('[data-open="eskwela"]');
-        const eskReadme = $('[data-readme="eskwela"]');
+        const eskReadme = $('[data-readme="eskwela-readme"]');
         const eskClose = viewOf('eskwela').querySelector('[data-close-readme]');
         const projectsCrumb = stage.querySelectorAll('[data-root]')[1];
 

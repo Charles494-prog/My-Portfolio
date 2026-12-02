@@ -100,3 +100,4 @@
    - Event systems folder: Online RSVP System, Reservation System, Main Hall Attendance Portal – proprietary, bought by a private company (confidential, polite note).
    - Keep E-Skwela, Repwise, Dental Clinic Management System as they are.
    Polite confidential copy, consistent: "This project is confidential, so I can't share the code or a live link. Thank you for understanding." (+ one line of context, e.g. "Owned by an agricultural start-up in Libmanan, Bicol.")
+65. Part 10 -> 11 handoff: Part 11 must OPEN on exactly Part 10's final UI (the same full browser window with the Drive, same size/position, same title "What I have built" context). Then, as Part 11's first beat, the cursor clicks the browser's close (red traffic light) button, the browser window closes Apple-style (shrinks/scales away), and the macOS desktop (menu bar, wallpaper, Dock) is revealed behind it, then the toolbox sequence continues. No cut, no fade from a different layout.
