@@ -1,7 +1,7 @@
 <!-- s04-hire markup. Owned by the s04-hire scene agent. Inlined into index.html at build time.
-     Round 4: a newspaper front page asks the question; it turns its page into Charles's post. -->
+     Round 5: begins on Part 3's end (the stories tray, replicated by JS), which tips back as a full-bleed
+     broadsheet drops over it; the front page turns into Charles's post: "I'm glad you asked!". -->
 <div class="s04-hire">
-    <span class="eyebrow scene-index">Scene 04 &middot; Extra edition</span>
     <div class="s04-book">
         <!-- Page underneath: the profile post (end state). -->
         <article class="s04-page s04-post" aria-labelledby="s04-hire-reply">
@@ -12,17 +12,32 @@
             <p class="s04-post__reply" id="s04-hire-reply">I&rsquo;m glad you asked!</p>
             <p class="s04-post__sub">Let me show you, with receipts.</p>
         </article>
-        <!-- Front page: the newspaper. Turns away around its left edge. -->
-        <section class="s04-page s04-news" aria-labelledby="s04-hire-title">
+        <!-- Front page: a full-bleed broadsheet. Turns away around its left edge. -->
+        <section class="s04-news" aria-labelledby="s04-hire-title">
             <header class="s04-news__mast">
-                <span class="s04-news__rule" aria-hidden="true"></span>
+                <div class="s04-news__line"><span>Vol. 26 &middot; No. 4</span><span>Manila, Thursday</span><span>Extra edition</span></div>
                 <span class="s04-news__name">The Hiring Times</span>
-                <span class="s04-news__line"><span>Vol. 26</span><span>Extra edition</span><span>Manila</span></span>
+                <div class="s04-news__line s04-news__line--rule"><span>All the candidates fit to print</span><span>Weather: clear, 31&deg;</span></div>
             </header>
-            <h2 class="scene-title s04-news__head" id="s04-hire-title">Why Should We Hire You?</h2>
-            <div class="s04-news__cols" aria-hidden="true">
-                <p>Recruiters across the city ask the one question every candidate expects. One developer turns the page with an answer.</p>
-                <p class="s04-news__wide">Continued on the next page &rarr;</p>
+            <div class="s04-news__grid">
+                <div class="s04-news__side s04-news__side--l" aria-hidden="true">
+                    <article><h4>Coffee prices steady in Makati</h4><p>Office workers report no change in their morning routine as the city's cafés hold prices for a third straight month.</p></article>
+                    <span class="s04-news__photo"></span>
+                    <article><h4>Jeepney routes to be renamed</h4><p>Transport officials say the new signs will be easier to read at night and from across the street.</p></article>
+                    <article><h4>Rain expected by Sunday</h4><p>Bring an umbrella, forecasters advise, though the week itself stays mostly dry.</p></article>
+                </div>
+                <article class="s04-news__lead">
+                    <span class="s04-news__kicker">Interview desk</span>
+                    <h2 class="scene-title s04-news__head" id="s04-hire-title">Why Should We Hire You?</h2>
+                    <p class="s04-news__deck">Recruiters ask the one question every candidate expects. One developer turns the page with an answer.</p>
+                    <p class="s04-news__more">Continued on the next page &rarr;</p>
+                </article>
+                <div class="s04-news__side s04-news__side--r" aria-hidden="true">
+                    <div class="s04-news__ad"><b>Now hiring</b><span>Ask the right question</span></div>
+                    <article><h4>Local bakery wins award</h4><p>Its pandesal, judges said, was the softest in the district this year.</p></article>
+                    <span class="s04-news__photo s04-news__photo--sm"></span>
+                    <article><h4>Library extends hours</h4><p>Students can now study until nine in the evening on weekdays.</p></article>
+                </div>
             </div>
             <span class="s04-news__corner" aria-hidden="true"></span>
         </section>

@@ -1,43 +1,72 @@
 // s04-hire: Why should we hire you? Owned by the s04-hire scene agent (see docs/SCENE-CONTRACT.md).
-// Round 4 (item 29): after the My Day story exits, a newspaper front page lands with the headline
-// "Why Should We Hire You?"; the cursor takes the page corner and the newspaper turns its page into
-// Charles's post: "I'm glad you asked!". The HTML/CSS default is the end state (post visible).
+// Round 5 (items 40, 42): the part BEGINS on Part 3's end UI (the stories tray with the "seen" ring), cloned
+// into a replica at the exact same rect. The tray tips back onto the desk in 3D while a full-bleed broadsheet
+// drops over it; the camera pushes in on "Why Should We Hire You?"; the cursor takes the page corner and the
+// front page turns into Charles's post: "I'm glad you asked!" (Part 5 begins on that post).
 import './s04-hire.css';
 
 export default {
     id: 's04-hire',
     title: 'Why should we hire you?',
-    transition: 'flyAway',
+    continuesFrom: true,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
     },
 
     mount(ctx) {
-        const { gsap, cursor, director, stage } = ctx;
+        const { gsap, cursor, director, stage, root } = ctx;
         const $ = (s) => stage.querySelector(s);
         const news = $('.s04-news'), head = $('.s04-news__head'), mast = $('.s04-news__mast');
-        const cols = $('.s04-news__cols'), corner = $('.s04-news__corner');
+        const sides = stage.querySelectorAll('.s04-news__side, .s04-news__deck, .s04-news__more, .s04-news__kicker');
+        const corner = $('.s04-news__corner');
         const post = $('.s04-post'), reply = $('.s04-post__reply'), sub = $('.s04-post__sub');
         const io = 'power3.inOut';
 
+        // Replica layer for Part 3's end state (filled in onEnter, empty on deep links / static).
+        const ghost = document.createElement('div');
+        ghost.className = 's04-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        root.appendChild(ghost);
+        const fill = (from) => {
+            ghost.replaceChildren();
+            const r = from?.rectOf('.s03-belief');
+            const c = r && from.clone('.s03-belief');
+            if (!c) return;
+            Object.assign(c.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+            ghost.appendChild(c);
+        };
+        const tray = () => ghost.firstElementChild;
+
         const tl = gsap.timeline();
-        // Beat 1: the paper drops onto the desk, headline prints.
-        tl.fromTo(news, { autoAlpha: 0, rotateY: 0, y: 40, rotateX: 12, scale: .94 },
-            { autoAlpha: 1, rotateY: 0, y: 0, rotateX: 0, scale: 1, duration: .8, ease: io }, 0)
-            .fromTo(post, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
-            .fromTo(mast, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: .45, ease: io }, .35)
-            .fromTo(head, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: .55, ease: io }, .55)
-            .fromTo(cols, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, .9)
-            .add(director.to({ position: [0, 0, 10.6], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: io }), .2);
+        // Beat 0 (progress 0): Part 3's end, exactly. Newspaper and post hidden.
+        tl.set(ghost, { autoAlpha: 1 }, 0)
+            .set(post, { autoAlpha: 0 }, 0)
+            .set(news, { autoAlpha: 0 }, 0);
+        // Beat 1: the tray tips back onto the desk and sinks; the broadsheet falls over it from above.
+        const tip = { p: 0 };
+        tl.to(tip, {
+            p: 1, duration: 1.1, ease: io,
+            onUpdate: () => { const t = tray(); if (t) gsap.set(t, { rotateX: 62 * tip.p, scale: 1 - .3 * tip.p, y: -40 * tip.p, opacity: 1 - .85 * tip.p }); },
+        }, .15)
+            .fromTo(news, { autoAlpha: 1, yPercent: -105, rotateX: -14, transformPerspective: 1600, transformOrigin: '50% 0%' },
+                { yPercent: 0, rotateX: 0, duration: 1.1, ease: io, immediateRender: false }, .3)
+            .set(ghost, { autoAlpha: 0 }, 1.45)
+            .fromTo(mast, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, .7)
+            .fromTo(head, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: .6, ease: io }, 1)
+            .fromTo(sides, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: io }, 1.2)
+            // Slow push-in on the headline: the focus of the page.
+            .fromTo(head, { scale: 1 }, { scale: 1.05, duration: 2, ease: 'sine.inOut', immediateRender: false }, 1.6)
+            .add(director.to({ position: [0, 0, 10.6], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: io }), .4);
 
         // Beat 2: the cursor takes the corner and turns the page.
-        tl.add(cursor.enter(corner, { from: 'right' }), 1.4)
+        tl.add(cursor.enter(corner, { from: 'right' }), 2.2)
             .add(cursor.click(), '>')
             .addLabel('turn')
             .set(post, { autoAlpha: 1 }, 'turn')
-            .to(news, { rotateY: -180, duration: .9, ease: io }, 'turn')
-            .set(news, { autoAlpha: 0 }, 'turn+=.9')
+            .to(news, { rotateY: -110, x: '-8%', transformOrigin: 'left center', duration: .9, ease: io }, 'turn')
+            .to(news, { autoAlpha: 0, duration: .3, ease: io }, 'turn+=.6')
             .add(cursor.exit({ to: 'right' }), 'turn+=.2')
+            .fromTo(post, { scale: .96, y: 10 }, { scale: 1, y: 0, duration: .8, ease: io, immediateRender: false }, 'turn+=.2')
             .fromTo(reply, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: io }, 'turn+=.55')
             .fromTo(sub, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, 'turn+=.8')
             .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: io }), 'turn+=.4')
@@ -45,7 +74,12 @@ export default {
 
         return {
             timeline: tl,
-            static() { gsap.set([news, post, mast, head, cols, reply, sub], { clearProps: 'all' }); },
+            onEnter({ from, direction }) {
+                fill(direction > 0 ? from : null);
+                if (direction > 0) { tip.p = 0; const t = tray(); if (t) gsap.set(t, { rotateX: 0, scale: 1, y: 0, opacity: 1 }); gsap.set(ghost, { autoAlpha: 1 }); }
+            },
+            dispose() { ghost.remove(); },
+            static() { ghost.replaceChildren(); gsap.set([news, post, mast, head, sides, reply, sub, ghost], { clearProps: 'all' }); },
         };
     },
 };
