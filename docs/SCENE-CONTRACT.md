@@ -1,12 +1,22 @@
 # Scene contract (step model)
 
-The site is a sequence of 12 full-screen scenes with NO page scrolling. One fixed Three.js canvas (`#world`)
+The site is a sequence of 13 full-screen scenes (parts) with NO page scrolling. One fixed Three.js canvas (`#world`)
 sits behind real DOM text. Each scene has one GSAP timeline. Entering a scene (Next) runs the camera handoff,
 then PLAYS the scene timeline in real time (1 unit = 1 second, unless `speed` is set), then WAITS on the end
 state. Next (button bottom-right, Enter/Space/ArrowRight/ArrowDown, swipe left) advances; pressed while a scene
 is still playing it first finishes it instantly (`timeline.progress(1)`), a second press advances. Back
 (ArrowLeft/ArrowUp, swipe right) resets the current scene to 0 and shows the previous scene's END state. A
-"03 / 12" step count sits bottom-left. There is no dock, no Skip animation, no in-page jump links.
+"03 / 13" step count sits bottom-left.
+
+Section navigation (shell-owned, Round 3 item 11): ONE wheel/touchpad gesture or ONE vertical swipe moves one
+part. Down/up = next/previous. The shell accumulates a minimum delta (60px), then locks for 1.2s and also waits
+for a quiet gap so a fast touchpad's inertia can't skip parts. Arriving forward plays the WHOLE timeline in real
+time (never scrubbed by the wheel); scrolling down mid-play jumps to the next part (the current one is left
+finished); scrolling up shows the previous part's end state. If a stage overflows (small phones) its own
+scroll wins until it reaches the edge.
+
+Transitions (item 12): the outgoing layer eases back (scale .97, blur 8px, fade, power2.in .55s); the incoming
+one settles from scale 1.03 + blur 10px with `expo.out` 1.1s. Camera handoffs use `power3.inOut` 1.4s. There is no dock, no Skip animation, no in-page jump links.
 The 3D cursor narrator and the camera are shared and driven only through the APIs below.
 
 ## File ownership (hard rule)
@@ -37,12 +47,13 @@ Need a shell change (new token, new cursor verb, new dependency)? Ask the orches
 | s08-credits | Where I have worked | Journey |
 | s09-sdlc | How I work: my SDLC | Process |
 | s10-built | What I have built | Work |
-| s11-toolkit | Toolkit: the skill game | Toolkit |
+| s11-toolkit | Toolkit: the skill game (no achievements) | Toolkit |
+| s11b-trophies | Trophy Case: achievements on shelves | Achievements |
 | s12-contact | Contact: New Message | Contact |
 
 ## Markup: `sNN-name.html`
 
-Inlined by `vite.config.js` into:
+Inlined by `vite.config.js` (files matching `sNN[a-z]?-name.html`, sorted by name, so `s11b-` follows `s11-`) into:
 
 ```html
 <section class="scene" id="sNN-name" data-scene="sNN-name" aria-labelledby="sNN-name-title">
@@ -116,7 +127,7 @@ export default {
 4. Easing: `power2.inOut` for cursor travel and camera, `power2.out`/`expo.out` for panels opening, `power2.in` for exits.
 5. The end state (progress 1) must be a complete, readable layout: it is what the visitor sees while waiting
    for Next, on Back, with reduced motion and without WebGL.
-6. No ScrollTrigger, no scroll listeners, no pinning, no wheel hijacking. Keyboard: do not bind Enter/Space/arrow
+6. No ScrollTrigger, no scroll/wheel/touch listeners of your own (the shell owns section navigation), no pinning. Keyboard: do not bind Enter/Space/arrow
    keys globally (the shell owns them; focused buttons/links still get Enter/Space).
 7. 3D must never overlap DOM text. Keep meshes inside a reserved, empty frame area of your layout (or off to the
    side in negative space) at every breakpoint, or leave 3D out. 3D objects must look clean and deliberate
@@ -131,6 +142,12 @@ shot in build order (starting at `camera.home`), returns a tween to add to your 
 
 - `director.to(shot, { duration, ease })`
 - `director.path([shotA, shotB, ...], { duration, ease })`
+- `director.zoomIn({ by = 4, fov = 0, focus, duration = 1.4, ease = 'power3.inOut' })` – dolly toward the
+  target by `by` units (optionally narrow fov by `fov` degrees; `focus: [x,y,z]` local point re-aims while zooming)
+- `director.zoomOut({ by = 4, fov = 0, focus, duration = 1.4, ease })` – the reverse
+- `director.panLeft({ by = 3, duration = 1.6, ease })`, `director.panRight({ by = 3, ... })` – truck sideways
+  (position and target move together, so the view slides). Apple-like defaults; keep `by` small (2-5) and pair a
+  pan with DOM that moves the same way, or nothing moves visibly (DOM text does not follow the 3D camera).
 - `director.shake(amount = .15, duration = .4)` – e.g. the s06 critical error
 - `director.set(shot)` – snap (only in mount/static)
 - `director.home()` – absolute home shot
@@ -140,7 +157,12 @@ The next scene's handoff starts from wherever your timeline ended; Back glides t
 
 ### Cursor narrator (`ctx.cursor`)
 
-Pixel-space overlay, always on top, lands exactly on DOM elements, survives resizes. Each verb returns a
+Pixel-space overlay on its OWN canvas (`#cursorLayer`, z-index 90): always above every DOM layer (panels,
+tabs, modals, error dialogs, stepper), lands exactly on DOM elements, survives resizes. It changes shape like a
+real cursor: `arrow`, `pointer` (hand) and `text` (I-beam). The shape is AUTOMATIC: when `moveTo`/`hover`
+arrives on an element, `input`/`textarea`/`[contenteditable]` give the I-beam, `a`/`button`/`summary`/`label`/
+`[role=button|tab|link]` give the hand, anything else the arrow; it is the arrow while travelling. Override with
+`data-cursor="pointer|text|arrow"` on the element (or an ancestor). Each verb returns a
 timeline to add to yours.
 
 Targets: an Element, a CSS selector (looked up inside your section first), `{ el, at: [fx, fy] }` for a point
@@ -148,7 +170,10 @@ inside an element, or `{ x, y }` viewport fractions (values outside 0..1 are off
 
 - `cursor.enter(target, { from: 'left'|'right'|'top'|'bottom', duration, ease })` – fly in + fade in
 - `cursor.moveTo(target | [targets], { duration = 1, ease = 'power2.inOut', bend = .18, from })` – curved glide
-- `cursor.hover({ duration, hold })` – lift + longer shadow
+- `cursor.hover({ duration, hold })` – lift + longer shadow in place (shape follows the last target)
+- `cursor.hover(target, { duration, hold, move = .8 })` – glide to `target`, set its shape, lift
+- `cursor.setShape('arrow'|'pointer'|'text')` – explicit shape change as a timeline step (reverts on reset)
+- `cursor.shapeFor(target)` – what the auto-detect would pick (build-time helper)
 - `cursor.click({ onClick })`, `cursor.rightClick({ onClick })`, `cursor.doubleClick({ onClick })` – press dip +
   ripple; `onClick(forward)` fires at the press
 - `cursor.drag(target, { duration, onDrop })` – press, carry, release
@@ -156,6 +181,8 @@ inside an element, or `{ x, y }` viewport fractions (values outside 0..1 are off
 - `cursor.show()`, `cursor.hide()`, `cursor.signal(fn)`
 
 Every scene that uses the cursor must `enter` it and `exit`/`hide` it by the end of its timeline.
+Only VISITOR actions are real: the narrator may point at / hover over controls the visitor is meant to click
+(e.g. s12 resume/email/Gmail), but must not click them.
 
 ## Accessibility and responsiveness
 

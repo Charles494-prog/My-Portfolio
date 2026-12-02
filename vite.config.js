@@ -10,7 +10,7 @@ function sceneMarkup() {
     return {
         name: 'scene-markup',
         transformIndexHtml(html) {
-            const files = readdirSync(dir).filter((f) => /^s\d\d-[a-z0-9-]+\.html$/.test(f)).sort();
+            const files = readdirSync(dir).filter((f) => /^s\d\d[a-z]?-[a-z0-9-]+\.html$/.test(f)).sort();
             const sections = files.map((f) => {
                 const id = f.replace(/\.html$/, '');
                 const body = readFileSync(resolve(dir, f), 'utf8');

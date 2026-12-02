@@ -103,6 +103,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 /* ---------- The one world canvas ---------- */
 #world { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; display: block; pointer-events: none; }
 .is-static #world { display: none; }
+/* The narrator cursor: its own canvas above every DOM layer (scenes, panels, stepper, toggle). */
+#cursorLayer { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 90; display: block; pointer-events: none; }
+.is-static #cursorLayer, .no-js #cursorLayer { display: none; }
+.js .scene { transform-origin: 50% 50%; will-change: opacity, transform; }
 
 /* ---------- Scenes ----------
    Step model: every scene is one full-viewport layer; only .is-current is visible. No page scrolling.

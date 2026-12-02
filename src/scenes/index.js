@@ -11,6 +11,7 @@ import s08 from './s08-credits.js';
 import s09 from './s09-sdlc.js';
 import s10 from './s10-built.js';
 import s11 from './s11-toolkit.js';
+import s11b from './s11b-trophies.js';
 import s12 from './s12-contact.js';
 
-export const SCENES = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12];
+export const SCENES = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s11b, s12];

@@ -8,14 +8,14 @@ import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { SCENES } from './scenes/index.js';
 import { createTheme } from './shell/theme.js';
-import { createDirector } from './shell/director.js';
+import { createDirector, EASE } from './shell/director.js';
 import { createCursor } from './shell/cursor.js';
 
 const html = document.documentElement;
 const isMobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCENE_SPACING = 160;   // world units between scene origins (along +x)
-const HANDOFF_DURATION = 1.3; // seconds for the camera handoff between scenes
+const HANDOFF_DURATION = 1.4; // seconds for the camera handoff between scenes
 
 let isStatic = html.classList.contains('is-static'); // no WebGL: canvas hidden, scenes still step
 const instant = () => reducedMotion || isStatic;     // scenes jump to their end state
@@ -46,7 +46,7 @@ const applyTheme = (t) => { world.fog.color.copy(t.colors.bg); renderer?.setClea
 theme.onChange(applyTheme); applyTheme(theme.tokens);
 
 const director = createDirector({ camera, gsap });
-const cursor = createCursor({ gsap, theme, isMobile });
+const cursor = createCursor({ gsap, theme, isMobile, canvas: isStatic ? null : document.getElementById('cursorLayer') });
 gsap.ticker.lagSmoothing(0);
 
 // ---------- Frame hooks + render loop ----------
@@ -61,8 +61,7 @@ function tick() {
     cursor.frame();
     renderer.clear();
     if (active.size) renderer.render(world, camera);
-    renderer.clearDepth();
-    renderer.render(cursor.scene, cursor.camera);
+    cursor.render(); // separate top-most canvas: the cursor is always above every DOM layer
 }
 gsap.ticker.add(tick);
 
@@ -131,17 +130,31 @@ function setRendered(m, on) {
     m.result.onActive?.(on);
 }
 
-function showSection(m) {
+// Apple-like section transition: the old layer eases back and blurs out, the new one settles in from a
+// slight scale with a long expo landing. Direction only changes which way the subtle drift goes.
+function showSection(m, from, direction = 1) {
     mounted.forEach((o) => {
         const on = o === m;
         o.section.classList.toggle('is-current', on);
         o.section.inert = !on;
         o.section.setAttribute('aria-hidden', String(!on));
-        if (!on) { gsap.killTweensOf(o.section); gsap.set(o.section, { clearProps: 'opacity,visibility' }); }
+        if (!on && o !== from) { gsap.killTweensOf(o.section); gsap.set(o.section, { clearProps: 'opacity,visibility,transform,filter' }); }
     });
     m.section.querySelector('.scene-stage').scrollTop = 0;
-    if (!instant()) gsap.fromTo(m.section, { autoAlpha: 0 }, { autoAlpha: 1, duration: .45, ease: 'power2.out', overwrite: true });
-    else gsap.set(m.section, { autoAlpha: 1 });
+    gsap.killTweensOf(m.section);
+    if (instant()) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); if (from && from !== m) gsap.set(from.section, { clearProps: 'opacity,visibility,transform,filter' }); return; }
+    if (from && from !== m) {
+        gsap.killTweensOf(from.section);
+        gsap.fromTo(from.section, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', y: 0 }, {
+            autoAlpha: 0, scale: direction > 0 ? .97 : 1.03, filter: 'blur(8px)', y: direction > 0 ? -16 : 16,
+            duration: .55, ease: 'power2.in', overwrite: true,
+            onComplete: () => gsap.set(from.section, { clearProps: 'opacity,visibility,transform,filter' }),
+        });
+    }
+    gsap.fromTo(m.section, { autoAlpha: 0, scale: direction > 0 ? 1.03 : .97, filter: 'blur(10px)', y: direction > 0 ? 18 : -18 }, {
+        autoAlpha: 1, scale: 1, filter: 'blur(0px)', y: 0, duration: 1.1, delay: from ? .25 : 0, ease: EASE.enter, overwrite: true,
+        onComplete: () => gsap.set(m.section, { clearProps: 'transform,filter' }),
+    });
 }
 
 function updateControls() {
@@ -184,7 +197,7 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     // A handoff interrupted mid-way may have left an older scene rendered: keep only `from` and `m`.
     mounted.forEach((o) => { if (o !== from && o !== m && active.has(o.mod.id)) setRendered(o, false); });
     current = to;
-    showSection(m);
+    showSection(m, from, direction);
     setRendered(m, true);
 
     const skipAnim = immediate || instant();
@@ -212,7 +225,7 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     updateControls();
     const style = m.mod.camera?.handoff === 'cut' ? 'glide' : (m.mod.camera?.handoff ?? 'zoomOut');
     const shots = direction > 0 ? director.handoffShots(fromShot, target, style) : director.handoffShots(fromShot, target, 'glide');
-    handoff = director.path(shots, { duration: direction > 0 ? HANDOFF_DURATION : HANDOFF_DURATION * .7, ease: 'power2.inOut' });
+    handoff = director.path(shots, { duration: direction > 0 ? HANDOFF_DURATION : HANDOFF_DURATION * .75, ease: EASE.camera });
     handoff.eventCallback('onComplete', () => {
         handoff = null;
         done();
@@ -241,14 +254,58 @@ addEventListener('keydown', (e) => {
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); back(); }
 });
 
-// Swipe left = Next, swipe right = Back (horizontal gestures only, so inner vertical scroll still works).
-let touch = null;
+// ---------- Section navigation by wheel / touchpad / swipe ----------
+// One gesture = one part. Arriving at a part plays ALL of its animation on its own (not scrubbed).
+// Fast Linux touchpads fire long inertia streams, so: accumulate until a minimum delta, then lock for 1.2s,
+// and after the lock also wait for a short quiet gap so the tail of the same flick can't move again.
+// The stage's own internal scroll (small phones) wins until it reaches its edge.
+const WHEEL_MIN = 60, WHEEL_LOCK = 1200, WHEEL_QUIET = 160;
+let wheelAcc = 0, wheelLockUntil = 0, lastWheel = 0;
+
+function forward() {
+    if (current < mounted.length - 1) enter(current + 1, { direction: 1 }); // leaves the current part finished
+    else if (busy) finishNow();
+}
+function stageCanScroll(dir) {
+    const st = mounted[current]?.section.querySelector('.scene-stage');
+    if (!st || st.scrollHeight - st.clientHeight < 2) return false;
+    return dir > 0 ? st.scrollTop + st.clientHeight < st.scrollHeight - 1 : st.scrollTop > 0;
+}
+
+addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return; // pinch-zoom
+    const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * scale;
+    const dir = Math.sign(d);
+    if (!dir) return;
+    if (stageCanScroll(dir)) { wheelAcc = 0; return; }
+    e.preventDefault();
+    const now = performance.now();
+    const gap = now - lastWheel; lastWheel = now;
+    if (now < wheelLockUntil) return;
+    if (gap < WHEEL_QUIET && now < wheelLockUntil + 700) return; // still the same flick's inertia
+    if (gap > 250 || Math.sign(wheelAcc) !== dir) wheelAcc = 0;
+    wheelAcc += d;
+    if (Math.abs(wheelAcc) < WHEEL_MIN) return;
+    wheelAcc = 0; wheelLockUntil = now + WHEEL_LOCK;
+    if (dir > 0) forward(); else back();
+}, { passive: false });
+
+// Swipe up = Next, swipe down = Back (also left/right). Ignored while the stage can still scroll that way.
+let touch = null, lastSwipe = 0;
 addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY }; }, { passive: true });
 addEventListener('touchend', (e) => {
     if (!touch) return;
     const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y; touch = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (dx < 0) { if (current < mounted.length - 1 || busy) next(); } else back();
+    const vertical = Math.abs(dy) > Math.abs(dx) * 1.2;
+    const dist = vertical ? dy : dx;
+    if (Math.abs(dist) < 60) return;
+    const dir = dist < 0 ? 1 : -1;
+    if (vertical && stageCanScroll(dir)) return;
+    const now = performance.now();
+    if (now - lastSwipe < 500) return;
+    lastSwipe = now;
+    if (dir > 0) forward(); else back();
 }, { passive: true });
 
 document.getElementById('themeToggle').addEventListener('click', () => theme.toggle());
