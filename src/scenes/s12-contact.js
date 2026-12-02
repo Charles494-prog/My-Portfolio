@@ -116,7 +116,21 @@ export default {
             .add(cursor.exit({ to: 'right', duration: .7 }));
 
         // 3. Chat window opens; typing dots, then the message.
-        tl.fromTo(chat, { autoAlpha: 0, y: 24, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'power3.inOut' }, '<.1')
+        // Item 53: no fade. macOS-style window open: the chat scales out of the banner it was launched from
+        // (origin = banner centre), fully opaque, then settles with a small spring.
+        const originFromNote = () => {
+            chat.style.transform = '';
+            const c = chat.getBoundingClientRect();
+            const n = note.getBoundingClientRect();
+            if (c.width < 2 || n.width < 2) return '50% 0%';
+            return `${n.left + n.width / 2 - c.left}px ${n.top + n.height / 2 - c.top}px`;
+        };
+        tl.set(chat, { transformOrigin: originFromNote, autoAlpha: 1, scale: .06, borderRadius: 28 }, '<.1')
+            .to(chat, { keyframes: [
+                { scale: 1.015, borderRadius: 14, duration: .42, ease: 'power3.inOut' },
+                { scale: 1, duration: .22, ease: 'sine.inOut' },
+            ] })
+            .set(chat, { clearProps: 'borderRadius' })
             .fromTo(typing, { autoAlpha: 0, display: 'none' }, { autoAlpha: 1, display: 'flex', duration: .2 })
             .to({}, { duration: .8 })
             .fromTo(typing, { autoAlpha: 1, display: 'flex' }, { autoAlpha: 0, display: 'none', duration: .15 })
