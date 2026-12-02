@@ -85,3 +85,18 @@
    - Phone/WhatsApp/Viber, name "Charles Andrei Galvan", number +63 927 617 9017: a Messenger "contact card" bubble with three actions: Call (tel:+639276179017), WhatsApp (https://wa.me/639276179017), Viber (viber://chat?number=%2B639276179017).
    All [data-visitor], open external links in new tab with rel=noopener, 44px targets.
 60. Part 13 chat is too long (scrolls). Keep in the chat only: intro text, resume.pdf attachment, and ONE Messenger link-preview/shared bubble "Charles's links & contact" (avatar + small row of brand icons). Clicking it opens a centered POPUP (Apple-style sheet/modal: springs up from the bubble with SPRING_POP, dimmed blurred backdrop, close button + Escape + backdrop click, focus trap) presenting ALL links and contact data nicely: email with copy button, Gmail compose, phone with Call/WhatsApp/Viber, LinkedIn, GitHub, Facebook, resume download. Use contact-links.js as the single source. Same popup reachable from the Part 11 Messages window. Remove the separate Gmail, email, LinkedIn, GitHub, Facebook and phone bubbles from the chat.
+61. Part 5: the bar must drop IMMEDIATELY when Automate is clicked (same frame as the click, fast SPRING ~0.35s); counter snaps from "30+ days" to "1-2 hours" at once. No delay.
+62. Part 9 SDLC: the visitor can click any stage node (01-06) to jump to it (data-visitor, real buttons); the ">" button skips the whole part and goes to the NEXT PART (no per-stage stepping with >).
+63. Scroll-through (scrub) parts such as Part 7 Journey: the ">" button is confusing there. On scrub parts, replace the ">" with a clear "Scroll" indicator (mouse/trackpad icon + "Scroll to continue"), or make ">" smoothly play the scrub to the end then go next. Prefer: hide ">" and show the scroll indicator prominently; keep "<".
+64. Part 10 projects (Drive) – update the list (and the Part 11 Files window, keep them from ONE shared data module src/scenes/projects.js):
+   - Celebrity Bluff PowerPoint game (was "Interactive Game Show in PowerPoint"): copyrighted, no link; show a polite note: "This project is confidential. Thank you for understanding."
+   - Records & Reporting Platform: confidential; it is a FOLDER containing systems: LTSVSS Web, LTSVSS Desktop App, LTSVSS Mobile App, LSPDMS Web, LSPDMS.xlsx. Inside, show files with fitting icons (.exe/.sh for desktop/Linux, .apk for mobile, web link icon for web, .xlsx). All marked confidential with the polite note, no downloads.
+   - Travel Mobile App: proprietary to the company, confidential (polite note).
+   - SoundBoard: https://github.com/Charles494-prog/SoundBoard
+   - Loan Management System: proprietary, now owned by an agricultural start-up in Libmanan, Bicol (confidential, polite note).
+   - Supply Management System: used by a business based in Quezon City (confidential, polite note).
+   - Social Empires & Social Wars Revival: https://github.com/Charles494-prog/SocialEmpires-SocialWars-Modded-Fixed-Bugs-and-Optimized
+   - Dungeon Blitz Revival: https://github.com/Charles494-prog/DungeonBlitz-for-Old-People
+   - Event systems folder: Online RSVP System, Reservation System, Main Hall Attendance Portal – proprietary, bought by a private company (confidential, polite note).
+   - Keep E-Skwela, Repwise, Dental Clinic Management System as they are.
+   Polite confidential copy, consistent: "This project is confidential, so I can't share the code or a live link. Thank you for understanding." (+ one line of context, e.g. "Owned by an agricultural start-up in Libmanan, Bicol.")
