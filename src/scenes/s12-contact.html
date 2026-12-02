@@ -2,44 +2,65 @@
 <div class="s12-contact">
     <h2 class="s12-sr" id="s12-contact-title">Contact: New Message</h2>
 
-    <button type="button" class="s12-contact__note" aria-controls="s12-contact-chat" aria-expanded="true">
-        <span class="s12-contact__note-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>
+    <button type="button" class="s12-note" aria-controls="s12-contact-chat" aria-expanded="true">
+        <span class="s12-note__avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+        <span class="s12-note__text">
+            <span class="s12-note__top"><span class="s12-note__app">Messages</span><span class="s12-note__time">now</span></span>
+            <span class="s12-note__title">You have 1 new message</span>
+            <span class="s12-note__from">Charles Andrei Galvan</span>
         </span>
-        <span class="s12-contact__note-text">
-            <span class="s12-contact__note-label">New Message</span>
-            <span class="s12-contact__note-from">Charles Andrei Galvan</span>
-        </span>
-        <span class="s12-contact__note-dot" aria-hidden="true"></span>
+        <span class="s12-note__badge" aria-hidden="true">1</span>
     </button>
 
-    <div class="s12-contact__chat" id="s12-contact-chat" role="region" aria-label="Message from Charles">
-        <p class="s12-contact__from"><span class="s12-contact__avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span>Charles Andrei Galvan</p>
-        <p class="s12-contact__line">So&hellip; when can I start?</p>
+    <div class="s12-chat" id="s12-contact-chat" role="region" aria-label="Chat with Charles Andrei Galvan">
+        <header class="s12-chat__head">
+            <span class="s12-chat__avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"><i class="s12-chat__live"></i></span>
+            <span class="s12-chat__who">
+                <span class="s12-chat__name">Charles Andrei Galvan</span>
+                <span class="s12-chat__status">Active now</span>
+            </span>
+        </header>
 
-        <ul class="s12-contact__actions" aria-label="Ways to reach me">
-            <li class="s12-contact__action" data-action="resume">
-                <a class="s12-contact__link" href="/resume.pdf" download="Charles-Andrei-Galvan-resume.pdf">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>
-                    <span class="s12-contact__what">resume.pdf</span>
-                    <span class="s12-contact__hint">Attachment. Download</span>
-                </a>
-            </li>
-            <li class="s12-contact__action" data-action="copy">
-                <button type="button" class="s12-contact__link s12-contact__copy" data-email="formalcharlesandreigalvan@gmail.com">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
-                    <span class="s12-contact__what">Copy email</span>
-                    <span class="s12-contact__hint s12-contact__email">formalcharlesandreigalvan@gmail.com</span>
-                </button>
-            </li>
-            <li class="s12-contact__action" data-action="gmail">
-                <a class="s12-contact__link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=formalcharlesandreigalvan%40gmail.com&amp;su=Let%27s%20talk" target="_blank" rel="noopener">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-                    <span class="s12-contact__what">Open Gmail</span>
-                    <span class="s12-contact__hint">New message, already addressed to me</span>
-                </a>
-            </li>
-        </ul>
-        <p class="s12-contact__status" role="status" aria-live="polite"></p>
+        <div class="s12-chat__thread" role="log">
+            <p class="s12-chat__stamp">Today</p>
+            <div class="s12-chat__row s12-chat__typing" aria-hidden="true">
+                <span class="s12-chat__mini"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <span class="s12-chat__bubble s12-chat__dots"><i></i><i></i><i></i></span>
+            </div>
+            <div class="s12-chat__row s12-chat__msg">
+                <span class="s12-chat__mini" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <p class="s12-chat__bubble"><span class="s12-sr">Charles: </span>So&hellip; when can I start?</p>
+            </div>
+
+            <ul class="s12-chat__actions" aria-label="Ways to reach me">
+                <li class="s12-chat__action" data-action="resume">
+                    <a class="s12-chat__card" href="/resume.pdf" download="Charles-Andrei-Galvan-resume.pdf">
+                        <span class="s12-chat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></span>
+                        <span class="s12-chat__what">resume.pdf</span>
+                        <span class="s12-chat__hint">PDF attachment. Download</span>
+                    </a>
+                </li>
+                <li class="s12-chat__action" data-action="copy">
+                    <button type="button" class="s12-chat__card s12-chat__copy" data-email="formalcharlesandreigalvan@gmail.com">
+                        <span class="s12-chat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span>
+                        <span class="s12-chat__what">Copy email</span>
+                        <span class="s12-chat__hint s12-chat__email">formalcharlesandreigalvan@gmail.com</span>
+                    </button>
+                </li>
+                <li class="s12-chat__action" data-action="gmail">
+                    <a class="s12-chat__card" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=formalcharlesandreigalvan%40gmail.com&amp;su=Let%27s%20talk" target="_blank" rel="noopener">
+                        <span class="s12-chat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                        <span class="s12-chat__what">Open Gmail</span>
+                        <span class="s12-chat__hint">New message, already addressed to me</span>
+                    </a>
+                </li>
+            </ul>
+            <p class="s12-chat__status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="s12-chat__composer" aria-hidden="true">
+            <span class="s12-chat__field">Write a message</span>
+            <span class="s12-chat__send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></span>
+        </div>
     </div>
 </div>

@@ -1,45 +1,63 @@
-/* s12-contact styles. Every rule scoped under .s12-contact. */
-.s12-contact { position: relative; width: 100%; max-width: 56rem; margin-inline: auto; min-height: 100%; display: grid; align-content: center; gap: var(--space-6); }
+/* s12-contact styles. Every rule scoped under .s12-contact. Tokens only. */
+.s12-contact { position: relative; width: 100%; max-width: 30rem; margin-inline: auto; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: var(--space-3); }
 .s12-contact .s12-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.s12-contact img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 
 /* Notification */
-.s12-contact .s12-contact__note { justify-self: center; display: inline-flex; align-items: center; gap: var(--space-3); min-height: 56px; max-width: 100%; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); border: var(--hairline); border-radius: 999px; background: var(--surface-solid); color: var(--ink); box-shadow: var(--shadow); font: inherit; cursor: pointer; text-align: left; transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out); }
-.s12-contact .s12-contact__note:hover { transform: translateY(-2px); }
-.s12-contact .s12-contact__note:focus-visible, .s12-contact .s12-contact__link:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-.s12-contact .s12-contact__note-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--machine); color: var(--bg); }
-.s12-contact .s12-contact__note-text { display: grid; line-height: 1.2; min-width: 0; }
-.s12-contact .s12-contact__note-label { font-weight: 600; }
-.s12-contact .s12-contact__note-from { font-size: var(--fs-small); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.s12-contact .s12-contact__note-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--human); }
-.s12-contact.is-open .s12-contact__note-dot { background: var(--line); }
+.s12-contact .s12-note { display: flex; align-items: center; gap: var(--space-3); width: min(100%, 24rem); min-height: 64px; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid); color: var(--ink); box-shadow: var(--shadow); font: inherit; text-align: left; cursor: pointer; transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out); }
+.s12-contact .s12-note:hover { transform: translateY(-2px); }
+.s12-contact .s12-note:focus-visible, .s12-contact .s12-chat__card:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.s12-contact .s12-note__avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; }
+.s12-contact .s12-note__text { display: grid; min-width: 0; flex: 1; line-height: 1.3; }
+.s12-contact .s12-note__top { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); }
+.s12-contact .s12-note__app { font-weight: 600; letter-spacing: .02em; }
+.s12-contact .s12-note__title { font-weight: 600; }
+.s12-contact .s12-note__from { font-size: var(--fs-small); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s12-contact .s12-note__badge { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; flex: none; border-radius: 999px; background: var(--machine); color: var(--accent-ink); font-size: .75rem; font-weight: 700; }
+.s12-contact.is-open .s12-note { box-shadow: none; background: var(--surface-2); }
+.s12-contact.is-open .s12-note__badge { visibility: hidden; }
 
-/* Chat */
-.s12-contact .s12-contact__chat { display: grid; gap: var(--space-5); }
-.s12-contact .s12-contact__from { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-small); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-.s12-contact .s12-contact__avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: var(--hairline); font-family: var(--serif); font-size: .8rem; color: var(--machine); text-transform: none; }
-.s12-contact .s12-contact__line { margin: 0; font-family: var(--serif); font-size: var(--fs-display); line-height: 1.02; letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; }
+/* Chat window */
+.s12-contact .s12-chat { width: 100%; display: grid; grid-template-rows: auto 1fr auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow); overflow: hidden; }
+.s12-contact .s12-chat__head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.s12-contact .s12-chat__avatar { position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; }
+.s12-contact .s12-chat__live { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 2px var(--surface-solid); }
+.s12-contact .s12-chat__who { display: grid; line-height: 1.25; min-width: 0; }
+.s12-contact .s12-chat__name { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s12-contact .s12-chat__status { font-size: .78rem; color: var(--muted); }
 
-.s12-contact .s12-contact__actions { list-style: none; margin: 0; padding: 0; border-top: var(--hairline); }
-.s12-contact .s12-contact__action { border-bottom: var(--hairline); }
-.s12-contact .s12-contact__link { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-3); row-gap: 2px; width: 100%; min-height: 64px; padding: var(--space-3) 0; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.s12-contact .s12-contact__link svg { grid-row: span 2; color: var(--machine); transition: color .2s; }
-.s12-contact .s12-contact__link:hover svg { color: var(--human); }
-.s12-contact .s12-contact__what { font-family: var(--serif); font-size: var(--fs-h2); line-height: 1.1; }
-.s12-contact .s12-contact__hint { font-size: var(--fs-small); color: var(--muted); overflow-wrap: anywhere; }
-.s12-contact .s12-contact__status { min-height: 1.5em; margin: 0; font-size: var(--fs-small); color: var(--machine); }
+.s12-contact .s12-chat__thread { display: grid; align-content: start; gap: .5rem; padding: 1rem; background: var(--bg); }
+.s12-contact .s12-chat__stamp { margin: 0 0 .25rem; text-align: center; font-size: .75rem; color: var(--muted); }
+.s12-contact .s12-chat__typing { display: none; }
+.s12-contact .s12-chat__row { display: flex; align-items: flex-end; gap: .5rem; }
+.s12-contact .s12-chat__mini { width: 28px; height: 28px; flex: none; border-radius: 50%; overflow: hidden; }
+.s12-contact .s12-chat__bubble { margin: 0; max-width: 80%; padding: .6rem .9rem; border-radius: 18px 18px 18px 6px; background: var(--surface-2); color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
+.s12-contact .s12-chat__dots { display: inline-flex; gap: 4px; padding: .8rem .9rem; }
+.s12-contact .s12-chat__dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: s12-dot 1.1s infinite ease-in-out; }
+.s12-contact .s12-chat__dots i:nth-child(2) { animation-delay: .15s; }
+.s12-contact .s12-chat__dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes s12-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
 
-@media (min-width: 768px) {
-    .s12-contact .s12-contact__link { grid-template-columns: auto 1fr auto; row-gap: 0; }
-    .s12-contact .s12-contact__link svg { grid-row: auto; }
-    .s12-contact .s12-contact__hint { text-align: right; }
+.s12-contact .s12-chat__actions { list-style: none; margin: 0; padding: 0 0 0 36px; display: grid; gap: .4rem; }
+.s12-contact .s12-chat__card { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .75rem; width: 100%; min-height: 56px; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-solid); color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .2s, background .2s; }
+.s12-contact .s12-chat__card:hover { border-color: var(--machine); background: var(--machine-soft); }
+.s12-contact .s12-chat__ico { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--machine-soft); color: var(--machine); }
+.s12-contact .s12-chat__what { font-weight: 600; line-height: 1.2; }
+.s12-contact .s12-chat__hint { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
+.s12-contact .s12-chat__status { min-height: 1.3em; margin: 0; padding-left: 36px; font-size: .78rem; color: var(--good); }
+
+.s12-contact .s12-chat__composer { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border-top: 1px solid var(--line); }
+.s12-contact .s12-chat__field { flex: 1; padding: .55rem .9rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .88rem; }
+.s12-contact .s12-chat__send { display: grid; place-items: center; width: 36px; height: 36px; color: var(--machine); }
+
+@media (max-width: 400px) {
+    .s12-contact .s12-chat__actions, .s12-contact .s12-chat__status { padding-left: 0; }
+    .s12-contact .s12-chat__thread { padding: .75rem; }
 }
-
-/* Leave the right side clear for the 3D envelope on wide screens; below 1024px it is hidden. */
-@media (min-width: 1024px) {
-    .s12-contact { max-width: 72rem; grid-template-columns: minmax(0, 40rem) 1fr; }
-    .s12-contact > * { grid-column: 1; }
-    .s12-contact .s12-contact__note { justify-self: start; }
+@media (max-height: 700px) {
+    .s12-contact .s12-chat__composer, .s12-contact .s12-chat__stamp { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .s12-contact .s12-contact__note { transition: none; }
+    .s12-contact .s12-note { transition: none; }
+    .s12-contact .s12-chat__dots i { animation: none; }
 }
