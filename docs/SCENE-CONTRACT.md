@@ -1,8 +1,13 @@
-# Scene contract (Phase 1 shell)
+# Scene contract (step model)
 
-The site is one continuous world: one fixed Three.js canvas (`#world`) behind real DOM text, Lenis smooth
-scroll, and one GSAP ScrollTrigger-scrubbed timeline per scene. The 3D cursor narrator and the camera are
-shared and driven only through the APIs below. Spec: the storyboard PDF (Jobhunt folder).
+The site is a sequence of 12 full-screen scenes with NO page scrolling. One fixed Three.js canvas (`#world`)
+sits behind real DOM text. Each scene has one GSAP timeline. Entering a scene (Next) runs the camera handoff,
+then PLAYS the scene timeline in real time (1 unit = 1 second, unless `speed` is set), then WAITS on the end
+state. Next (button bottom-right, Enter/Space/ArrowRight/ArrowDown, swipe left) advances; pressed while a scene
+is still playing it first finishes it instantly (`timeline.progress(1)`), a second press advances. Back
+(ArrowLeft/ArrowUp, swipe right) resets the current scene to 0 and shows the previous scene's END state. A
+"03 / 12" step count sits bottom-left. There is no dock, no Skip animation, no in-page jump links.
+The 3D cursor narrator and the camera are shared and driven only through the APIs below.
 
 ## File ownership (hard rule)
 
@@ -14,13 +19,13 @@ A scene agent edits ONLY:
 - `public/scenes/sNN/**`     – its assets (served at `/scenes/sNN/...`)
 
 Everything else is shell-owned: `index.html`, `vite.config.js`, `package.json`, `src/main.js`,
-`src/shell/*`, `src/styles/base.css`, `src/scenes/index.js` (registry + dock chapters), `docs/*`.
+`src/shell/*`, `src/styles/base.css`, `src/scenes/index.js` (registry), `docs/*`.
 Need a shell change (new token, new cursor verb, new dependency)? Ask the orchestrator; do not edit.
 `legacy/` holds the old site for reference only (copy, never import).
 
 ## Scenes and order
 
-| id | title | dock chapter |
+| id | title | (former chapter) |
 |----|-------|--------------|
 | s01-chat | Start: the chat | Start |
 | s02-profile | Profile: View Profile | Start |
@@ -48,8 +53,10 @@ Inlined by `vite.config.js` into:
 - ALL story text lives here as real DOM text (readable with JS off, searchable, screen-reader friendly).
   JS may hide/reveal/split it but must not be the only source of text.
 - Must contain an element with `id="sNN-name-title"` (the scene heading).
-- `.scene-stage` is `position: sticky`, full viewport (100svh), padded clear of the dock. In static mode it is
-  plain flow (`height: auto`). Design the markup so the final state reads well in BOTH.
+- `.scene-stage` is exactly one viewport (100svh), padded clear of the bottom controls (`--controls-h`), content
+  centred. It scrolls internally ONLY if content truly overflows (small phones); design so it fits 320x568 up to
+  1440x900 without that where possible. Without JS the scenes stack in normal flow.
+- No question chips / shortcut links to other scenes (removed by design). Navigation is Next/Back only.
 - No inline `style=`/`on*=` handlers, no emoji, icons are inline SVG (`stroke: currentColor`).
 
 ## Module: `sNN-name.js`
@@ -59,18 +66,18 @@ import './sNN-name.css';
 export default {
   id: 'sNN-name',             // must equal the file name and section id
   title: 'Human title',
-  length: 3,                   // scroll length in viewport heights (section height = length * 100svh)
+  speed: 1,                    // optional timeScale for real-time playback (default 1 = 1 unit per second)
   camera: {
     home: { position: [x,y,z], target: [x,y,z], fov: 40 },   // RELATIVE to this scene's origin
     handoff: 'zoomOut',        // how the camera arrives from the previous scene: 'cut'|'zoomOut'|'zoomIn'|'push'
   },
   mount(ctx) {
-    // build objects + ONE gsap timeline (unpaused, untriggered; the shell scrubs it)
+    // build objects + ONE gsap timeline (the shell pauses it, then plays/finishes/resets it)
     return {
       timeline,                // gsap.core.Timeline (required)
       dispose() {},            // remove meshes, dispose geometry/material/textures, unsubscribe hooks
-      onActive(on) {},         // optional: scene came within a viewport of the screen / left it
-      static() {},             // optional: hand-tune the static (Skip animation / reduced motion) layout
+      onActive(on) {},         // optional: scene became the rendered scene / stopped being rendered
+      static() {},             // optional: hand-tune the end layout for reduced motion / no WebGL
     };
   },
 };
@@ -80,8 +87,8 @@ export default {
 
 | key | meaning |
 |-----|---------|
-| `THREE`, `gsap`, `ScrollTrigger` | libraries (do not import your own copies of gsap plugins; import extra three addons from `three/addons/...` if needed) |
-| `scene` | a `THREE.Group` for this scene, already placed at the scene origin. Add everything here, in local coords. It is only visible while the scene is near the viewport. |
+| `THREE`, `gsap` | libraries (no ScrollTrigger: there is no scrolling; import extra three addons from `three/addons/...` if needed) |
+| `scene` | a `THREE.Group` for this scene, already placed at the scene origin. Add everything here, in local coords. It is only visible while the scene is current (and during the handoff out of it). |
 | `world` | the shared root `THREE.Scene` (read only: lights and fog are shell-owned) |
 | `camera` | the world `PerspectiveCamera` (read only, never set position/fov yourself) |
 | `renderer` | `WebGLRenderer` or `null` in static mode (read only) |
@@ -93,25 +100,29 @@ export default {
 | `onFrame(fn(dt, t))` | per-frame hook, only called while the scene is active (offscreen scenes pause). Returns unsubscribe. Use for idle motion (bobbing, particles), NEVER for story beats. |
 | `isMobile` | `(max-width: 767px), (pointer: coarse)` -> simpler version |
 | `quality` | `'low'` on mobile, else `'high'`: scale particle/instance counts with it |
-| `reducedMotion`, `isStatic` | if `isStatic`, the timeline is jumped to its end and the canvas is hidden |
-| `goTo(sceneId, { progress })` | smooth-scroll to a scene, optionally part-way (0..1) through it. Plain `<a href="#sNN-id">` links anywhere are routed through it too |
+| `reducedMotion`, `isStatic` | in either case every scene is shown at its end state (`progress(1)` + `static()`); `isStatic` = no WebGL, canvas hidden. Next/Back still work |
 | `id`, `index` | this scene's id and position |
 
 ### Timeline rules
 
-1. Story beats = timeline steps. Scroll position is the playhead; it scrubs both ways. So every tween must be
-   reversible: use `fromTo(..., { immediateRender: false })`, never `onComplete` side effects that are not undone.
-   For DOM state toggles use `cursor.signal(fn)` (fires `fn(true)` forward, `fn(false)` backward).
-2. Durations are relative units; the shell stretches the timeline over `length` viewports. The shell prepends a
-   camera handoff taking the first 12% of the scroll, so your timeline starts once the camera has arrived.
-3. Easing: `power2.inOut` (ease-in-out) for cursor travel and camera, `power2.out`/`expo.out` for panels
-   opening, `power2.in` for exits.
-4. The end state (progress 1) must be a complete, readable layout: that is what Skip animation, reduced motion
-   and no-WebGL visitors see.
-5. Do not create your own ScrollTriggers for scrubbing, do not pin (the stage is already sticky), do not add
-   scroll listeners, do not touch Lenis.
-6. Performance: one InstancedMesh for repeated items (500 tiles, 400 dots), no per-frame allocations, compressed
-   textures/WebP in `public/scenes/sNN/`, dispose everything in `dispose()`.
+1. Story beats = timeline steps, revealed ONE AT A TIME in sequence (e.g. photos load, cursor clicks the left
+   photo, it expands, its lines appear one by one, it closes, then the right photo...). Never reveal the whole
+   scene in one beat. Real-time playback means durations are seconds: a beat that should be read needs a hold.
+2. The playhead moves both ways (Next can jump to 1, Back resets to 0), so every tween must be reversible: use
+   `fromTo(..., { immediateRender: false })`; for DOM state toggles use `cursor.signal(fn)` (fires `fn(true)`
+   when the playhead passes forward, including a jump to the end; `fn(false)` when it is reset).
+3. The shell runs the camera handoff BEFORE playing your timeline, so your timeline starts with the camera home.
+   Do not set `onComplete` on your timeline (the shell uses it).
+4. Easing: `power2.inOut` for cursor travel and camera, `power2.out`/`expo.out` for panels opening, `power2.in` for exits.
+5. The end state (progress 1) must be a complete, readable layout: it is what the visitor sees while waiting
+   for Next, on Back, with reduced motion and without WebGL.
+6. No ScrollTrigger, no scroll listeners, no pinning, no wheel hijacking. Keyboard: do not bind Enter/Space/arrow
+   keys globally (the shell owns them; focused buttons/links still get Enter/Space).
+7. 3D must never overlap DOM text. Keep meshes inside a reserved, empty frame area of your layout (or off to the
+   side in negative space) at every breakpoint, or leave 3D out. 3D objects must look clean and deliberate
+   (simple geometric forms, theme colours); no crude organic blobs.
+8. Performance: one InstancedMesh for repeated items, no per-frame allocations, compressed textures/WebP in
+   `public/scenes/sNN/`, dispose everything in `dispose()`.
 
 ### Camera director (`ctx.director`)
 
@@ -125,8 +136,7 @@ shot in build order (starting at `camera.home`), returns a tween to add to your 
 - `director.home()` – absolute home shot
 
 Scene origins are `index * 160` world units apart on x; keep your content within ~60 units of your origin.
-End your timeline near a shot that hands off cleanly (the next scene's handoff starts from YOUR `home`, so end
-at or near home, or accept the jump being covered by the next handoff).
+The next scene's handoff starts from wherever your timeline ended; Back glides to the shot your timeline ends on.
 
 ### Cursor narrator (`ctx.cursor`)
 
@@ -160,10 +170,13 @@ Every scene that uses the cursor must `enter` it and `exit`/`hide` it by the end
 
 ## Checks before handing back
 
-`npm run build` passes; the scene works scrolling down AND back up; Skip animation shows a full static layout;
-375 px and 1440 px have no horizontal scroll; no console errors.
+`npm run build` passes; the scene plays beat by beat on Next, finishes instantly on a mid-play Next, replays
+after Back then Next; reduced motion shows the full end layout; 320, 375, 768 and 1440 px have no horizontal
+scroll and fit the viewport; no 3D over text; no console errors.
 
 ## Integration notes (shell)
-- Camera handoffs start from the shot the previous scene's timeline ENDS on (`director.end()`), not its home, so consecutive scenes are continuous. `handoff: 'cut'` is only a hard cut for the first scene; between scenes it becomes a straight glide.
-- `director.cut(shot)` hard-cuts (scrub-exact); `director.toHome(opts)` tweens back to the scene's home shot.
-- Setting the pre-scroll start state with `gsap.set` in `mount()` behind `!isStatic` is the expected pattern. Play animation reloads the page, so `mount()` always runs again.
+- Handoffs: Next glides from the current camera to the next scene's `home` using its `handoff` style
+  (`'cut'` becomes a glide); Back glides to the previous scene's end shot.
+- `director.cut(shot)` hard-cuts; `director.toHome(opts)` tweens back to the scene's home shot.
+- Setting the start state with `gsap.set` in `mount()` behind `!isStatic` is still the expected pattern.
+- Deep link `/#sNN-id` opens that scene in its end state; the hash follows the current scene.

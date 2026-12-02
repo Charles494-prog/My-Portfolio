@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Charles Andrei Galvan · Software, networks and live broadcast</title>
-    <meta name="description" content="Charles Andrei Galvan teaches machines the repetitive parts, so people can do the meaningful ones. A day in his working life, told on scroll.">
+    <meta name="description" content="Charles Andrei Galvan teaches machines the repetitive parts, so people can do the meaningful ones. A day in his working life, told one scene at a time.">
     <meta name="theme-color" content="#f6f3ec">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -13,15 +13,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <script>
-        // Theme + motion preference before paint (no flash).
+        // Theme preference before paint (no flash).
         (function () {
             var d = document.documentElement;
             d.classList.remove('no-js'); d.classList.add('js');
             try {
                 var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') d.dataset.theme = t;
-                var skip = localStorage.getItem('motion') === 'off', force = localStorage.getItem('motion') === 'on';
-                var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (skip || (reduced && !force)) d.classList.add('is-static');
+                localStorage.removeItem('motion');
             } catch (e) {}
         })();
     </script>
@@ -31,27 +29,28 @@
     <a class="skip-link" href="#story">Skip to content</a>
     <canvas id="world" aria-hidden="true"></canvas>
 
-    <div class="motion-toggle">
-        <button type="button" id="skipAnimation" class="pill" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7-9-7ZM16 5v14"/></svg>
-            <span>Skip animation</span>
-        </button>
-    </div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+    </button>
 
     <main id="story" class="story">
         <!-- scenes -->
     </main>
 
-    <!-- Floating dock: chapter index. Links are generated from the scene registry (src/scenes/index.js). -->
-    <nav class="dock" id="dock" aria-label="Chapters">
-        <div class="dock-progress" aria-hidden="true"><span id="dockProgress"></span></div>
-        <div class="dock-links" id="dockLinks"></div>
-        <span class="dock-sep" aria-hidden="true"></span>
-        <button class="dock-theme" id="themeToggle" type="button" aria-label="Switch colour theme">
-            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
-            <span>Theme</span>
-        </button>
-    </nav>
+    <!-- Step controls: Back, step indicator, Next. Keys: Enter/Space/ArrowRight/ArrowDown = Next, ArrowLeft/ArrowUp = Back. -->
+    <div class="stepper">
+        <p class="step-count" aria-hidden="true"><span id="stepNow">01</span><span class="step-sep">/</span><span id="stepTotal">12</span></p>
+        <div class="step-buttons">
+            <button type="button" class="step-back" id="prevScene" aria-label="Back" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button type="button" class="step-next" id="nextScene">
+                <span>Next</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+        </div>
+    </div>
+    <p class="sr-only" id="sceneAnnouncer" aria-live="polite"></p>
 </body>
 </html>
