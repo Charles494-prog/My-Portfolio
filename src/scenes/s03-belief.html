@@ -1,40 +1,52 @@
 <!-- s03-belief markup. Owned by the s03-belief scene agent. Inlined into index.html at build time. -->
-<article class="s03-belief" aria-describedby="s03-belief-caption">
-    <header class="s03-belief__head">
+<article class="s03-belief" aria-labelledby="s03-belief-title">
+    <section class="s03-belief__tray" aria-label="Stories">
         <span class="eyebrow scene-index">03 / Belief</span>
-        <h2 class="scene-title" id="s03-belief-title">Machine <em class="s03-belief__vs">vs</em> Human</h2>
-        <p class="s03-belief__caption" id="s03-belief-caption">What I hand to software, and what I keep for people.</p>
-    </header>
+        <h2 class="scene-title" id="s03-belief-title">Charles shared his day</h2>
+        <ul class="s03-belief__row">
+            <li class="s03-belief__bubble s03-belief__bubble--me">
+                <button class="s03-belief__ringbtn" type="button" aria-controls="s03-belief-viewer">
+                    <span class="s03-belief__ring"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                    <span class="s03-belief__label">My Day</span>
+                </button>
+            </li>
+            <li class="s03-belief__bubble s03-belief__bubble--ghost" aria-hidden="true"><span class="s03-belief__ring"></span><span class="s03-belief__label"></span></li>
+            <li class="s03-belief__bubble s03-belief__bubble--ghost" aria-hidden="true"><span class="s03-belief__ring"></span><span class="s03-belief__label"></span></li>
+            <li class="s03-belief__bubble s03-belief__bubble--ghost s03-belief__bubble--wide" aria-hidden="true"><span class="s03-belief__ring"></span><span class="s03-belief__label"></span></li>
+        </ul>
+        <p class="s03-belief__hint">Machine vs Human: what I hand to software, and what I keep for people.</p>
+    </section>
 
-    <div class="s03-belief__pair">
-        <section class="s03-belief__col s03-belief__col--machine" aria-labelledby="s03-belief-machine-h">
-            <button class="s03-belief__photo" type="button" aria-controls="s03-belief-machine-list" aria-pressed="false" data-side="machine">
-                <span class="sr-only">Highlight: what machines are great at</span>
-                <img class="s03-belief__art" src="/scenes/s03/machine.jpg" alt="A gaming PC lit with RGB lights" width="860" height="860" loading="lazy" decoding="async">
-                <span class="s03-belief__shimmer" aria-hidden="true"></span>
-            </button>
-            <h3 class="s03-belief__h" id="s03-belief-machine-h">Machines are great at</h3>
-            <ul class="s03-belief__list" id="s03-belief-machine-list">
-                <li>Repeating the same task perfectly</li>
-                <li>Counting thousands of records</li>
-                <li>Checking every rule, every time</li>
-                <li>Never getting tired</li>
-            </ul>
-        </section>
-
-        <section class="s03-belief__col s03-belief__col--human" aria-labelledby="s03-belief-human-h">
-            <button class="s03-belief__photo" type="button" aria-controls="s03-belief-human-list" aria-pressed="false" data-side="human">
-                <span class="sr-only">Highlight: what people are great at</span>
-                <img class="s03-belief__art" src="/scenes/s03/human.jpg" alt="A bodybuilder flexing, in black and white" width="640" height="426" loading="lazy" decoding="async">
-                <span class="s03-belief__shimmer" aria-hidden="true"></span>
-            </button>
-            <h3 class="s03-belief__h" id="s03-belief-human-h">People are great at</h3>
-            <ul class="s03-belief__list" id="s03-belief-human-list">
-                <li>Judgment when rules don't fit</li>
-                <li>Caring for the people we serve</li>
-                <li>Creativity and new ideas</li>
-                <li>Leading and teaching others</li>
-            </ul>
-        </section>
-    </div>
+    <section class="s03-belief__viewer" id="s03-belief-viewer" aria-label="My Day story: Machine vs Human">
+        <div class="s03-belief__bars" aria-hidden="true"><i><b></b></i><i><b></b></i></div>
+        <header class="s03-belief__who">
+            <img src="/img/charles.jpg" alt="" width="160" height="160">
+            <span><strong>Charles</strong> <small>My Day</small></span>
+            <span class="s03-belief__x" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        </header>
+        <div class="s03-belief__story s03-belief__story--machine">
+            <img class="s03-belief__photo" src="/scenes/s03/machine.jpg" alt="A gaming PC lit with RGB lights" width="860" height="860" loading="lazy" decoding="async">
+            <div class="s03-belief__card">
+                <h3 class="s03-belief__h">Machines are great at</h3>
+                <ul class="s03-belief__list">
+                    <li>Repeating the same task perfectly</li>
+                    <li>Counting thousands of records</li>
+                    <li>Checking every rule, every time</li>
+                    <li>Never getting tired</li>
+                </ul>
+            </div>
+        </div>
+        <div class="s03-belief__story s03-belief__story--human">
+            <img class="s03-belief__photo" src="/scenes/s03/human.jpg" alt="A bodybuilder flexing, in black and white" width="640" height="426" loading="lazy" decoding="async">
+            <div class="s03-belief__card">
+                <h3 class="s03-belief__h">People are great at</h3>
+                <ul class="s03-belief__list">
+                    <li>Judgment when rules don't fit</li>
+                    <li>Caring for the people we serve</li>
+                    <li>Creativity and new ideas</li>
+                    <li>Leading and teaching others</li>
+                </ul>
+            </div>
+        </div>
+    </section>
 </article>

@@ -1,44 +1,59 @@
-/* s03-belief styles. Owned by the s03-belief scene agent. Every rule scoped under .s03-belief. */
-.s03-belief { display: grid; gap: clamp(var(--space-3), 3vw, var(--space-5)); width: 100%; max-width: 72rem; margin-inline: auto; min-width: 0; }
-.s03-belief__head .scene-index { margin-bottom: var(--space-2); }
-.s03-belief__vs { font-style: italic; color: var(--human); }
-.s03-belief__caption { margin-top: var(--space-2); color: var(--ink-2); max-width: var(--measure); }
-
-.s03-belief__pair { display: flex; will-change: transform; gap: clamp(var(--space-3), 4vw, var(--space-6)); border-top: var(--hairline); padding-top: clamp(var(--space-3), 3vw, var(--space-5)); min-width: 0; }
-.s03-belief__col { flex: 1 1 0; min-width: 0; display: grid; align-content: start; gap: var(--space-2); }
-.s03-belief__col--machine { --side: var(--machine); --side-soft: var(--machine-soft); }
-.s03-belief__col--human { --side: var(--human); --side-soft: var(--human-soft); }
-
-.s03-belief__photo {
-    position: relative; display: block; width: 100%; min-height: 44px; padding: 0; overflow: hidden;
-    aspect-ratio: 16 / 10; max-height: 34svh; border: var(--hairline); border-radius: 4px;
-    background: var(--side-soft); color: var(--side); cursor: pointer;
-    transition: border-color .3s var(--ease-out);
+/* s03-belief styles: "My Day" story. Every rule scoped under .s03-belief. */
+.s03-belief {
+    --vh: min(44rem, calc(100svh - var(--controls-h) - 6.5rem));
+    display: grid; place-items: center; width: 100%; max-width: 72rem; margin-inline: auto; min-width: 0;
 }
-.s03-belief__photo:hover, .s03-belief__photo[aria-pressed="true"] { border-color: var(--side); }
-.s03-belief__art { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease-out); }
-.s03-belief__col--machine .s03-belief__art { object-position: 50% 45%; }
-.s03-belief__col--human .s03-belief__art { object-position: 50% 30%; }
-.s03-belief__photo[aria-pressed="true"] .s03-belief__art { transform: scale(1.04); }
-.s03-belief__shimmer {
-    position: absolute; inset: 0; opacity: 0; pointer-events: none;
-    background: linear-gradient(100deg, var(--surface-2) 30%, var(--bg) 50%, var(--surface-2) 70%) 0 0 / 250% 100%;
-    animation: s03-belief-shimmer 1.4s linear infinite;
-}
-@keyframes s03-belief-shimmer { to { background-position: -250% 0; } }
+.s03-belief > * { grid-area: 1 / 1; }
+.s03-belief__tray { display: grid; justify-items: center; text-align: center; gap: var(--space-3); min-width: 0; width: 100%; }
+.s03-belief__tray .scene-index { margin-bottom: 0; }
+.s03-belief__hint { color: var(--ink-2); max-width: var(--measure); font-size: var(--fs-small); }
 
-.s03-belief__h { font-size: clamp(1.25rem, 1rem + 1.6vw, 2.25rem); margin-top: var(--space-2); }
+.s03-belief__row { list-style: none; margin: 0; padding: var(--space-3) var(--space-4); display: flex; gap: clamp(var(--space-2), 3vw, var(--space-4));
+    background: var(--surface); border: var(--hairline); border-radius: calc(var(--radius) * 2); box-shadow: var(--shadow); max-width: 100%; overflow: hidden; }
+.s03-belief__bubble { display: grid; justify-items: center; gap: var(--space-1); flex: none; }
+.s03-belief__ringbtn { display: grid; justify-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; min-width: 44px; min-height: 44px; }
+.s03-belief__ring {
+    --sz: clamp(3.5rem, 10vw, 5rem);
+    display: grid; place-items: center; width: var(--sz); height: var(--sz); border-radius: 50%; padding: 3px;
+    background: conic-gradient(from 210deg, var(--machine), var(--accent), var(--human), var(--machine-soft), var(--machine));
+}
+.s03-belief__ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--surface-solid); }
+.s03-belief__bubble--me .s03-belief__ring { animation: s03-spin 6s linear infinite; }
+.s03-belief__bubble--me .s03-belief__ring img { animation: s03-spin 6s linear infinite reverse; }
+@keyframes s03-spin { to { transform: rotate(1turn); } }
+.s03-belief.is-seen .s03-belief__bubble--me .s03-belief__ring { background: var(--line); animation: none; }
+.s03-belief.is-seen .s03-belief__bubble--me .s03-belief__ring img { animation: none; }
+.s03-belief__bubble--ghost .s03-belief__ring { background: var(--surface-2); }
+.s03-belief__bubble--ghost .s03-belief__label { width: 3rem; height: .6rem; border-radius: 99px; background: var(--surface-2); margin-top: .3rem; }
+.s03-belief__label { font-size: var(--fs-small); font-weight: 600; color: var(--ink); }
+@media (max-width: 479px) { .s03-belief__bubble--wide { display: none; } }
+
+/* Story viewer: a 9:16 card sized from the available height, never wider than the stage. */
+.s03-belief__viewer {
+    position: relative; width: min(100%, calc(var(--vh) * .5625)); aspect-ratio: 9 / 16; max-height: var(--vh);
+    border-radius: calc(var(--radius) * 2); overflow: hidden; background: var(--surface-solid); box-shadow: var(--shadow);
+    border: var(--hairline); visibility: hidden; z-index: 2;
+}
+.s03-belief__bars { position: absolute; z-index: 3; inset: var(--space-2) var(--space-2) auto; display: flex; gap: 4px; }
+.s03-belief__bars i { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--surface-solid) 45%, transparent); overflow: hidden; }
+.s03-belief__bars b { display: block; height: 100%; background: var(--surface-solid); transform: scaleX(0); transform-origin: left; }
+.s03-belief__who { position: absolute; z-index: 3; inset: calc(var(--space-2) + 10px) var(--space-3) auto; display: flex; align-items: center; gap: var(--space-2); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .5); font-size: var(--fs-small); }
+.s03-belief__who img { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--machine); }
+.s03-belief__who small { opacity: .85; margin-left: .3em; }
+.s03-belief__x { margin-left: auto; display: grid; }
+.s03-belief__story { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; visibility: hidden; }
+.s03-belief__photo { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+.s03-belief__story--machine .s03-belief__photo { object-position: 50% 45%; }
+.s03-belief__story--human .s03-belief__photo { object-position: 50% 30%; }
+.s03-belief__story::before { content: ""; position: absolute; inset: 0 0 auto; height: 5rem; background: linear-gradient(rgb(0 0 0 / .45), transparent); z-index: 1; }
+.s03-belief__card { padding: var(--space-3) var(--space-3) var(--space-4); background: var(--surface-solid); }
+.s03-belief__story--machine { --side: var(--machine); }
+.s03-belief__story--human { --side: var(--human); }
+.s03-belief__h { font-size: clamp(1rem, .9rem + 1vw, 1.5rem); color: var(--side); margin: 0 0 var(--space-1); }
 .s03-belief__list { list-style: none; margin: 0; padding: 0; }
-.s03-belief__list li {
-    padding: .45em 0; border-bottom: var(--hairline); color: var(--ink-2);
-    font-size: clamp(.85rem, .78rem + .4vw, 1.05rem); line-height: 1.35;
-}
-.s03-belief__list li::before { content: ""; display: inline-block; width: .9em; height: 1px; margin-right: .6em; vertical-align: middle; background: var(--side); }
+.s03-belief__list li { padding: .35em 0; border-bottom: var(--hairline); color: var(--ink); font-size: clamp(.8rem, .74rem + .35vw, 1rem); line-height: 1.3; }
+.s03-belief__list li:last-child { border-bottom: 0; }
+.s03-belief__list li::before { content: ""; display: inline-block; width: .7em; height: 2px; margin-right: .55em; vertical-align: middle; background: var(--side); }
 
-@media (max-width: 479px) {
-    .s03-belief__caption { display: none; }
-    .s03-belief__list li::before { display: none; }
-    .s03-belief__h { font-size: 1.1rem; }
-}
-@media (prefers-reduced-motion: reduce) { .s03-belief__shimmer { animation: none; } }
-.is-static .s03-belief__shimmer { display: none; }
+@media (prefers-reduced-motion: reduce) { .s03-belief__ring, .s03-belief__ring img { animation: none !important; } }
+.is-static .s03-belief__ring, .is-static .s03-belief__ring img { animation: none; }
