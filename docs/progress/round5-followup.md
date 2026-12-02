@@ -1,0 +1,5 @@
+# Round 5 follow-up: items 42 + 43 (s04-hire, s05-reports)
+Status: DONE (build passes; not browser-checked).
+- Item 42 (s04): full-bleed broadsheet now has mast, two filler columns (desktop), extra classifieds ad + story, and a bottom strip of filler stories/photo thumbs/ad that stays visible on mobile (cropped, not wrapped; hidden under 560px height). Headline keeps size/contrast + slow push-in as the focus. Handoff s03->s04 unchanged.
+- Item 43 (s05): area chart / before-after cards removed. After the post's attachment opens: one bar "Monthly reports (manual)" fills while a day counter ticks to 30+ and five team avatars bob; cursor clicks "Automate" (click sound via cursor.click); bar drops to a sliver, "1-2 hours", one person, label "(automated)"; only then the headline and one plain sentence appear. Reversible (state rendered from proxies, click toggles on fwd/back).
+- Handoffs: s04->s05 unchanged (replica of `.s04-post`). s05->s06: s06 uses a generic plate clone of s05's `.scene-stage` at its end state, so no mismatch; s05's end state (and static/no-JS default) is the automated meter + headline + sentence.

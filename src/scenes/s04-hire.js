@@ -17,7 +17,7 @@ export default {
         const { gsap, cursor, director, stage, root } = ctx;
         const $ = (s) => stage.querySelector(s);
         const news = $('.s04-news'), head = $('.s04-news__head'), mast = $('.s04-news__mast');
-        const sides = stage.querySelectorAll('.s04-news__side, .s04-news__deck, .s04-news__more, .s04-news__kicker');
+        const sides = stage.querySelectorAll('.s04-news__side, .s04-news__strip, .s04-news__deck, .s04-news__more, .s04-news__kicker');
         const corner = $('.s04-news__corner');
         const post = $('.s04-post'), reply = $('.s04-post__reply'), sub = $('.s04-post__sub');
         const io = 'power3.inOut';

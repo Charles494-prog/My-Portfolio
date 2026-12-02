@@ -8,7 +8,7 @@
 
 /* Newspaper: full-bleed broadsheet (positioned against the section, outside the centred column). */
 .s04-hire .s04-news {
-    position: absolute; inset: 0; z-index: 3; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr);
+    position: absolute; inset: 0; z-index: 3; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
     gap: clamp(.5rem, 2vh, 1.25rem); padding: clamp(.9rem, 3vh, 2rem) clamp(1rem, 4vw, 3.5rem) calc(var(--controls-h) + var(--space-2));
     background: var(--surface-solid); color: var(--ink); transform-origin: left center; backface-visibility: hidden;
     visibility: hidden;
@@ -33,6 +33,19 @@
 .s04-hire .s04-news__ad b { font: 700 1.2rem/1 var(--serif); color: var(--ink); }
 .s04-hire .s04-news__corner { position: absolute; right: 0; bottom: 0; width: 3rem; height: 3rem; background: linear-gradient(135deg, transparent 50%, var(--machine-soft) 50%); }
 
+/* Bottom strip of filler stories: always present (full-bleed on mobile too), cropped rather than wrapped. */
+.s04-hire .s04-news__strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(9.5rem, 1fr); gap: clamp(.75rem, 2vw, 1.5rem);
+    overflow: hidden; max-height: clamp(5.5rem, 17vh, 9.5rem); border-top: 1px solid var(--ink); padding-top: clamp(.4rem, 1.2vh, .8rem); }
+.s04-hire .s04-news__strip > * { min-width: 0; }
+.s04-hire .s04-news__strip > * + * { border-left: 1px solid var(--line); padding-left: clamp(.75rem, 2vw, 1.5rem); }
+.s04-hire .s04-news__strip h4 { margin: .2rem 0; font: 700 .92rem/1.15 var(--serif); color: var(--ink-2); }
+.s04-hire .s04-news__strip p { margin: 0; font: 400 .78rem/1.4 var(--serif); color: var(--muted); }
+.s04-hire .s04-news__strip .s04-news__ad { padding: var(--space-2); }
+.s04-hire .s04-news__strip .s04-news__ad b { font-size: 1rem; }
+.s04-hire .s04-news__photo--thumb { aspect-ratio: 3 / 1; }
+.s04-hire .s04-news__ad--class { place-items: start; text-align: left; border-width: 1px; }
+.s04-hire .s04-news__ad--class b { font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; }
+
 /* Tablet: one filler column. Desktop: both, the lead story in the middle with rules between. */
 @media (min-width: 768px) {
     .s04-hire .s04-news__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: clamp(1rem, 2.5vw, 2rem); }
@@ -42,7 +55,7 @@
     .s04-hire .s04-news__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr) minmax(0, 1fr); }
     .s04-hire .s04-news__side--r { display: grid; align-content: start; gap: var(--space-3); padding-left: clamp(1rem, 2.5vw, 2rem); border-left: 1px solid var(--line); overflow: hidden; }
 }
-@media (max-height: 560px) { .s04-hire .s04-news__deck { display: none; } }
+@media (max-height: 560px) { .s04-hire .s04-news__deck, .s04-hire .s04-news__strip { display: none; } }
 
 /* Profile post */
 .s04-hire .s04-post { display: grid; gap: var(--space-3); align-content: center; min-width: 0; border-radius: var(--radius); background: var(--surface-solid);

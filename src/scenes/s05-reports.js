@@ -1,7 +1,8 @@
 // s05-reports: Proof A: 30+ days to 1 to 2 hours. Owned by the s05-reports scene agent (see docs/SCENE-CONTRACT.md).
 // Round 5 (items 38, 40): the part BEGINS on Part 4's end, the "I'm glad you asked!" post, replicated at the exact
 // same rect. The post flies up and settles into a compact post; a report attachment slides out of it; the cursor
-// opens it and it unfolds in 3D into one big Before -> After: 30+ days by a whole team -> 1-2 hours by one person.
+// opens it and it unfolds into one bar (item 43): it fills while days tick past 30 and a whole team works; the
+// cursor clicks Automate; the bar drops to 1-2 hours, one person; only then the headline lands as the payoff.
 // The HTML/CSS default is the end state (static mode, no-JS).
 import './s05-reports.css';
 
@@ -17,8 +18,10 @@ export default {
         const { gsap, cursor, director, stage, root, isMobile } = ctx;
         const $ = (s) => stage.querySelector(s);
         const post = $('.s05-post'), file = $('.s05-file'), proof = $('.s05-proof');
-        const cap = $('.s05-proof__cap'), before = $('.s05-card--before'), after = $('.s05-card--after');
-        const arrow = $('.s05-arrow__path'), line = $('.s05-proof__line'), num = $('.s05-card__num--after');
+        const cap = $('.s05-proof__cap'), line = $('.s05-proof__line');
+        const meter = $('.s05-meter'), mode = $('.s05-meter__mode'), num = $('.s05-meter__num'), unit = $('.s05-meter__unit');
+        const fillBar = $('.s05-bar__fill'), who = $('.s05-team__who'), auto = $('.s05-auto');
+        const people = stage.querySelectorAll('.s05-person');
         const io = 'power3.inOut';
 
         // Replica of Part 4's post; `fit` maps it onto this part's compact post (FLIP), driven by a proxy.
@@ -46,14 +49,19 @@ export default {
             fit.s = t.width / r.width; fit.x = t.left - r.left; fit.y = t.top - r.top;
         };
 
-        // Counter: "30+ days" counting down to "1-2 hours" on the After card (reversible).
-        const count = { v: 1 };
-        const renderCount = () => {
-            const v = count.v;
-            num.textContent = v >= .98 ? '1–2' : String(Math.max(2, Math.round(30 * (1 - v))));
-            num.nextSibling.textContent = v >= .98 ? ' hours' : ' days';
+        // One state, rendered from two proxies (reversible when scrubbed): `run` = days of manual work (0..1),
+        // `drop` = the bar shrinking after Automate (0..1); `done` flips at the click.
+        const st = { run: 1, drop: 1, done: true };
+        const render = () => {
+            meter.classList.toggle('is-manual', !st.done);
+            auto.classList.toggle('is-pressed', st.done);
+            mode.textContent = st.done ? '(automated)' : '(manual)';
+            who.textContent = st.done ? 'One person' : 'Whole team, by hand';
+            if (st.done) { num.textContent = '1–2'; unit.textContent = 'hours'; }
+            else { const d = Math.round(30 * st.run); num.textContent = st.run >= .999 ? '30+' : String(Math.max(1, d)); unit.textContent = d === 1 ? 'day' : 'days'; }
+            const full = st.run;
+            gsap.set(fillBar, { scaleX: st.done ? full + (.05 - full) * st.drop : full });
         };
-
         const tl = gsap.timeline();
         // Progress 0: Part 4's post, exactly. Everything of ours hidden.
         tl.set(ghost, { autoAlpha: 1 }, 0)
@@ -69,32 +77,41 @@ export default {
             .add(cursor.enter(file, { from: isMobile ? 'bottom' : 'right' }), 1.6)
             .add(cursor.click({ onClick: (fwd) => file.classList.toggle('is-pressed', fwd) }), 2.6)
             .addLabel('open', 2.9);
-        // Beat 3: the attachment unfolds (3D) into the proof: one big Before -> After.
+        // Beat 3: the attachment unfolds into ONE bar: manual monthly reports, a busy team, days ticking past 30.
         tl.fromTo(proof, { autoAlpha: 0, rotateX: -70, y: -20, scale: .9, transformPerspective: 1400 },
             { autoAlpha: 1, rotateX: 0, y: 0, scale: 1, duration: .9, ease: io, immediateRender: false }, 'open')
+            .fromTo(cap, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 'open')
+            .fromTo(line, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 'open')
             .add(cursor.exit({ to: 'right' }), 'open+=.2')
-            .fromTo(cap, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: io }, 'open+=.4')
-            .fromTo(before, { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: .6, ease: io }, 'open+=.7')
-            .fromTo(arrow, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .6, ease: io }, 'open+=1.2')
-            .fromTo(after, { autoAlpha: 0, x: 20 }, { autoAlpha: 1, x: 0, duration: .6, ease: io }, 'open+=1.5')
-            .fromTo(count, { v: 0 }, { v: 1, duration: 1.4, ease: io, onUpdate: renderCount, onStart: renderCount }, 'open+=1.6')
-            .fromTo(line, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .6, ease: io }, 'open+=3')
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: io }), 'open+=1.2')
-            .to({}, { duration: .5 });
-        count.v = 1; renderCount();
+            .fromTo(st, { run: 0 }, { run: 1, duration: 3.2, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, 'open+=.6')
+            .fromTo(people, { y: 0 }, { y: -4, duration: .2, ease: 'sine.inOut', yoyo: true, repeat: 15, stagger: .07, immediateRender: false }, 'open+=.6')
+            .addLabel('click', 'open+=4');
+        // Beat 4: the cursor clicks Automate; the bar drops to a sliver, one person, "1-2 hours".
+        tl.add(cursor.enter(auto, { from: isMobile ? 'bottom' : 'right' }), 'click')
+            .add(cursor.click({ onClick: (fwd) => { st.done = fwd; render(); } }), '>')
+            .addLabel('drop')
+            .fromTo(st, { drop: 0 }, { drop: 1, duration: .45, ease: io, onUpdate: render, immediateRender: false }, 'drop')
+            .fromTo(num, { scale: 1.25 }, { scale: 1, duration: .5, ease: io, immediateRender: false }, 'drop')
+            .add(cursor.exit({ to: 'right' }), 'drop+=.3')
+            // Beat 5: the payoff headline, then one plain sentence.
+            .fromTo(cap, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .6, ease: io, immediateRender: false }, 'drop+=.6')
+            .fromTo(line, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .6, ease: io, immediateRender: false }, 'drop+=1.1')
+            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: io }), 'drop')
+            .to({}, { duration: .6 });
+        render();
 
         return {
             timeline: tl,
             onEnter({ from, direction }) {
                 fill(direction > 0 ? from : null);
-                if (direction > 0) { fly.p = 0; renderFly(); gsap.set(ghost, { autoAlpha: 1 }); gsap.set([post, proof, file], { autoAlpha: 0 }); count.v = 0; renderCount(); }
+                if (direction > 0) { fly.p = 0; renderFly(); gsap.set(ghost, { autoAlpha: 1 }); gsap.set([post, proof, file], { autoAlpha: 0 }); Object.assign(st, { run: 0, drop: 0, done: false }); render(); }
             },
             dispose() { ghost.remove(); },
             static() {
                 ghost.replaceChildren();
-                count.v = 1; renderCount();
+                Object.assign(st, { run: 1, drop: 1, done: true }); render();
                 file.classList.remove('is-pressed');
-                gsap.set([post, proof, file, cap, before, after, line, ghost], { clearProps: 'all' });
+                gsap.set([post, proof, file, cap, line, num, ghost, ...people], { clearProps: 'all' });
             },
         };
     },
