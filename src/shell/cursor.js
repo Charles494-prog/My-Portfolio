@@ -49,6 +49,8 @@ function shadowTexture() {
     return new THREE.CanvasTexture(c);
 }
 
+import { SPRING } from './motion.js';
+
 export function createCursor({ gsap, theme, isMobile, canvas = null, sound = null }) {
     const size = isMobile ? 22 : 28;
     const scene = new THREE.Scene();
@@ -180,7 +182,7 @@ export function createCursor({ gsap, theme, isMobile, canvas = null, sound = nul
         scope(el) { scopeRoot = el ?? document; },
 
         /** Glide along a curved path. `path` is one target or an array of targets (visited in order). */
-        moveTo(path, { duration = 1, ease = 'power2.inOut', bend = .18, from } = {}) {
+        moveTo(path, { duration = .55, ease = SPRING, bend = .18, from } = {}) {
             const pts = Array.isArray(path) ? path : [path];
             const t = tl();
             let prev = from ?? lastTarget;
@@ -189,18 +191,18 @@ export function createCursor({ gsap, theme, isMobile, canvas = null, sound = nul
                 const s = { from: prev, to: p, bend, k: 0 };
                 const startShape = shapeFor(prev), endShape = shapeFor(p);
                 const upd = () => { seg = s; setShape(s.k >= .9 ? endShape : s.k <= .06 ? startShape : 'arrow'); };
-                t.add(gsap.fromTo(s, { k: 0 }, { k: 1, duration: each, ease: pts.length > 1 ? 'sine.inOut' : ease, immediateRender: false, onUpdate: upd, onStart: upd }));
+                t.add(gsap.fromTo(s, { k: 0 }, { k: 1, duration: each, ease: pts.length > 1 ? (p === pts[pts.length - 1] ? ease : 'power1.out') : ease, immediateRender: false, onUpdate: upd, onStart: upd }));
                 prev = p;
             }
             lastTarget = prev;
             return t;
         },
         /** Fly in from off-screen (`from`: left|right|top|bottom) and fade in. */
-        enter(target, { from = 'left', duration = 1.1, ease = 'power2.inOut' } = {}) {
+        enter(target, { from = 'left', duration = .7, ease = SPRING } = {}) {
             return tl().add(tween({ opacity: 0 }, { opacity: 1, duration: duration * .3 }), 0).add(api.moveTo(target, { from: OFF[from], duration, ease }), 0);
         },
         /** Leave the screen (ease-in) and fade out. */
-        exit({ to = 'right', duration = .8, ease = 'power2.in' } = {}) {
+        exit({ to = 'right', duration = .5, ease = 'power2.in' } = {}) {
             return tl().add(signal((fwd) => fwd && setShape('arrow')), 0).add(api.moveTo(OFF[to], { duration, ease, bend: .08 }), 0).add(tween({ opacity: 1 }, { opacity: 0, duration: duration * .4 }), duration * .6);
         },
         show(duration = .2) { return tween({ opacity: 0 }, { opacity: 1, duration }); },

@@ -4,13 +4,14 @@
 // A "shot" is { position: [x,y,z], target: [x,y,z], fov } in WORLD units.
 // ctx.director (scene-scoped) takes shots RELATIVE to the scene's origin.
 import * as THREE from 'three';
+import { MOVE, SPRING, EXIT, DUR } from './motion.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const toShot = (s) => ({ position: [...s.position], target: [...(s.target ?? [0, 0, 0])], fov: s.fov ?? 40 });
 const addVec = (a, o) => [a[0] + o.x, a[1] + o.y, a[2] + o.z];
 
-/** Apple-like easing: slow out of rest, long soft landing. */
-export const EASE = { camera: 'power3.inOut', enter: 'expo.out', exit: 'power2.in' };
+/** Apple-like easing (item 56): quick start, long soft landing. */
+export const EASE = { camera: MOVE, enter: SPRING, exit: EXIT };
 
 export function createDirector({ camera, gsap }) {
     const state = { p: new THREE.Vector3(0, 0, 10), t: new THREE.Vector3(), fov: camera.fov };
@@ -101,12 +102,12 @@ export function createDirector({ camera, gsap }) {
              * zoomIn/zoomOut: dolly along the view direction by `by` world units (and optionally narrow/widen fov
              *   by `fov` degrees); `focus: [x,y,z]` re-aims at a new local point while zooming.
              * panLeft/panRight: truck sideways by `by` units (position AND target move, so the view slides).
-             * All default to { duration: 1.4, ease: 'power3.inOut' } (Apple-like); add the result to your timeline.
+             * All default to { duration: DUR.camera (0.85s), ease: MOVE } (Apple spring); add the result to your timeline.
              */
-            zoomIn({ by = 4, fov = 0, focus, duration = 1.4, ease = EASE.camera } = {}) { return move(dolly(by, -fov, focus), duration, ease); },
-            zoomOut({ by = 4, fov = 0, focus, duration = 1.4, ease = EASE.camera } = {}) { return move(dolly(-by, fov, focus), duration, ease); },
-            panLeft({ by = 3, duration = 1.6, ease = EASE.camera } = {}) { return move(truck(-by), duration, ease); },
-            panRight({ by = 3, duration = 1.6, ease = EASE.camera } = {}) { return move(truck(by), duration, ease); },
+            zoomIn({ by = 4, fov = 0, focus, duration = DUR.camera, ease = EASE.camera } = {}) { return move(dolly(by, -fov, focus), duration, ease); },
+            zoomOut({ by = 4, fov = 0, focus, duration = DUR.camera, ease = EASE.camera } = {}) { return move(dolly(-by, fov, focus), duration, ease); },
+            panLeft({ by = 3, duration = DUR.cameraLong, ease = EASE.camera } = {}) { return move(truck(-by), duration, ease); },
+            panRight({ by = 3, duration = DUR.cameraLong, ease = EASE.camera } = {}) { return move(truck(by), duration, ease); },
             /** Camera shake as a tween (e.g. scene 6 critical error). */
             shake(amount = .15, duration = .4) { return gsap.fromTo(shake, { amount }, { amount: 0, duration, ease: 'power2.out', immediateRender: false }); },
         };

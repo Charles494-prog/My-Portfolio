@@ -265,3 +265,16 @@ scroll and fit the viewport; no 3D over text; no console errors.
 - `cursor.click()` / `cursor.rightClick()` / `doubleClick()` now play a subtle synthesized click automatically
   (WebAudio, muted with the sound toggle, throttled so a skip plays at most one). Scenes do nothing; you can
   also call `ctx.sound.play('click' | 'rightClick')` for a non-cursor press.
+
+## Motion (`ctx.motion`, item 56)
+
+Apple-style shared easing from `src/shell/motion.js` (also importable directly). Overrides the old "ease-in-out everywhere" rule.
+
+- `SPRING` (cubic .22,1,.36,1): default for UI moves, starts immediately, decelerates softly.
+- `SPRING_SOFT` (.32,.72,0,1): longer glide (panels, intro, sheets).
+- `SPRING_POP` (.34,1.36,.64,1): ~3% overshoot, only for opens (bubbles, popovers, buttons).
+- `MOVE` (.5,0,.1,1): camera/3D moves; `EXIT` = `power2.in` for leaving.
+- `DUR`: `{ micro .18, fast .3, base .42, slow .55, camera .85, cameraLong 1.0 }`; `STAGGER` .05.
+- `fromOrigin({ x, y, scale })` returns entrance vars (autoAlpha 0 + slide + scale) for `gsap.from`; set `transformOrigin` to the source (button, icon, banner) rather than a plain fade.
+- CSS mirrors: `--ease-spring`, `--ease-spring-soft`, `--ease-spring-pop`.
+- Shell defaults now use these: director `zoomIn/zoomOut` (DUR.camera, MOVE), `panLeft/Right` (DUR.cameraLong), handoff 0.85s, cursor `moveTo` 0.55s SPRING, `enter` 0.7s, `exit` 0.5s. Reduced motion is unchanged (the shell still skips transitions; scenes keep their `reducedMotion` branches).

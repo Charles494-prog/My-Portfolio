@@ -10,13 +10,14 @@ import { SCENES } from './scenes/index.js';
 import { createTheme } from './shell/theme.js';
 import { createSound } from './shell/sound.js';
 import { createDirector, EASE } from './shell/director.js';
+import { motion, SPRING, SPRING_SOFT, DUR } from './shell/motion.js';
 import { createCursor } from './shell/cursor.js';
 
 const html = document.documentElement;
 const isMobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCENE_SPACING = 160;   // world units between scene origins (along +x)
-const HANDOFF_DURATION = 1.4; // seconds for the camera handoff between scenes
+const HANDOFF_DURATION = DUR.camera; // seconds for the camera handoff between scenes
 
 let isStatic = html.classList.contains('is-static'); // no WebGL: canvas hidden, scenes still step
 const instant = () => reducedMotion || isStatic;     // scenes jump to their end state
@@ -112,7 +113,7 @@ SCENES.forEach((mod, i) => {
         THREE, gsap,
         id: mod.id, index: i,
         scene: group, world, camera, renderer,
-        director: sceneDirector, cursor, sound,
+        director: sceneDirector, cursor, sound, motion,
         root: section, stage,
         theme: theme.tokens, onTheme: theme.onChange,
         isMobile, reducedMotion, isStatic,
@@ -174,37 +175,37 @@ function setRendered(m, on) {
 }
 
 // ---------- Transition library (item 30) ----------
-// Every transition is ease-in-out and snappy. A scene picks how it ARRIVES with `transition` in its module.
+// Every transition uses the shared spring curves (item 56): starts at once, decelerates softly. A scene picks how it ARRIVES with `transition` in its module.
 // Going back always uses 'fade' in reverse.
 const clearT = 'opacity,visibility,transform,filter,transformOrigin,zIndex';
 const TRANSITIONS = {
     // Out: ease back + blur; in: settle from a slight scale + blur.
-    fade: { out: { autoAlpha: 0, scale: .97, filter: 'blur(8px)', y: -14 }, from: { autoAlpha: 0, scale: 1.03, filter: 'blur(10px)', y: 16 }, outDur: .5, inDur: .8, delay: .18 },
+    fade: { out: { autoAlpha: 0, scale: .97, filter: 'blur(8px)', y: -14 }, from: { autoAlpha: 0, scale: 1.03, filter: 'blur(10px)', y: 16 }, outDur: .35, inDur: .5, delay: .1 },
     // Page turn to the right: the old page swings away around its left edge, the new one lies beneath.
     turnRight: {
         setup: (o, n) => { gsap.set(o, { transformOrigin: '0% 50%', zIndex: 3 }); gsap.set(n, { zIndex: 2 }); o.classList.add('is-turning'); },
-        out: { rotationY: -100, autoAlpha: 0, filter: 'brightness(.85)' }, from: { autoAlpha: 0, scale: .98 }, outDur: .9, inDur: .7, delay: .1,
+        out: { rotationY: -100, autoAlpha: 0, filter: 'brightness(.85)' }, from: { autoAlpha: 0, scale: .96, y: 10 }, outDur: .6, inDur: .45, delay: .06,
     },
     // Page turn to the left (mirror).
     turnLeft: {
         setup: (o, n) => { gsap.set(o, { transformOrigin: '100% 50%', zIndex: 3 }); gsap.set(n, { zIndex: 2 }); o.classList.add('is-turning'); },
-        out: { rotationY: 100, autoAlpha: 0, filter: 'brightness(.85)' }, from: { autoAlpha: 0, scale: .98 }, outDur: .9, inDur: .7, delay: .1,
+        out: { rotationY: 100, autoAlpha: 0, filter: 'brightness(.85)' }, from: { autoAlpha: 0, scale: .96, y: 10 }, outDur: .6, inDur: .45, delay: .06,
     },
     // The camera flies away from the old place and arrives somewhere else: old layer recedes into depth,
     // new one comes in from the side and from depth. Paired with a long camera 'flyAway' handoff.
     flyAway: {
         out: { z: -900, rotationY: 18, autoAlpha: 0, filter: 'blur(6px)' }, from: { z: -700, x: '60vw', rotationY: -24, autoAlpha: 0, filter: 'blur(6px)' },
-        outDur: .8, inDur: 1, delay: .3, camera: 'flyAway',
+        outDur: .55, inDur: .75, delay: .18, camera: 'flyAway',
     },
     // The camera dives in: old layer rushes past the viewer, the new one grows from the distance.
     flyIn: {
         out: { z: 500, autoAlpha: 0, filter: 'blur(10px)' }, from: { z: -800, autoAlpha: 0, filter: 'blur(8px)' },
-        outDur: .6, inDur: .9, delay: .2, camera: 'zoomIn',
+        outDur: .45, inDur: .7, delay: .12, camera: 'zoomIn',
     },
     // Instant hand-over for parts that continue the previous part's exact end UI (item 23).
     seamless: { out: { autoAlpha: 0 }, from: { autoAlpha: 1 }, outDur: .01, inDur: .01, delay: 0 },
 };
-const T_EASE = 'power3.inOut';
+const T_EASE = SPRING;
 
 const afterPaint = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn)); // incoming has painted a frame
 
@@ -416,13 +417,13 @@ function showIntro() {
     if (m) { m.timeline.pause().progress(0); m.section.classList.remove('is-current'); setRendered(m, false); }
     current = -1;
     intro.hidden = false;
-    if (!instant()) gsap.fromTo(intro, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: T_EASE });
+    if (!instant()) gsap.fromTo(intro, { autoAlpha: 0, scale: .96, y: 12 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: SPRING_SOFT, clearProps: 'transform' });
     if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
     finished();
 }
 function hideIntro() {
     if (instant()) { intro.hidden = true; return; }
-    gsap.to(intro, { autoAlpha: 0, scale: 1.02, duration: .45, ease: T_EASE, onComplete: () => { intro.hidden = true; gsap.set(intro, { clearProps: 'opacity,visibility,transform' }); } });
+    gsap.to(intro, { autoAlpha: 0, scale: 1.03, duration: DUR.fast, ease: 'power2.in', onComplete: () => { intro.hidden = true; gsap.set(intro, { clearProps: 'opacity,visibility,transform' }); } });
 }
 
 // ---------- Scrub mode (item 31) ----------
@@ -433,7 +434,7 @@ function scrubTo(p, quick = false) {
     p = Math.min(1, Math.max(0, p));
     if (scrubTween) scrubTween.kill();
     scrubTween = gsap.to(tl, {
-        progress: p, duration: quick ? .6 : .45, ease: 'power2.inOut', overwrite: true,
+        progress: p, duration: quick ? DUR.slow : DUR.base, ease: SPRING, overwrite: true,
         onComplete: () => { scrubTween = null; updateControls(); },
     });
     if (p >= 1) updateControls();

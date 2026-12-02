@@ -72,7 +72,8 @@
     --fs-small: .82rem; --fs-body: clamp(1rem, .95rem + .25vw, 1.125rem); --fs-lead: clamp(1.15rem, 1rem + .7vw, 1.5rem);
     --fs-h2: clamp(2rem, 1.3rem + 3.4vw, 4.25rem); --fs-display: clamp(2.6rem, 1.4rem + 6vw, 7.5rem);
     --hairline: 1px solid var(--line);
-    --ease-inout: cubic-bezier(.65, 0, .35, 1); --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-in: cubic-bezier(.7, 0, .84, 0);
+    --ease-inout: cubic-bezier(.65, 0, .35, 1); --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-spring: cubic-bezier(.22, 1, .36, 1); --ease-spring-soft: cubic-bezier(.32, .72, 0, 1); --ease-spring-pop: cubic-bezier(.34, 1.36, .64, 1); --ease-in: cubic-bezier(.7, 0, .84, 0);
     --controls-h: 76px; --gutter: clamp(1.25rem, 4vw, 4rem); --measure: 38rem;
 }
 
@@ -132,7 +133,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
     display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
     border: var(--hairline); border-radius: 999px; background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink-2); cursor: pointer;
-    transition: color .2s ease-in-out, border-color .2s ease-in-out;
+    transition: color .2s var(--ease-spring), border-color .2s var(--ease-spring);
 }
 .theme-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 .theme-toggle svg { width: 18px; height: 18px; }
@@ -162,7 +163,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .step-back, .step-next {
     display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px;
     border-radius: 999px; cursor: pointer; font: 500 .95rem var(--sans);
-    transition: transform .25s var(--ease-out), background .2s ease, color .2s ease, border-color .2s ease, box-shadow .25s ease;
+    transition: transform .3s var(--ease-spring-pop), background .2s var(--ease-spring), color .2s var(--ease-spring), border-color .2s var(--ease-spring), box-shadow .3s var(--ease-spring);
 }
 .step-back[hidden], .step-next[hidden] { display: none; }
 .step-back svg, .step-next svg { width: 18px; height: 18px; }
@@ -177,7 +178,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 }
 .step-next:hover { transform: translateX(2px); }
 .step-next:hover svg { transform: translateX(3px); }
-.step-next svg { transition: transform .25s var(--ease-out); }
+.step-next svg { transition: transform .3s var(--ease-spring-pop); }
 .step-next:active { transform: scale(.97); }
 /* While the scene is still playing, Next is quieter (it finishes the scene first). */
 .step-next:not(.is-ready) { background: color-mix(in srgb, var(--surface-solid) 80%, transparent); color: var(--machine); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: none; }
@@ -234,9 +235,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
     position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 12px); z-index: 51;
     transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; pointer-events: none;
     font: 500 var(--fs-small)/1 var(--sans); color: var(--ink-2); letter-spacing: .04em;
-    opacity: 0; transition: opacity .4s var(--ease-inout);
+    opacity: 0; transform: translate(-50%, 10px) scale(.96);
+    transition: opacity .35s var(--ease-spring), transform .42s var(--ease-spring);
 }
-.scrub-hint.is-on { opacity: 1; }
+.scrub-hint.is-on { opacity: 1; transform: translateX(-50%); }
 .scrub-hint .intro-mouse { width: 20px; height: 32px; margin: 0; border-radius: 11px; border-width: 1.5px; }
 .scrub-hint .intro-wheel { top: 6px; height: 6px; width: 3px; margin-left: -1.5px; }
 @media (max-width: 520px) { .scrub-hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px); } }
