@@ -46,17 +46,13 @@
 .s02-profile .s02-more { min-height: 44px; padding: 0 var(--space-2); background: none; border: 0; font: inherit; font-weight: 600; color: var(--machine); cursor: pointer; border-radius: 8px; transition: background-color .3s cubic-bezier(.22,1,.36,1); }
 .s02-profile .s02-more:hover, .s02-profile .s02-more.is-hover { background: var(--surface-2); }
 .s02-profile .s02-more:focus-visible { outline: 2px solid var(--machine); outline-offset: 2px; }
-.s02-profile .s02-bio__full { display: none; }
-.s02-profile .s02-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: var(--machine); animation: s02-blink 1s steps(1) infinite; }
-@keyframes s02-blink { 50% { opacity: 0; } }
+.s02-profile .s02-bio__full { display: none; overflow: hidden; }
 .s02-profile .s02-sign { display: none; margin-top: var(--space-3) !important; font-family: var(--serif); font-style: italic; color: var(--human) !important; }
 .s02-profile .s02-sign::before { content: "\2014\00a0"; }
 .s02-profile .is-open .s02-bio__preview, .s02-profile .is-open .s02-more { display: none; }
 .s02-profile .is-open .s02-bio__full, .s02-profile .is-open .s02-sign { display: block; }
 .s02-profile .s02-facts { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-2); font-size: .9rem; color: var(--ink-2); }
 .s02-profile .s02-facts li { display: flex; align-items: center; gap: var(--space-2); }
-@media (prefers-reduced-motion: reduce) { .s02-profile .s02-caret { animation: none; } }
-.is-static .s02-profile .s02-caret { display: none; }
 
 @media (max-width: 767px) {
     .s02-profile { gap: var(--space-4); }
@@ -66,28 +62,15 @@
 }
 .is-static .s02-profile .s02-skel { display: none; }
 
-/* Opening chat state (item 22): lightweight copy of the Part 1 chat end state */
-.s02-profile .s02-chat { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; visibility: hidden; pointer-events: none; }
-.s02-profile .s02-chat__win { width: min(100%, 26rem); display: grid; overflow: visible; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.s02-profile .s02-chat__head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
-.s02-profile .s02-chat__who { display: grid; gap: 2px; min-width: 0; }
-.s02-profile .s02-chat__name { font: 600 .95rem/1.2 var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.s02-profile .s02-chat__status { font: 500 .78rem/1.2 var(--sans); color: var(--muted); }
-.s02-profile .s02-chat__av { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; }
-.s02-profile .s02-chat__av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-.s02-profile .s02-chat__av--head { width: 40px; height: 40px; }
-.s02-profile .s02-chat__av--last { transition: box-shadow .3s cubic-bezier(.22,1,.36,1); }
-.s02-profile .s02-chat__av--last.is-hover { box-shadow: 0 0 0 3px var(--surface-solid), 0 0 0 5px var(--machine); }
-.s02-profile .s02-chat__thread { list-style: none; margin: 0; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; background: var(--bg); }
-.s02-profile .s02-chat__row { position: relative; display: flex; align-items: flex-end; gap: .5rem; max-width: 86%; }
-.s02-profile .s02-chat__row--out { align-self: flex-end; }
-.s02-profile .s02-chat__bub { margin: 0; padding: .6rem .9rem; font: 400 .95rem/1.45 var(--sans); border-radius: 18px; color: var(--ink); background: var(--surface-2); border-bottom-left-radius: 6px; }
-.s02-profile .s02-chat__row--out .s02-chat__bub { color: var(--accent-ink); background: var(--machine); border-radius: 18px 18px 6px 18px; }
-.s02-profile .s02-chat__compose { padding: .7rem 1rem; border-top: 1px solid var(--line); }
-.s02-profile .s02-chat__compose span { display: block; padding: .55rem .9rem; border-radius: 999px; background: var(--surface-2); font: 400 .9rem/1.2 var(--sans); color: var(--muted); }
-.s02-profile .s02-menu { position: absolute; left: 1rem; bottom: calc(100% - .25rem); z-index: 2; min-width: 11rem; padding: .3rem; display: grid; visibility: hidden;
+/* Opening chat state (items 22 + 23): the exact Part 1 window (shares s01's .s01-win styles), laid out on the same
+   centred box as the s01 stage so the hand-over is seamless. */
+.s02-profile .s02-chat { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; visibility: hidden;
+    padding: var(--space-6) var(--gutter) calc(var(--controls-h) + var(--space-3)); }
+.s02-profile .s02-chat__frame { position: relative; display: grid; place-items: center; width: 100%; min-height: min(36rem, calc(100svh - var(--controls-h) - 6rem)); }
+.s02-profile .s02-chat__av--last { transition: box-shadow .25s cubic-bezier(.65,0,.35,1); }
+.s02-profile .s02-chat__av--last.is-hover { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--machine); }
+.s02-profile .s02-menu { position: absolute; left: 0; top: 0; z-index: 2; min-width: 11rem; padding: .3rem; display: grid; visibility: hidden;
     background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); transform-origin: 0 100%; }
 .s02-profile .s02-menu__item { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .75rem; border-radius: 8px; font: 500 .9rem/1 var(--sans); color: var(--ink); }
 .s02-profile .s02-menu__item.is-hover { background: var(--surface-2); }
-@media (max-width: 420px) { .s02-profile .s02-chat__bub { font-size: .9rem; } .s02-profile .s02-chat__thread { padding: .75rem; } .s02-profile .s02-chat__row { max-width: 92%; } }
 .is-static .s02-profile .s02-chat { display: none; }

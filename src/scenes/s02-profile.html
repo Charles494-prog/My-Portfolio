@@ -4,22 +4,50 @@
 
     <!-- Opening state: the chat from Part 1 (decorative copy; the real text lives in s01). -->
     <div class="s02-chat" aria-hidden="true">
-        <div class="s02-chat__win">
-            <div class="s02-chat__head">
-                <span class="s02-chat__av s02-chat__av--head"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-                <span class="s02-chat__who"><span class="s02-chat__name">Charles Andrei Galvan</span><span class="s02-chat__status">Active now</span></span>
-            </div>
-            <ol class="s02-chat__thread">
-                <li class="s02-chat__row s02-chat__row--out"><p class="s02-chat__bub">What do you do?</p></li>
-                <li class="s02-chat__row"><span class="s02-chat__av s02-chat__av--gap"></span><p class="s02-chat__bub">I'm a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air.</p></li>
-                <li class="s02-chat__row"><span class="s02-chat__av s02-chat__av--last" data-cursor="pointer"><img src="/img/charles.jpg" alt="" width="160" height="160"></span><p class="s02-chat__bub">Wanna know more about me?</p>
-                    <span class="s02-menu" role="menu">
-                        <span class="s02-menu__item s02-menu__item--view" role="menuitem" data-cursor="pointer"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>View profile</span>
-                        <span class="s02-menu__item" role="menuitem" data-cursor="pointer"><svg viewBox="0 0 24 24"><path d="M10 8L4 13l6 5M4 13h10a6 6 0 0 1 6 6"/></svg>Reply</span>
-                    </span>
-                </li>
-            </ol>
-            <div class="s02-chat__compose"><span>Write me a message</span></div>
+        <div class="s02-chat__frame">
+<div class="s01-win">
+        <header class="s01-win__head">
+            <span class="s01-av s01-av--head"><img src="/img/charles.jpg" alt="" width="160" height="160"><i class="s01-av__live" aria-hidden="true"></i></span>
+            <span class="s01-win__who">
+                <span class="s01-win__name">Charles Andrei Galvan</span>
+                <span class="s01-win__status"><span class="s01-st s01-st--active">Active now</span><span class="s01-st s01-st--typing" aria-hidden="true">is typing...</span></span>
+            </span>
+            <svg class="s01-win__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        </header>
+
+        <ol class="s01-thread" >
+            <li class="s01-time"><time class="s01-time__t">Today</time></li>
+            <li class="s01-row s01-row--in" data-msg="1">
+                <span class="s01-av s01-av--msg"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <p class="s01-bub"><span class="s01-greet">Hello.</span> Hi, I'm Charles Andrei Galvan. Thanks for stopping by.</p>
+            </li>
+            <li class="s01-row s01-row--out" data-msg="2">
+                <p class="s01-bub">What do you do?</p>
+            </li>
+            <li class="s01-row s01-row--in" data-msg="3">
+                <span class="s01-av s01-av--msg"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <p class="s01-bub">I'm a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air.</p>
+            </li>
+            <li class="s01-row s01-row--in" data-msg="4">
+                <span class="s01-av s01-av--msg s02-chat__av--last"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <p class="s01-bub">Wanna know more about me?</p>
+            </li>
+            <li class="s01-row s01-row--in s01-row--typing" aria-hidden="true">
+                <span class="s01-av s01-av--msg"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <span class="s01-bub s01-dots"><i></i><i></i><i></i></span>
+            </li>
+        </ol>
+
+
+        <div class="s01-compose" aria-hidden="true">
+            <span class="s01-compose__field">Write me a message</span>
+            <span class="s01-compose__send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg></span>
+        </div>
+    </div>
+            <span class="s02-menu" role="menu">
+                <span class="s02-menu__item s02-menu__item--view" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>View profile</span>
+                <span class="s02-menu__item" role="menuitem"><svg viewBox="0 0 24 24"><path d="M10 8L4 13l6 5M4 13h10a6 6 0 0 1 6 6"/></svg>Reply</span>
+            </span>
         </div>
     </div>
 
@@ -52,9 +80,9 @@
     <section class="s02-intro" aria-labelledby="s02-intro-h">
         <h3 class="s02-intro__h" id="s02-intro-h">Intro</h3>
         <div class="s02-bio">
-            <p class="s02-bio__preview" aria-hidden="true">I don’t believe machines will replace people. I believe they are the most reliable tools we have ever had…</p>
-            <button type="button" class="s02-more" aria-expanded="false" aria-controls="s02-bio-full">See more…</button>
-            <p class="s02-bio__full" id="s02-bio-full"><span class="sr-only s02-bio__text">I don’t believe machines will replace people. I believe they are the most reliable tools we have ever had. So I give them the repetitive work, the counting and checking and copying, and give people their time back for the work that really matters.</span><span class="s02-type" aria-hidden="true"></span><span class="s02-caret" aria-hidden="true"></span></p>
+            <p class="s02-bio__preview" aria-hidden="true">I don’t believe machines will replace people. I believe they are the most reliable…</p>
+            <button type="button" class="s02-more" tabindex="-1" data-narrated aria-expanded="false" aria-controls="s02-bio-full">See more…</button>
+            <p class="s02-bio__full" id="s02-bio-full"><span class="s02-bio__text">I don’t believe machines will replace people. I believe they are the most reliable tools we have ever had. So I give them the repetitive work, the counting and checking and copying, and give people their time back for the work that really matters.</span></p>
             <p class="s02-sign">Charles</p>
         </div>
         <ul class="s02-facts">

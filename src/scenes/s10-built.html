@@ -1,4 +1,5 @@
 <!-- s10-built markup. Owned by the s10-built scene agent. Inlined into index.html at build time. -->
+<!-- Round 4 item 25: a Drive-like file browser (own design). Only .s10-content is visitor-clickable (data-visitor). -->
 <div class="s10-built">
     <header class="s10-head">
         <span class="eyebrow scene-index">Scene 10</span>
@@ -6,7 +7,7 @@
     </header>
     <div class="s10-browser">
         <div class="s10-chrome">
-            <span class="s10-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="s10-dots"><button type="button" class="s10-dot s10-dot--close" aria-label="Close window" tabindex="-1"></button><i class="s10-dot"></i><i class="s10-dot"></i></span>
             <p class="s10-address" aria-label="Address bar">
                 <svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
                 <span class="s10-url"><span class="s10-typed">WhatIhaveBuilt.com</span><span class="s10-caret" aria-hidden="true"></span></span>
@@ -14,136 +15,111 @@
         </div>
         <div class="s10-window">
             <div class="s10-skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="s10-files">
-                <p class="s10-path eyebrow">WhatIhaveBuilt.com / Projects <span class="s10-count">8 folders</span></p>
-                <ul class="s10-grid" role="list">
-        <li class="s10-item" data-project="eskwela">
-          <details class="s10-folder" open>
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>E-Skwela E-School</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot"><img src="/img/eskwela-site.webp" alt="E-Skwela installation site" loading="lazy" decoding="async" width="640" height="400"><figcaption>E-Skwela installation site</figcaption></figure></div>
-              <details class="s10-readme" open>
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, E-Skwela E-School">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">E-Skwela E-School</p><p>Laravel 13 school management system, hosted or on a school LAN.</p><p><a class="s10-link" href="https://smartschoolinstallation.vercel.app" target="_blank" rel="noopener">smartschoolinstallation.vercel.app</a></p></div>
+            <div class="s10-drive">
+                <aside class="s10-side" aria-hidden="true">
+                    <span class="s10-new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</span>
+                    <span class="s10-nav is-on"><svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg>My Drive</span>
+                    <span class="s10-nav"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 7a3 3 0 0 1 0 6M17 15a5 5 0 0 1 3.5 4"/></svg>Shared</span>
+                    <span class="s10-nav"><svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7Z"/></svg>Starred</span>
+                    <span class="s10-storage"><span class="s10-meter"><i></i></span>8 projects</span>
+                </aside>
+                <div class="s10-content" data-visitor>
+                    <div class="s10-toolbar">
+                        <nav class="s10-crumbs" aria-label="Folder path"><button type="button" class="s10-crumb" data-root>My Drive</button><span class="s10-sep" aria-hidden="true">/</span><button type="button" class="s10-crumb" data-root>Projects</button><span class="s10-sep s10-sub" aria-hidden="true">/</span><span class="s10-crumb s10-sub s10-here"></span></nav>
+                        <p class="s10-hint">Open a folder</p>
+                    </div>
+                <div class="s10-view" data-view="root">
+                    <ul class="s10-grid" role="list">
+                    <li><button type="button" class="s10-folder" data-open="eskwela"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">E-Skwela E-School</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="repwise"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Repwise</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="dungeon"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Dungeon Blitz Revival</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="social"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Social Empires &amp; Social Wars Revival</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="travel"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Travel Mobile App</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="dental"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Dental Clinic Management System</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="gameshow"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Interactive Game Show in PowerPoint</span></button></li>
+                    <li><button type="button" class="s10-folder" data-open="records"><svg class="s10-ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span class="s10-fname">Records &amp; Reporting Platform</span><svg class="s10-badge" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg><span class="s10-sr">, confidential</span></button></li>
+                    </ul>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <!-- TODO(open-question): repwise needs screenshots; mock shown until provided. -->
-        <li class="s10-item" data-project="repwise">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>Repwise</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Screenshot coming soon</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Repwise">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Repwise</p><p>Offline-first fitness, nutrition and fasting app for Android and iPhone.</p><p><a class="s10-link" href="https://repwisedownload.vercel.app/" target="_blank" rel="noopener">repwisedownload.vercel.app</a></p></div>
+                <div class="s10-view" data-view="eskwela" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="eskwela"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><a class="s10-file s10-exe" href="https://smartschoolinstallation.vercel.app" target="_blank" rel="noopener"><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">ESkwela.exe</span><span class="s10-fmeta">Opens smartschoolinstallation.vercel.app</span></a></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, E-Skwela E-School" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">E-Skwela E-School</p><p>Laravel 13 school management system, run hosted or on a school LAN. Enrollment, grades, attendance, billing and a parent portal.</p><p>Open <strong>ESkwela.exe</strong> to visit the project.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <!-- TODO(open-question): dungeon needs screenshots, project link; mock shown until provided. -->
-        <li class="s10-item" data-project="dungeon">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>Dungeon Blitz Revival</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Screenshot coming soon</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Dungeon Blitz Revival">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Dungeon Blitz Revival</p><p>An abandoned Flash game made playable again, offline and single-player.</p><p><a class="s10-link" href="https://github.com/Charles494-prog" target="_blank" rel="noopener">github.com/Charles494-prog</a></p></div>
+                <div class="s10-view" data-view="repwise" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="repwise"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><a class="s10-file s10-exe" href="https://repwisedownload.vercel.app/" target="_blank" rel="noopener"><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">Repwise.exe</span><span class="s10-fmeta">Opens repwisedownload.vercel.app</span></a></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Repwise" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Repwise</p><p>Offline-first fitness, nutrition and fasting app for Android and iPhone.</p><p>Open <strong>Repwise.exe</strong> to visit the project.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <!-- TODO(open-question): social needs description, screenshots, project link; mock shown until provided. -->
-        <li class="s10-item" data-project="social">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>Social Empires &amp; Social Wars Revival</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Screenshot coming soon</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Social Empires &amp; Social Wars Revival">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Social Empires &amp; Social Wars Revival</p><p>Revival of two shut-down social strategy games.</p><p><a class="s10-link" href="https://github.com/Charles494-prog" target="_blank" rel="noopener">github.com/Charles494-prog</a></p></div>
+                <div class="s10-view" data-view="dungeon" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="dungeon"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><button type="button" class="s10-file s10-exe" data-nolink><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">DungeonBlitz.exe</span><span class="s10-fmeta">No public link yet</span></button></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Dungeon Blitz Revival" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Dungeon Blitz Revival</p><p>An abandoned Flash game made playable again, offline and single-player.</p><p class="s10-muted">Public link coming soon.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <!-- TODO(open-question): travel needs description, screenshots, project link; mock shown until provided. -->
-        <li class="s10-item" data-project="travel">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>Travel Mobile App</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Screenshot coming soon</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Travel Mobile App">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Travel Mobile App</p><p>A mobile app for planning trips.</p><p><a class="s10-link" href="https://github.com/Charles494-prog" target="_blank" rel="noopener">github.com/Charles494-prog</a></p></div>
+                <div class="s10-view" data-view="social" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="social"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><button type="button" class="s10-file s10-exe" data-nolink><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">SocialRevival.exe</span><span class="s10-fmeta">No public link yet</span></button></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Social Empires &amp; Social Wars Revival" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Social Empires &amp; Social Wars Revival</p><p>Revival of two shut-down social strategy games.</p><p class="s10-muted">Public link coming soon.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <!-- TODO(open-question): dental needs screenshots, live link; mock shown until provided. -->
-        <li class="s10-item" data-project="dental">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>Dental Clinic Management System</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Screenshot coming soon</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Dental Clinic Management System">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Dental Clinic Management System</p><p>Capstone: patient records, scheduling and inventory with restock alerts and 2FA.</p><p class="s10-muted">Link coming soon.</p></div>
+                <div class="s10-view" data-view="travel" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="travel"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><button type="button" class="s10-file s10-exe" data-nolink><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">TravelApp.exe</span><span class="s10-fmeta">No public link yet</span></button></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Travel Mobile App" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Travel Mobile App</p><p>A mobile app for planning trips.</p><p class="s10-muted">Public link coming soon.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <!-- TODO(open-question): gameshow needs description, screenshots, file link; mock shown until provided. -->
-        <li class="s10-item" data-project="gameshow">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg><span>Interactive Game Show in PowerPoint</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Screenshot coming soon</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Interactive Game Show in PowerPoint">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Interactive Game Show in PowerPoint</p><p>A playable game show built entirely in PowerPoint.</p><p class="s10-muted">Link coming soon.</p></div>
+                <div class="s10-view" data-view="dental" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="dental"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><button type="button" class="s10-file s10-exe" data-nolink><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">DentalClinic.exe</span><span class="s10-fmeta">No public link yet</span></button></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Dental Clinic Management System" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Dental Clinic Management System</p><p>Capstone: patient records, scheduling and inventory with restock alerts and 2FA.</p><p class="s10-muted">Public link coming soon.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-        <li class="s10-item" data-project="records">
-          <details class="s10-folder">
-            <summary class="s10-folder__name"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Records &amp; Reporting Platform</span></summary>
-            <div class="s10-folder__body">
-              <div class="s10-shots"><figure class="s10-shot s10-shot--mock s10-shot--blur" aria-hidden="false"><div class="s10-mock" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Blurred mock: confidential</figcaption></figure></div>
-              <details class="s10-readme">
-                <summary class="s10-readme__file"><svg class="s10-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span>README.txt</span></summary>
-                <div class="s10-readme__win" role="group" aria-label="README.txt, Records &amp; Reporting Platform">
-                  <p class="s10-readme__bar"><span>README.txt</span></p>
-                  <div class="s10-readme__text"><p class="s10-readme__title">Records &amp; Reporting Platform</p><p>This is a confidential in-house system from a company that hired me. Please understand I can&rsquo;t show it here.</p></div>
+                <div class="s10-view" data-view="gameshow" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="gameshow"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                        <li><button type="button" class="s10-file s10-exe" data-nolink><svg class="s10-ficon s10-ficon--exe" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 12.5l2.5 2-2.5 2M12 16.5h4"/></svg><span class="s10-fname">GameShow.exe</span><span class="s10-fmeta">No public link yet</span></button></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Interactive Game Show in PowerPoint" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Interactive Game Show in PowerPoint</p><p>A playable game show built entirely in PowerPoint.</p><p class="s10-muted">Public link coming soon.</p></div>
+                    </div>
                 </div>
-              </details>
-            </div>
-          </details>
-        </li>
-                </ul>
+                <div class="s10-view" data-view="records" hidden>
+                    <ul class="s10-grid s10-grid--files" role="list">
+                        <li><button type="button" class="s10-file" data-readme="records"><svg class="s10-ficon s10-ficon--txt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="s10-fname">README.txt</span><span class="s10-fmeta">Text file</span></button></li>
+                    </ul>
+                    <div class="s10-viewer" role="dialog" aria-label="README.txt, Records &amp; Reporting Platform" hidden>
+                        <p class="s10-viewer__bar"><span>README.txt</span><button type="button" class="s10-viewer__close" data-close-readme aria-label="Close README.txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+                        <div class="s10-viewer__text"><p class="s10-viewer__title">Records &amp; Reporting Platform</p><p>This is a confidential in-house system from a company that hired me. Please understand I can&rsquo;t show it here.</p><p class="s10-muted">Confidential: no download.</p></div>
+                    </div>
+                </div>
+                </div>
             </div>
         </div>
     </div>
