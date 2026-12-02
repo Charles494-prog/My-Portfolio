@@ -1,6 +1,6 @@
 // s06-tests: Proof B: 500 tests. Owned by the s06-tests scene agent (see docs/SCENE-CONTRACT.md).
 // Beats (storyboard): fake boot "System loading..." -> red Critical error + camera shake -> cursor clicks
-// Restart, progress restarts -> second Critical error -> camera pulls back to a 3D wall of 500 tiles
+// Debug, progress restarts -> second Critical error -> camera pulls back to a 3D wall of 500 tiles
 // (one InstancedMesh) -> a scan line sweeps, failing tiles flash red then turn green one by one while the
 // counter climbs to 500 of 500 passing -> copy lands, end line. End state: copy + counter at 500 (static too).
 import './s06-tests.css';
@@ -134,38 +134,39 @@ export default {
         const tl = gsap.timeline();
 
         // Beat 1: boot screen loads, then a red Critical error takes over; camera shakes.
-        tl.add(director.to(close, { duration: .3, ease: 'power2.inOut' }))
+        tl.add(director.to(close, { duration: .3, ease: 'power3.inOut' }))
             .add(loadTo(0, 64, 1.1), '<')
             .add('err1')
-            .fromTo(err1, { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: .18, ease: 'expo.out', ...F }, 'err1')
+            .fromTo(err1, { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'expo.out', ...F }, 'err1')
             .add(director.shake(.35, .5), 'err1');
 
-        // Beat 2: cursor clicks Restart, progress restarts, a second critical error appears.
-        tl.add(cursor.enter(btn, { from: 'right' }), 'err1+=.3')
-            .add(cursor.hover({ duration: .15 }))
+        // Beat 2: cursor clicks Debug, progress restarts, a second critical error appears.
+        // Cursor lives on the shell's top layer (#cursorLayer), so it lands ON the Debug button above the card.
+        tl.add(cursor.enter(err1, { from: 'right' }), 'err1+=.3')
+            .add(cursor.hover(btn, { duration: .25, hold: .15, move: .7 }))
             .add(cursor.click())
             .fromTo(err1, { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ease: 'power2.in', ...F })
             .add(cursor.exit({ to: 'bottom' }), '<')
             .add(loadTo(0, 81, 1), '<')
             .add('err2')
-            .fromTo(err2, { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: .18, ease: 'expo.out', ...F }, 'err2')
+            .fromTo(err2, { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'expo.out', ...F }, 'err2')
             .add(director.shake(.5, .6), 'err2')
             .to({}, { duration: .35 });
 
         // Beat 3: camera pulls back to reveal the wall of 500 tiles.
         tl.add('reveal')
-            .fromTo(boot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .96, duration: .4, ease: 'power2.in', ...F }, 'reveal')
+            .fromTo(boot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .96, duration: .55, ease: 'power2.in', ...F }, 'reveal')
             .fromTo(wall.scale, { x: .001, y: .001, z: .001 }, { x: ws, y: ws, z: ws, duration: .6, ease: 'expo.out', ...F }, 'reveal+=.1')
-            .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: 'power2.inOut' }), 'reveal+=.1')
-            .fromTo(heading, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out', ...F }, 'reveal+=.6')
+            .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: 'power3.inOut' }), 'reveal+=.1')
+            .fromTo(heading, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .9, stagger: .08, ease: 'expo.out', ...F }, 'reveal+=.6')
             .fromTo([count, meter], { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ...F }, 'reveal+=.8');
 
         // Beat 4: scan line sweeps; failing tiles flash red, then turn green one by one; counter climbs to 500.
         tl.fromTo(sweep, { p: 0 }, { p: 1, duration: 3, ease: 'none', onUpdate: paint, ...F }, 'reveal+=1.2');
 
         // Beat 5: text lands, then the end line.
-        tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power2.out', ...F }, '>-.2')
-            .fromTo(end, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power2.out', ...F }, '>+.2')
+        tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', ...F }, '>-.2')
+            .fromTo(end, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', ...F }, '>+.2')
             .to({}, { duration: .5 });
 
         return {
