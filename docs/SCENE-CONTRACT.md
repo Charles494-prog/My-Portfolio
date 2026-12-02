@@ -1,5 +1,35 @@
 # Scene contract (step model)
 
+## Round 4 shell APIs (supersede anything below that conflicts)
+
+- **Intro**: an intro screen ("This portfolio tells a story...", animated mouse-scroll icon) precedes Part 1.
+  > / scroll / Enter starts Part 1; < on Part 1 returns to it. Deep links skip it.
+- **Controls**: icon-only `<` and `>` (aria-labels "Back", "Next", "Skip animation", "Next step").
+- **Navigation lock**: while a part (or a step segment, or the camera handoff) plays, wheel, swipe and keys do
+  nothing and `<` is disabled. Only `>` works: it skips to the end of what is playing (the next step stop or the
+  scene end). Pressing `>` again advances.
+- **Visitor vs narrator (item 24)**: inside scenes every element ignores real pointer input
+  (`.scene-stage * { pointer-events: none }`) and trusted click/pointerdown/contextmenu events are swallowed,
+  EXCEPT inside an element marked `data-visitor` (put it on the s12 contact actions and the s10 Drive:
+  folders, README.txt, .exe). Narrated controls are removed from the tab order (`tabindex=-1`,
+  `data-narrated`). Programmatic `el.click()` from timelines still works (untrusted events pass).
+- **Steps (items 32)**: return `steps` from `mount()`: an array of timeline label names or times (seconds).
+  On entry the timeline plays to the first stop and waits (not busy); each `>` / wheel gesture / key plays to
+  the next stop; after the last stop the rest plays to the end; then `>` moves to the next part.
+  `>` mid-segment jumps to that segment's stop.
+- **Scrub (item 31)**: return `scrub: true` (optional `scrubDistance`, wheel px for the whole timeline,
+  default 2400). The timeline does not autoplay: the wheel / swipe / ArrowUp-Down scrub it (eased
+  `power2.inOut`) and a "Scroll through" hint with a mouse icon shows until the end. At progress 1 the next
+  separate gesture moves on; at 0 a reverse gesture goes back. `>` glides to the end, then moves on.
+- **Entry transitions (item 30)**: set `transition` on the module (`export default { transition: 'turnRight', ... }`):
+  `'fade'` (default: fade-scale-blur), `'turnRight'` / `'turnLeft'` (page turn: the old page swings away around
+  its edge), `'flyAway'` (old layer recedes into depth, new one arrives from the side; the camera handoff lifts
+  high and wide, as if flying to another place), `'flyIn'` (dive: old layer rushes past, camera `zoomIn`),
+  `'seamless'` (instant hand-over, for a part that starts on the previous part's exact end UI, e.g. s02 after
+  s01). All are `power3.inOut`. Back always uses a reversed fade. `camera.handoff` still overrides the camera
+  style.
+- **Order**: ... s10-built, s11-toolkit, s11b-trophies (Trophy Case: macOS + terminal), s12-contact.
+
 The site is a sequence of 13 full-screen scenes (parts) with NO page scrolling. One fixed Three.js canvas (`#world`)
 sits behind real DOM text. Each scene has one GSAP timeline. Entering a scene (Next) runs the camera handoff,
 then PLAYS the scene timeline in real time (1 unit = 1 second, unless `speed` is set), then WAITS on the end
@@ -16,7 +46,7 @@ finished); scrolling up shows the previous part's end state. If a stage overflow
 scroll wins until it reaches the edge.
 
 Transitions (item 12): the outgoing layer eases back (scale .97, blur 8px, fade, power2.in .55s); the incoming
-one settles from scale 1.03 + blur 10px with `expo.out` 1.1s. Camera handoffs use `power3.inOut` 1.4s. There is no dock, no Skip animation, no in-page jump links.
+one settles from scale 1.03 + blur 10px with `expo.out` 1.1s. Camera handoffs use `power3.inOut` 1.4s. There is no dock, no in-page jump links.
 The 3D cursor narrator and the camera are shared and driven only through the APIs below.
 
 ## File ownership (hard rule)

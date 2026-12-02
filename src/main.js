@@ -110,19 +110,37 @@ SCENES.forEach((mod, i) => {
 });
 
 // ---------- Step controller ----------
+// Round 4: icon-only < > buttons; navigation is LOCKED while a part plays (wheel, swipe and keys do nothing;
+// only > works and it skips to the end of the current animation). Scenes may declare internal `steps`
+// (> stops at each) or `scrub` mode (the wheel scrubs the timeline). Each scene picks its entry `transition`.
 const nextBtn = document.getElementById('nextScene');
 const backBtn = document.getElementById('prevScene');
+const stepper = document.querySelector('.stepper');
 const stepNow = document.getElementById('stepNow');
 const stepTotal = document.getElementById('stepTotal');
 const announcer = document.getElementById('sceneAnnouncer');
+const intro = document.getElementById('intro');
+const scrubHint = document.getElementById('scrubHint');
 const pad = (n) => String(n).padStart(2, '0');
 stepTotal.textContent = pad(mounted.length);
 
-let current = -1;
-let handoff = null;   // running camera tween
-let busy = false;     // true while a handoff or the scene timeline is running
+let current = -1;      // -1 = intro screen
+let handoff = null;    // running camera tween
+let busy = false;      // true while a handoff, a scene timeline or a step segment is playing
+let stepIdx = 0;       // index of the next stop in the current scene's steps
+let scrubTween = null;
 
 const cameraShot = () => ({ position: director.state.p.toArray(), target: director.state.t.toArray(), fov: director.state.fov });
+
+/** Resolve a scene's step stops (labels or seconds) to sorted timeline times strictly inside (0, duration). */
+function stopsOf(m) {
+    const raw = m.result.steps;
+    if (!Array.isArray(raw) || !raw.length) return [];
+    const dur = m.timeline.duration();
+    return raw.map((s) => (typeof s === 'string' ? m.timeline.labels[s] : s))
+        .filter((t) => typeof t === 'number' && t > 0 && t < dur).sort((a, b) => a - b);
+}
+const isScrub = (m) => !!m?.result.scrub && !instant();
 
 function setRendered(m, on) {
     m.group.visible = on && !isStatic;
@@ -130,52 +148,131 @@ function setRendered(m, on) {
     m.result.onActive?.(on);
 }
 
-// Apple-like section transition: the old layer eases back and blurs out, the new one settles in from a
-// slight scale with a long expo landing. Direction only changes which way the subtle drift goes.
+// ---------- Transition library (item 30) ----------
+// Every transition is ease-in-out and snappy. A scene picks how it ARRIVES with `transition` in its module.
+// Going back always uses 'fade' in reverse.
+const clearT = 'opacity,visibility,transform,filter,transformOrigin,zIndex';
+const TRANSITIONS = {
+    // Out: ease back + blur; in: settle from a slight scale + blur.
+    fade: { out: { autoAlpha: 0, scale: .97, filter: 'blur(8px)', y: -14 }, from: { autoAlpha: 0, scale: 1.03, filter: 'blur(10px)', y: 16 }, outDur: .5, inDur: .8, delay: .18 },
+    // Page turn to the right: the old page swings away around its left edge, the new one lies beneath.
+    turnRight: {
+        setup: (o, n) => { gsap.set(o, { transformOrigin: '0% 50%', zIndex: 3 }); gsap.set(n, { zIndex: 2 }); o.classList.add('is-turning'); },
+        out: { rotationY: -100, autoAlpha: 0, filter: 'brightness(.85)' }, from: { autoAlpha: 0, scale: .98 }, outDur: .9, inDur: .7, delay: .1,
+    },
+    // Page turn to the left (mirror).
+    turnLeft: {
+        setup: (o, n) => { gsap.set(o, { transformOrigin: '100% 50%', zIndex: 3 }); gsap.set(n, { zIndex: 2 }); o.classList.add('is-turning'); },
+        out: { rotationY: 100, autoAlpha: 0, filter: 'brightness(.85)' }, from: { autoAlpha: 0, scale: .98 }, outDur: .9, inDur: .7, delay: .1,
+    },
+    // The camera flies away from the old place and arrives somewhere else: old layer recedes into depth,
+    // new one comes in from the side and from depth. Paired with a long camera 'flyAway' handoff.
+    flyAway: {
+        out: { z: -900, rotationY: 18, autoAlpha: 0, filter: 'blur(6px)' }, from: { z: -700, x: '60vw', rotationY: -24, autoAlpha: 0, filter: 'blur(6px)' },
+        outDur: .8, inDur: 1, delay: .3, camera: 'flyAway',
+    },
+    // The camera dives in: old layer rushes past the viewer, the new one grows from the distance.
+    flyIn: {
+        out: { z: 500, autoAlpha: 0, filter: 'blur(10px)' }, from: { z: -800, autoAlpha: 0, filter: 'blur(8px)' },
+        outDur: .6, inDur: .9, delay: .2, camera: 'zoomIn',
+    },
+    // Instant hand-over for parts that continue the previous part's exact end UI (item 23).
+    seamless: { out: { autoAlpha: 0 }, from: { autoAlpha: 1 }, outDur: .01, inDur: .01, delay: 0 },
+};
+const T_EASE = 'power3.inOut';
+
 function showSection(m, from, direction = 1) {
     mounted.forEach((o) => {
         const on = o === m;
         o.section.classList.toggle('is-current', on);
         o.section.inert = !on;
         o.section.setAttribute('aria-hidden', String(!on));
-        if (!on && o !== from) { gsap.killTweensOf(o.section); gsap.set(o.section, { clearProps: 'opacity,visibility,transform,filter' }); }
+        if (!on && o !== from) { gsap.killTweensOf(o.section); o.section.classList.remove('is-turning'); gsap.set(o.section, { clearProps: clearT }); }
     });
     m.section.querySelector('.scene-stage').scrollTop = 0;
     gsap.killTweensOf(m.section);
-    if (instant()) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); if (from && from !== m) gsap.set(from.section, { clearProps: 'opacity,visibility,transform,filter' }); return; }
+    if (instant()) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); if (from && from !== m) gsap.set(from.section, { clearProps: clearT }); return; }
+    const t = direction > 0 ? (TRANSITIONS[m.mod.transition] ?? TRANSITIONS.fade) : TRANSITIONS.fade;
+    const rev = direction < 0;
+    const flip = (v) => (rev ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' && ['y', 'scale'].includes(k) ? (k === 'scale' ? 2 - x : -x) : x])) : v);
     if (from && from !== m) {
         gsap.killTweensOf(from.section);
-        gsap.fromTo(from.section, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', y: 0 }, {
-            autoAlpha: 0, scale: direction > 0 ? .97 : 1.03, filter: 'blur(8px)', y: direction > 0 ? -16 : 16,
-            duration: .55, ease: 'power2.in', overwrite: true,
-            onComplete: () => gsap.set(from.section, { clearProps: 'opacity,visibility,transform,filter' }),
+        t.setup?.(from.section, m.section);
+        gsap.to(from.section, {
+            ...flip(t.out), duration: t.outDur, ease: T_EASE, overwrite: true,
+            onComplete: () => { from.section.classList.remove('is-turning'); gsap.set(from.section, { clearProps: clearT }); },
         });
     }
-    gsap.fromTo(m.section, { autoAlpha: 0, scale: direction > 0 ? 1.03 : .97, filter: 'blur(10px)', y: direction > 0 ? 18 : -18 }, {
-        autoAlpha: 1, scale: 1, filter: 'blur(0px)', y: 0, duration: 1.1, delay: from ? .25 : 0, ease: EASE.enter, overwrite: true,
-        onComplete: () => gsap.set(m.section, { clearProps: 'transform,filter' }),
+    gsap.fromTo(m.section, { ...flip(t.from) }, {
+        autoAlpha: 1, scale: 1, filter: 'blur(0px)', x: 0, y: 0, z: 0, rotationY: 0,
+        duration: t.inDur, delay: from ? t.delay : 0, ease: T_EASE, overwrite: true,
+        onComplete: () => gsap.set(m.section, { clearProps: clearT }),
     });
 }
 
 function updateControls() {
     const m = mounted[current];
+    const scrubbing = isScrub(m) && m.timeline.progress() < 1;
+    stepper.classList.toggle('is-locked', busy);
+    scrubHint.classList.toggle('is-on', !!scrubbing && !busy);
+    if (current < 0) {
+        stepNow.textContent = '00'; backBtn.hidden = true; nextBtn.hidden = false;
+        nextBtn.classList.add('is-ready'); nextBtn.setAttribute('aria-label', 'Start the story');
+        announcer.textContent = 'Introduction: this portfolio tells a story.';
+        return;
+    }
     stepNow.textContent = pad(current + 1);
-    backBtn.hidden = current <= 0;
-    nextBtn.hidden = current >= mounted.length - 1;
+    backBtn.hidden = false;
+    backBtn.disabled = busy;
+    const atEnd = m.timeline.progress() >= 1;
+    nextBtn.hidden = current >= mounted.length - 1 && atEnd && !busy;
     nextBtn.classList.toggle('is-ready', !busy);
-    nextBtn.setAttribute('aria-label', busy ? 'Finish this scene' : `Next: ${mounted[current + 1]?.mod.title ?? ''}`);
+    nextBtn.setAttribute('aria-label', busy ? 'Skip animation' : !atEnd ? 'Next step' : `Next: ${mounted[current + 1]?.mod.title ?? ''}`);
     announcer.textContent = `Scene ${current + 1} of ${mounted.length}: ${m.mod.title}`;
     if (m.section.id && history.replaceState) history.replaceState(null, '', current ? `#${m.section.id}` : location.pathname + location.search);
 }
 
 function finished() { busy = false; updateControls(); }
 
-/** Jump the current scene (and any running handoff) to its finished state. */
+/** Play the current scene from where it is to its next stop (a step or the end). */
+function playSegment() {
+    const m = mounted[current];
+    const stops = stopsOf(m);
+    const tl = m.timeline;
+    while (stepIdx < stops.length && stops[stepIdx] <= tl.time() + 1e-3) stepIdx++;
+    busy = true; updateControls();
+    if (stepIdx < stops.length) {
+        const at = stops[stepIdx++];
+        tl.eventCallback('onComplete', null);
+        tl.play();
+        tl.addPause(at);
+        const check = () => { if (tl.time() >= at - 1e-3 || !tl.isActive()) { gsap.ticker.remove(check); tl.removePause(at); tl.pause(at); finished(); } };
+        gsap.ticker.add(check);
+        m.stopCheck = check;
+    } else {
+        tl.eventCallback('onComplete', finished).play();
+    }
+}
+function clearStopCheck(m) { if (m?.stopCheck) { gsap.ticker.remove(m.stopCheck); m.stopCheck = null; } }
+
+/** > while playing: jump to the end of what is playing (the next stop, or the end of the scene). */
 function finishNow() {
     const m = mounted[current];
-    if (handoff) { handoff.progress(1); handoff = null; }
-    m.timeline.progress(1).pause();
+    if (handoff) { const h = handoff; handoff = null; h.progress(1); return; } // its onComplete starts the scene
+    if (scrubTween) { scrubTween.kill(); scrubTween = null; }
+    const stops = stopsOf(m);
+    clearStopCheck(m);
+    const at = stepIdx > 0 && stepIdx <= stops.length && m.timeline.time() < stops[stepIdx - 1] ? stops[stepIdx - 1] : null;
+    if (at != null) { m.timeline.removePause(at); m.timeline.pause(at); }
+    else m.timeline.progress(1).pause();
     finished();
+}
+
+/** Start the scene once the camera is home (forward). */
+function startScene(m) {
+    stepIdx = 0;
+    if (isScrub(m)) { m.timeline.pause(0); finished(); return; } // the wheel drives it
+    playSegment();
 }
 
 /**
@@ -187,14 +284,16 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     const from = mounted[current];
     const m = mounted[to];
     const fromShot = cameraShot();
+    if (current < 0) hideIntro();
 
     if (handoff) { handoff.kill(); handoff = null; }
+    if (scrubTween) { scrubTween.kill(); scrubTween = null; }
+    clearStopCheck(from);
     if (from) {
-        if (direction > 0) from.timeline.progress(1).pause();  // leave the old scene finished
-        else from.timeline.pause().progress(0);                // going back: un-play it so it replays next time
+        if (direction > 0) from.timeline.progress(1).pause();
+        else from.timeline.pause().progress(0);
     }
 
-    // A handoff interrupted mid-way may have left an older scene rendered: keep only `from` and `m`.
     mounted.forEach((o) => { if (o !== from && o !== m && active.has(o.mod.id)) setRendered(o, false); });
     current = to;
     showSection(m, from, direction);
@@ -202,12 +301,11 @@ function enter(to, { direction = 1, immediate = false } = {}) {
 
     const skipAnim = immediate || instant();
     let target;
-    if (direction > 0 && !skipAnim) {
-        m.timeline.pause().progress(0);
-        target = m.home;
-    } else {
+    if (direction > 0 && !skipAnim) { m.timeline.pause().progress(0); target = m.home; }
+    else {
         m.timeline.progress(1).pause();
-        if (instant()) m.result.static?.(); // optional hand-tuned end layout for reduced motion / no WebGL
+        stepIdx = stopsOf(m).length;
+        if (instant()) m.result.static?.();
         target = m.end;
     }
 
@@ -216,55 +314,126 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     if (skipAnim || !from) {
         director.apply(target);
         done();
-        if (direction > 0 && !skipAnim) { busy = true; updateControls(); m.timeline.eventCallback('onComplete', finished).play(0); }
+        if (direction > 0 && !skipAnim) startScene(m);
         else finished();
         return;
     }
 
     busy = direction > 0;
     updateControls();
-    const style = m.mod.camera?.handoff === 'cut' ? 'glide' : (m.mod.camera?.handoff ?? 'zoomOut');
+    const tr = TRANSITIONS[m.mod.transition];
+    const camStyle = m.mod.camera?.handoff === 'cut' ? 'glide' : (m.mod.camera?.handoff ?? tr?.camera ?? 'zoomOut');
+    const style = camStyle === 'flyAway' ? 'zoomOut' : camStyle;
+    const dur = camStyle === 'flyAway' ? HANDOFF_DURATION * 1.15 : HANDOFF_DURATION;
     const shots = direction > 0 ? director.handoffShots(fromShot, target, style) : director.handoffShots(fromShot, target, 'glide');
-    handoff = director.path(shots, { duration: direction > 0 ? HANDOFF_DURATION : HANDOFF_DURATION * .75, ease: EASE.camera });
+    if (direction > 0 && camStyle === 'flyAway' && shots.length >= 2) {
+        // Lift the mid shot high and wide so the camera visibly leaves for another place.
+        const mid = shots[Math.floor(shots.length / 2)];
+        if (mid?.position) mid.position = [mid.position[0], mid.position[1] + 18, mid.position[2] + 26];
+    }
+    handoff = director.path(shots, { duration: direction > 0 ? dur : HANDOFF_DURATION * .7, ease: EASE.camera });
     handoff.eventCallback('onComplete', () => {
         handoff = null;
         done();
-        if (direction > 0) m.timeline.eventCallback('onComplete', finished).play(0);
+        if (direction > 0) startScene(m);
         else finished();
     });
     handoff.play(0);
 }
 
 function next() {
+    if (current < 0) { enter(0, { direction: 1 }); return; }
     if (busy) { finishNow(); return; }
+    const m = mounted[current];
+    if (m.timeline.progress() < 1) {
+        if (isScrub(m)) { scrubTo(1, true); return; }
+        playSegment(); return;
+    }
     enter(current + 1, { direction: 1 });
 }
-function back() { enter(current - 1, { direction: -1 }); }
+function back() {
+    if (busy) return; // locked while playing
+    if (current === 0) { showIntro(); return; }
+    enter(current - 1, { direction: -1 });
+}
+
+// ---------- Intro (item 33) ----------
+function showIntro() {
+    const m = mounted[current];
+    clearStopCheck(m);
+    if (m) { m.timeline.pause().progress(0); m.section.classList.remove('is-current'); setRendered(m, false); }
+    current = -1;
+    intro.hidden = false;
+    if (!instant()) gsap.fromTo(intro, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: T_EASE });
+    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    finished();
+}
+function hideIntro() {
+    if (instant()) { intro.hidden = true; return; }
+    gsap.to(intro, { autoAlpha: 0, scale: 1.02, duration: .45, ease: T_EASE, onComplete: () => { intro.hidden = true; gsap.set(intro, { clearProps: 'opacity,visibility,transform' }); } });
+}
+
+// ---------- Scrub mode (item 31) ----------
+const SCRUB_PX = 2400; // default wheel distance for a whole scrub timeline
+function scrubTo(p, quick = false) {
+    const m = mounted[current];
+    const tl = m.timeline;
+    p = Math.min(1, Math.max(0, p));
+    if (scrubTween) scrubTween.kill();
+    scrubTween = gsap.to(tl, {
+        progress: p, duration: quick ? .6 : .45, ease: 'power2.inOut', overwrite: true,
+        onComplete: () => { scrubTween = null; updateControls(); },
+    });
+    if (p >= 1) updateControls();
+}
 
 nextBtn.addEventListener('click', next);
 backBtn.addEventListener('click', back);
+
+// ---------- Item 24: the visitor cannot click what the narrator clicks ----------
+// Real (trusted) pointer/keyboard activations inside a scene are swallowed unless the target sits inside an
+// element marked [data-visitor]. Programmatic clicks from scene timelines (untrusted) still pass.
+const storyEl = document.getElementById('story');
+const visitorOK = (e) => !e.isTrusted || !!e.target.closest?.('[data-visitor]');
+['click', 'dblclick', 'contextmenu', 'pointerdown', 'mousedown', 'auxclick'].forEach((type) =>
+    storyEl.addEventListener(type, (e) => { if (!visitorOK(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true));
+// Keep narrated controls out of the tab order so keyboard users land only on visitor controls.
+function inertNarrated() {
+    storyEl.querySelectorAll('.scene a[href], .scene button, .scene input, .scene textarea, .scene select, .scene [tabindex], .scene summary')
+        .forEach((el) => { if (!el.closest('[data-visitor]') && el.tabIndex >= 0) { el.tabIndex = -1; el.dataset.narrated = ''; } });
+}
+inertNarrated();
 
 const isField = (el) => el?.closest?.('input, textarea, select, [contenteditable="true"]');
 const isControl = (el) => el?.closest?.('a, button, summary, [role="button"], input, textarea, select, [contenteditable="true"]');
 addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (isField(e.target)) return;
-    if ((e.key === 'Enter' || e.key === ' ') && isControl(e.target)) return; // let focused controls handle it
-    if (['Enter', ' ', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); if (current < mounted.length - 1 || busy) next(); }
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); back(); }
+    if ((e.key === 'Enter' || e.key === ' ') && isControl(e.target)) return;
+    const fwd = ['Enter', ' ', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key);
+    const bwd = ['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key);
+    if (!fwd && !bwd) return;
+    e.preventDefault();
+    if (busy) return; // locked: only the > button skips
+    const m = mounted[current];
+    if (isScrub(m) && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key.startsWith('Page'))) {
+        const p = m.timeline.progress();
+        if (fwd && p < 1) { scrubTo(p + .12); return; }
+        if (bwd && p > 0) { scrubTo(p - .12); return; }
+    }
+    if (fwd) { if (current < 0 || current < mounted.length - 1 || m.timeline.progress() < 1) next(); }
+    else back();
 });
 
-// ---------- Section navigation by wheel / touchpad / swipe ----------
-// One gesture = one part. Arriving at a part plays ALL of its animation on its own (not scrubbed).
-// Fast Linux touchpads fire long inertia streams, so: accumulate until a minimum delta, then lock for 1.2s,
-// and after the lock also wait for a short quiet gap so the tail of the same flick can't move again.
-// The stage's own internal scroll (small phones) wins until it reaches its edge.
-const WHEEL_MIN = 60, WHEEL_LOCK = 1200, WHEEL_QUIET = 160;
+// ---------- Wheel / touchpad / swipe ----------
+// One gesture = one part (or one step). Locked while a part plays. Scrub parts take the wheel continuously
+// until their end; the next separate gesture moves on.
+const WHEEL_MIN = 60, WHEEL_LOCK = 1100, WHEEL_QUIET = 160;
 let wheelAcc = 0, wheelLockUntil = 0, lastWheel = 0;
 
 function forward() {
-    if (current < mounted.length - 1) enter(current + 1, { direction: 1 }); // leaves the current part finished
-    else if (busy) finishNow();
+    if (current < 0 || current < mounted.length - 1) next();
+    else if (mounted[current].timeline.progress() < 1) next();
 }
 function stageCanScroll(dir) {
     const st = mounted[current]?.section.querySelector('.scene-stage');
@@ -273,17 +442,28 @@ function stageCanScroll(dir) {
 }
 
 addEventListener('wheel', (e) => {
-    if (e.ctrlKey) return; // pinch-zoom
+    if (e.ctrlKey) return;
     const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * scale;
     const dir = Math.sign(d);
     if (!dir) return;
-    if (stageCanScroll(dir)) { wheelAcc = 0; return; }
+    if (current >= 0 && stageCanScroll(dir)) { wheelAcc = 0; return; }
     e.preventDefault();
     const now = performance.now();
     const gap = now - lastWheel; lastWheel = now;
+    if (busy) { wheelLockUntil = now + 300; return; } // locked while playing
+    const m = mounted[current];
+    if (isScrub(m)) {
+        const p = m.timeline.progress();
+        const target = scrubTween ? scrubTween.vars.progress : p;
+        if ((dir > 0 && target < 1) || (dir < 0 && target > 0)) {
+            scrubTo(target + d / (m.result.scrubDistance || SCRUB_PX));
+            wheelLockUntil = now + WHEEL_LOCK; // reaching an edge must not carry on into the next part
+            return;
+        }
+    }
     if (now < wheelLockUntil) return;
-    if (gap < WHEEL_QUIET && now < wheelLockUntil + 700) return; // still the same flick's inertia
+    if (gap < WHEEL_QUIET && now < wheelLockUntil + 700) return;
     if (gap > 250 || Math.sign(wheelAcc) !== dir) wheelAcc = 0;
     wheelAcc += d;
     if (Math.abs(wheelAcc) < WHEEL_MIN) return;
@@ -291,7 +471,6 @@ addEventListener('wheel', (e) => {
     if (dir > 0) forward(); else back();
 }, { passive: false });
 
-// Swipe up = Next, swipe down = Back (also left/right). Ignored while the stage can still scroll that way.
 let touch = null, lastSwipe = 0;
 addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY }; }, { passive: true });
 addEventListener('touchend', (e) => {
@@ -299,9 +478,14 @@ addEventListener('touchend', (e) => {
     const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y; touch = null;
     const vertical = Math.abs(dy) > Math.abs(dx) * 1.2;
     const dist = vertical ? dy : dx;
-    if (Math.abs(dist) < 60) return;
+    if (Math.abs(dist) < 60 || busy) return;
     const dir = dist < 0 ? 1 : -1;
-    if (vertical && stageCanScroll(dir)) return;
+    if (vertical && current >= 0 && stageCanScroll(dir)) return;
+    const m = mounted[current];
+    if (isScrub(m)) {
+        const p = m.timeline.progress();
+        if ((dir > 0 && p < 1) || (dir < 0 && p > 0)) { scrubTo(p + dir * Math.min(.35, Math.abs(dist) / innerHeight)); return; }
+    }
     const now = performance.now();
     if (now - lastSwipe < 500) return;
     lastSwipe = now;
@@ -310,10 +494,9 @@ addEventListener('touchend', (e) => {
 
 document.getElementById('themeToggle').addEventListener('click', () => theme.toggle());
 
-// Start: first scene, or a deep-linked scene shown in its finished state (e.g. /#s10-built).
-const startAt = Math.max(0, mounted.findIndex((m) => `#${m.mod.id}` === location.hash));
-if (startAt > 0) enter(startAt, { direction: -1, immediate: true });
-else enter(0, { direction: 1 });
+// Start: the intro, or a deep-linked scene shown in its finished state (e.g. /#s10-built).
+const startAt = mounted.findIndex((m) => `#${m.mod.id}` === location.hash);
+if (startAt >= 0) { intro.hidden = true; enter(startAt, { direction: -1, immediate: true }); }
+else { intro.hidden = false; updateControls(); }
 
-// Expose for debugging in the console only.
 if (import.meta.env.DEV) window.__shell = { mounted, director, cursor, gsap, next, back, enter };

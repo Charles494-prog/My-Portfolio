@@ -35,6 +35,15 @@
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
     </button>
 
+    <!-- Intro (item 33): shown before Part 1; > / scroll / Enter starts the story. -->
+    <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
+        <div class="intro-inner">
+            <h1 class="intro-title" id="intro-title">This portfolio tells a story.</h1>
+            <p class="intro-lead">Use the <span class="intro-key" aria-label="next button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span> button or scroll to move through it.</p>
+            <div class="intro-mouse" aria-hidden="true"><span class="intro-wheel"></span></div>
+        </div>
+    </section>
+
     <main id="story" class="story">
         <!-- scenes -->
     </main>
@@ -46,12 +55,12 @@
             <button type="button" class="step-back" id="prevScene" aria-label="Back" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             </button>
-            <button type="button" class="step-next" id="nextScene">
-                <span>Next</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <button type="button" class="step-next" id="nextScene" aria-label="Next">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
         </div>
     </div>
+    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span>Scroll through</p>
     <p class="sr-only" id="sceneAnnouncer" aria-live="polite"></p>
 </body>
 </html>
