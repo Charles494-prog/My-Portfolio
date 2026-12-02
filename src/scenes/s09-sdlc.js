@@ -4,6 +4,7 @@
 // marker moves on. After 06 the marker returns to 01, stage 01 shows again with the "06 feeds 01" note.
 // No WebGL meshes (the old Mobius ribbon was removed: user found it illegible).
 import './s09-sdlc.css';
+import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 
 // Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
 // the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
@@ -74,24 +75,24 @@ export default {
 
         const tl = gsap.timeline();
         const T0 = 1.1; // hand-over length
-        const E = 'power2.inOut';
+        const E = MOVE;
         // Hand-over: the credits list tips back and sinks away like the last frame of a film reel, while the
         // loop swings forward out of depth and the title rises in its place.
         tl.fromTo(ghost, { autoAlpha: 1, rotationX: 0, z: 0, yPercent: 0 },
             { autoAlpha: 0, rotationX: 38, z: -260, yPercent: -12, transformOrigin: '50% 40%', duration: T0, ease: E }, 0)
             .fromTo(ring, { autoAlpha: 0, scale: .55, rotation: -120, transformPerspective: 1100, rotationY: 50 },
                 { autoAlpha: 1, scale: 1, rotation: 0, rotationY: 0, duration: T0, ease: E }, .2)
-            .fromTo(head, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .8, ease: E }, .45);
+            .fromTo(head, { autoAlpha: 0, y: 28, scale: .96, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, .45);
         const show = (i, at) => {
-            tl.fromTo(stages[i], { autoAlpha: 0, y: 16 },
-                { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.inOut', immediateRender: false }, at);
+            tl.fromTo(stages[i], { autoAlpha: 0, y: 16, scale: .94, transformOrigin: '50% 50%' },
+                { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, at);
             tl.fromTo(halos[i], { autoAlpha: 0, scale: .7, svgOrigin: '200 200' },
-                { autoAlpha: 1, scale: 1, duration: .5, ease: 'power2.inOut', immediateRender: false }, at);
+                { autoAlpha: 1, scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, at);
         };
         const hide = (i, at) => {
             tl.fromTo(stages[i], { autoAlpha: 1, y: 0 },
-                { autoAlpha: 0, y: -12, duration: .4, ease: 'power2.inOut', immediateRender: false }, at);
-            tl.fromTo(halos[i], { autoAlpha: 1 }, { autoAlpha: 0, duration: .4, immediateRender: false }, at);
+                { autoAlpha: 0, y: -12, scale: .96, duration: DUR.fast, ease: EXIT, immediateRender: false }, at);
+            tl.fromTo(halos[i], { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, immediateRender: false }, at);
         };
 
         tl.add(director.to(HOME, { duration: .01 }), 0);
@@ -105,20 +106,20 @@ export default {
             const label = `s${i}`;
             tl.addLabel(label);
             hide(i - 1, label);
-            tl.fromTo(marker, { rotation: (i - 1) * 60 }, { rotation: i * 60, svgOrigin: '200 200', duration: .8, ease: 'power2.inOut', immediateRender: false }, label);
+            tl.fromTo(marker, { rotation: (i - 1) * 60 }, { rotation: i * 60, svgOrigin: '200 200', duration: DUR.slow, ease: SPRING, immediateRender: false }, label);
             tl.fromTo(progress, { strokeDashoffset: 100 - ((i - 1) / n) * 100 },
-                { strokeDashoffset: 100 - (i / n) * 100, duration: .8, ease: 'power2.inOut', immediateRender: false }, label);
+                { strokeDashoffset: 100 - (i / n) * 100, duration: DUR.slow, ease: SPRING, immediateRender: false }, label);
             show(i, `${label}+=.6`);
             stop(i);
         }
         // back to 01: close the loop
         tl.addLabel('loop');
         hide(n - 1, 'loop');
-        tl.fromTo(marker, { rotation: (n - 1) * 60 }, { rotation: 360, svgOrigin: '200 200', duration: 1.1, ease: 'power2.inOut', immediateRender: false }, 'loop');
+        tl.fromTo(marker, { rotation: (n - 1) * 60 }, { rotation: 360, svgOrigin: '200 200', duration: DUR.camera, ease: MOVE, immediateRender: false }, 'loop');
         tl.fromTo(progress, { strokeDashoffset: 100 - ((n - 1) / n) * 100 },
-            { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', immediateRender: false }, 'loop');
+            { strokeDashoffset: 0, duration: DUR.camera, ease: MOVE, immediateRender: false }, 'loop');
         show(0, 'loop+=.9');
-        tl.fromTo(note, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.inOut', immediateRender: false }, 'loop+=1.3');
+        tl.fromTo(note, { autoAlpha: 0, y: 12, scale: .94, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'loop+=1.3');
 
         return {
             timeline: tl,

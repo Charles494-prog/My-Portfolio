@@ -4,6 +4,7 @@
 // settles into the full list. Two film strips of frames run up the sides in 3D, tied to the roll.
 // End state: the complete list, all entries at full opacity (what static mode / Next mid-scene shows).
 import './s08-credits.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 import { createReplica } from './s06-tests.replica.js';
 
 export default {
@@ -94,10 +95,10 @@ export default {
             gsap.set(fin, { autoAlpha: 0 });
         }
 
-        tl.fromTo(curtain, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.2, ease: 'power1.inOut' })
-            .fromTo(head, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'power2.out' }, '-=.5')
+        tl.fromTo(curtain, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1, ease: SPRING_SOFT })
+            .fromTo(head, { autoAlpha: 0, y: 16, scale: .96, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, '-=.5')
             .fromTo(film, { p: 0 }, { p: 1, duration: 1, ease: 'none', onUpdate: placeFilm }, 0)
-            .add(director.to({ position: [0, 0, 13], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: 'power2.inOut' }), 0);
+            .add(director.to({ position: [0, 0, 13], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 0);
 
         // Entries start dim; each brightens as the roll slows on it, then dims as it passes.
         tl.fromTo(entries, { opacity: .18 }, { opacity: .18, duration: .01 }, 1);
@@ -108,13 +109,13 @@ export default {
             const from = prev;
             const at = `s${i}`;
             tl.addLabel(at)
-                .fromTo(roll, { y: from }, { y: target, duration: i === 0 ? 1.3 : 1, ease: 'power3.out' }, at)
-                .fromTo(el, { opacity: .18 }, { opacity: 1, duration: .5, ease: 'power2.out' }, `${at}+=.35`);
-            if (i > 0) tl.fromTo(entries[i - 1], { opacity: 1 }, { opacity: .3, duration: .5, ease: 'power2.in' }, at);
+                .fromTo(roll, { y: from }, { y: target, duration: i === 0 ? 1 : .8, ease: SPRING }, at)
+                .fromTo(el, { opacity: .18 }, { opacity: 1, duration: DUR.base, ease: SPRING }, `${at}+=.35`);
+            if (i > 0) tl.fromTo(entries[i - 1], { opacity: 1 }, { opacity: .3, duration: DUR.fast, ease: EXIT }, at);
             if (i === 0) {
                 // The cursor narrator drops in to point at the first credit while the roll holds.
                 tl.add(cursor.enter({ el, at: [.92, .5] }, { from: 'right', duration: .7 }), `${at}+=.9`)
-                    .add(cursor.hover({ duration: .4 }));
+                    .add(cursor.hover({ duration: DUR.fast }));
             }
             tl.to({}, { duration: .7 }); // hold: the roll rests on this entry
             prev = target;
@@ -126,19 +127,19 @@ export default {
         // Settle: the whole list, every entry readable, scaled to fit small screens.
         tl.addLabel('settle')
             .add(cursor.exit({ to: 'right', duration: .6 }), 'settle')
-            .fromTo(roll, { y: prev, scale: 1 }, { y: 0, scale: fit, duration: 1.2, ease: 'power2.inOut' }, 'settle')
-            .fromTo(entries, { opacity: (i) => (i === entries.length - 1 ? 1 : .3) }, { opacity: 1, duration: .8, ease: 'power2.out' }, 'settle+=.3')
-            .fromTo(fin, { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, ease: 'power2.out' }, 'settle+=.8')
-            .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: 'power2.inOut' }), 'settle');
+            .fromTo(roll, { y: prev, scale: 1 }, { y: 0, scale: fit, duration: DUR.camera, ease: MOVE }, 'settle')
+            .fromTo(entries, { opacity: (i) => (i === entries.length - 1 ? 1 : .3) }, { opacity: 1, duration: DUR.slow, ease: SPRING }, 'settle+=.3')
+            .fromTo(fin, { autoAlpha: 0, y: 12, scale: .94, transformOrigin: '50% 0%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_POP }, 'settle+=.8')
+            .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'settle');
 
         // Beat 0 (Round 5 item 40): Part 7's end frame (the lit stage) is on screen at progress 0. It shrinks into
         // a single film frame and rolls up and away over the dark curtain, and the credits begin.
         const rep = createReplica(ctx, 's08-replica');
         const MORPH = 1.2;
         tl.shiftChildren(MORPH, true);
-        tl.fromTo(rep.plate, { scale: 1, yPercent: 0, rotationX: 0 }, { scale: .4, rotationX: -10, duration: .55, ease: 'power2.inOut' }, 0)
-            .fromTo(rep.plate, { yPercent: 0, rotationX: -10 }, { yPercent: -190, rotationX: -18, duration: .65, ease: 'power2.inOut' }, .55)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ease: 'power2.inOut' }, MORPH - .3);
+        tl.fromTo(rep.plate, { scale: 1, yPercent: 0, rotationX: 0 }, { scale: .4, rotationX: -10, duration: .55, ease: MOVE }, 0)
+            .fromTo(rep.plate, { yPercent: 0, rotationX: -10 }, { yPercent: -190, rotationX: -18, duration: .65, ease: MOVE }, .55)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ease: EXIT }, MORPH - .3);
 
         // Layout-dependent values (roll offsets) must be re-measured when the viewport changes.
         let rt = 0;

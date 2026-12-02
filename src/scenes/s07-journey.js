@@ -8,6 +8,7 @@
 // three camera angles, LIVE timecode + red tally light, a camera rig orbiting the stage.
 // End state: every milestone listed, desk live on Cam 1, stage lit. Static mode shows the same.
 import './s07-journey.css';
+import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 import { createReplica } from './s06-tests.replica.js';
 
 const ROAD_START = 6;
@@ -198,13 +199,13 @@ export default {
 
         // initial state; the timeline's end restores everything
         const hidden = [stops['2020'], stops.moments, stops['2024'], stops.present, stops.party];
-        gsap.set(hidden, { autoAlpha: 0, y: 16 });
-        gsap.set(desk, { autoAlpha: 0, y: 24 });
+        gsap.set(hidden, { autoAlpha: 0, y: 16, scale: .96, transformOrigin: '0% 100%' });
+        gsap.set(desk, { autoAlpha: 0, y: 24, scale: .94, transformOrigin: '50% 100%' });
         knobs.forEach((k, i) => gsap.set(k, { bottom: knobFrom[i] }));
         setProgram(0);
 
-        const reveal = (el) => gsap.fromTo(el, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false });
-        const pop = (o, s, d = .6) => gsap.fromTo(o.scale, { x: .001, y: .001, z: .001 }, { x: s, y: s, z: s, duration: d, ease: 'back.out(2)', immediateRender: false });
+        const reveal = (el) => gsap.fromTo(el, { autoAlpha: 0, y: 16, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, transformOrigin: '0% 100%', duration: DUR.slow, ease: SPRING, immediateRender: false });
+        const pop = (o, s, d = DUR.slow) => gsap.fromTo(o.scale, { x: .001, y: .001, z: .001 }, { x: s, y: s, z: s, duration: d, ease: SPRING_POP, immediateRender: false });
         const travel = (to, d) => gsap.to(strip.scale, { z: to, duration: d, ease: 'none', immediateRender: false });
         const cut = (shot) => director.to(shot, { duration: .02, ease: 'none' });
 
@@ -218,7 +219,7 @@ export default {
 
         // 2020: you join the volunteer team; a marker lights up
         tl.addLabel('y2020')
-            .add(director.to(shot([1.2, 2, 5], [-1.5, 1.2, -4], 42), { duration: 1.2, ease: 'power2.inOut' }), 'y2020')
+            .add(director.to(shot([1.2, 2, 5], [-1.5, 1.2, -4], 42), { duration: DUR.camera, ease: MOVE }), 'y2020')
             .add(travel(8 / ROAD_LEN, 1.2), 'y2020')
             .add(pop(m2020.on, .6), 'y2020+=.6')
             .add(pop(m2020.halo, 1.4), 'y2020+=.7')
@@ -229,7 +230,7 @@ export default {
             .add(director.path([
                 shot([0, 1.6, -5], [1.5, .6, -12], 48),
                 shot([.4, 1.7, -14], [-2, 1, -21], 48),
-            ], { duration: 2.2, ease: 'power2.inOut' }), 'moments')
+            ], { duration: 1.8, ease: MOVE }), 'moments')
             .add(travel(26 / ROAD_LEN, 2.2), 'moments')
             .add(pop(cable, 1, .5), 'moments+=.4')
             .add(pop(sw, 1, .5), 'moments+=.5')
@@ -238,7 +239,7 @@ export default {
 
         // 2024: Tech Lead, a bigger marker
         tl.addLabel('y2024')
-            .add(director.to(shot([-1.5, 3.2, -20], [2, 3, -30], 44), { duration: 1.2, ease: 'power2.inOut' }), 'y2024')
+            .add(director.to(shot([-1.5, 3.2, -20], [2, 3, -30], 44), { duration: DUR.camera, ease: MOVE }), 'y2024')
             .add(travel(36 / ROAD_LEN, 1.2), 'y2024')
             .add(pop(m2024.on, .6), 'y2024+=.7')
             .add(pop(m2024.halo, 1.6), 'y2024+=.8')
@@ -247,18 +248,18 @@ export default {
 
         // Present: the road keeps going
         tl.addLabel('present')
-            .add(director.to(shot([0, 2.2, -27], [0, .4, -64], 50), { duration: 1.2, ease: 'power2.inOut' }), 'present')
+            .add(director.to(shot([0, 2.2, -27], [0, .4, -64], 50), { duration: DUR.camera, ease: MOVE }), 'present')
             .add(travel(1, 1.4), 'present')
             .add(reveal(stops.present), 'present+=.5');
 
         // The party: the lights come up
         tl.addLabel('party')
-            .add(director.to(cam1, { duration: 1.2, ease: 'power2.inOut' }), 'party')
-            .fromTo(crowd.scale, { y: .001 }, { y: 1, duration: .8, ease: 'power2.out', immediateRender: false }, 'party+=.4')
-            .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: .8, ease: 'power2.out', immediateRender: false }, 'party+=.7')
+            .add(director.to(cam1, { duration: DUR.camera, ease: MOVE }), 'party')
+            .fromTo(crowd.scale, { y: .001 }, { y: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.4')
+            .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.7')
             .add(cans.map((c) => pop(c, .7, .5)), 'party+=.7')
             .add(reveal(stops.party), 'party+=.8')
-            .fromTo(desk, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 'party+=.9')
+            .fromTo(desk, { autoAlpha: 0, y: 24, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.9')
             .add(cursor.signal((on) => { setLive(on); setProgram(on ? 1 : 0); if (on) ctx.sound?.play('record'); }), 'party+=1.2')
             // LIVE timecode: runs for the rest of the scene (scrubs both ways)
             .fromTo(tc, { f: 0 }, { f: fps * 94 + 17, duration: 5.4, ease: 'none', immediateRender: false, onUpdate: drawTimecode }, 'party+=1.2');
@@ -268,23 +269,23 @@ export default {
             .add(cursor.enter($('.s07-angle[data-angle="2"]'), { from: 'right' }), 'switch')
             .add(cursor.click({ onClick: (fwd) => setProgram(fwd ? 2 : 1) }))
             .add(cut(cam2))
-            .add(cursor.moveTo($('.s07-angle[data-angle="3"]'), { duration: .6 }), '+=.5')
+            .add(cursor.moveTo($('.s07-angle[data-angle="3"]'), { duration: DUR.slow }), '+=.5')
             .add(cursor.click({ onClick: (fwd) => setProgram(fwd ? 3 : 2) }))
             .add(cut(cam3))
             .addLabel('faders', '+=.4')
-            .add(cursor.moveTo({ el: knobs[0], at: [.5, .5] }, { duration: .6 }), 'faders')
-            .add(cursor.hover({ duration: .3 }))
-            .add(cursor.moveTo({ el: knobs[0].parentElement, at: [.5, .2] }, { duration: .8, bend: 0 }))
-            .add(knobs.map((k, i) => gsap.fromTo(k, { bottom: knobFrom[i] }, { bottom: knobTo[i], duration: .8 + i * .15, ease: 'power2.inOut', immediateRender: false })), '<')
-            .add(cursor.moveTo($('.s07-angle[data-angle="1"]'), { duration: .6 }))
+            .add(cursor.moveTo({ el: knobs[0], at: [.5, .5] }, { duration: DUR.slow }), 'faders')
+            .add(cursor.hover({ duration: DUR.fast }))
+            .add(cursor.moveTo({ el: knobs[0].parentElement, at: [.5, .2] }, { duration: DUR.slow, bend: 0 }))
+            .add(knobs.map((k, i) => gsap.fromTo(k, { bottom: knobFrom[i] }, { bottom: knobTo[i], duration: DUR.slow + i * .12, ease: SPRING, immediateRender: false })), '<')
+            .add(cursor.moveTo($('.s07-angle[data-angle="1"]'), { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => setProgram(fwd ? 1 : 3) }))
             // camera rig orbits the stage on Cam 1
             .add(director.path([0, 1, 2, 3].map((k) => {
                 const a = .35 + k * .5;
                 return { position: [C[0] + Math.sin(a) * 15, 5, C[2] + Math.cos(a) * 15], target: C, fov: 46 };
-            }), { duration: 1.8, ease: 'power2.inOut' }))
+            }), { duration: 1.4, ease: MOVE }))
             .add(cursor.exit({ to: 'right' }), '<')
-            .add(director.to(cam1, { duration: 1, ease: 'power2.inOut' }))
+            .add(director.to(cam1, { duration: DUR.camera, ease: MOVE }))
             .to({}, { duration: .4 }); // hold the finished frame
 
         // Beat 0 (Round 5 item 40): Part 6's end frame (the wall of 500 passing tests) is on screen at progress 0.
@@ -293,11 +294,11 @@ export default {
         const MORPH = 1.3;
         tl.shiftChildren(MORPH, true);
         tl.fromTo(rep.plate, { rotationX: 0, yPercent: 0, scale: 1, transformOrigin: '50% 100%' },
-            { rotationX: 76, yPercent: 14, scale: .92, duration: MORPH, ease: 'power2.inOut', immediateRender: false }, 0)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: 'power2.inOut', immediateRender: false }, MORPH - .45);
+            { rotationX: 76, yPercent: 14, scale: .92, duration: MORPH, ease: MOVE, immediateRender: false }, 0)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: EXIT, immediateRender: false }, MORPH - .45);
 
         const showEnd = () => {
-            gsap.set([...hidden, desk], { autoAlpha: 1, y: 0 });
+            gsap.set([...hidden, desk], { autoAlpha: 1, y: 0, scale: 1 });
             knobs.forEach((k, i) => gsap.set(k, { bottom: knobTo[i] }));
             setLive(true); setProgram(1);
             tc.f = fps * 94 + 17; drawTimecode();
