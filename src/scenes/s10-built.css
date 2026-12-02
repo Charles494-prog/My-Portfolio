@@ -3,19 +3,22 @@
 #s10-built .s10-head { display: grid; gap: var(--space-2); }
 
 /* Browser window: hairlines only, no heavy card. */
-#s10-built .s10-browser { position: relative; border: var(--hairline); border-radius: var(--radius); background: var(--surface-solid); min-width: 0; transform-origin: 50% 40%; will-change: transform; }
+#s10-built .s10-browser { position: relative; border: var(--hairline); border-radius: var(--radius); background: var(--surface-solid); min-width: 0; transform-origin: 50% 0; box-shadow: var(--shadow); overflow: hidden; will-change: transform; }
 #s10-built .s10-chrome { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-bottom: var(--hairline); }
 #s10-built .s10-dots { display: flex; gap: 6px; flex: none; }
 #s10-built .s10-dots i { width: 10px; height: 10px; border-radius: 50%; border: var(--hairline); }
 #s10-built .s10-address { position: relative; flex: 1; min-width: 0; min-height: 44px; margin: 0; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: var(--hairline); border-radius: 999px; font: 500 var(--fs-small)/1.2 var(--sans); color: var(--ink-2); overflow: hidden; }
-#s10-built .s10-url { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#s10-built .s10-url--old { display: none; }
-#s10-built .s10-address.is-old .s10-url--old { display: inline; }
-#s10-built .s10-address.is-old .s10-url--new { display: none; }
-#s10-built .s10-url--new { color: var(--ink); }
+#s10-built .s10-url { display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; color: var(--ink); }
+#s10-built .s10-typed { overflow: hidden; text-overflow: ellipsis; border-radius: 3px; }
+#s10-built .s10-address.is-selected .s10-typed { background: var(--machine-soft); box-shadow: 0 0 0 1px var(--machine); }
+#s10-built .s10-address.is-focus { border-color: var(--machine); box-shadow: 0 0 0 3px var(--ring); }
+#s10-built .s10-caret { display: none; width: 1.5px; height: 1.1em; margin-left: 1px; background: var(--machine); }
+#s10-built .s10-address.is-focus .s10-caret { display: inline-block; animation: s10-blink 1s steps(1) infinite; }
+@keyframes s10-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #s10-built .s10-caret { animation: none; } }
 #s10-built .s10-ico { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-#s10-built .s10-window { position: relative; padding: var(--space-4); max-height: min(60svh, 38rem); overflow: auto; overscroll-behavior: contain; }
+#s10-built .s10-window { position: relative; padding: var(--space-4); min-height: min(42svh, 22rem); max-height: min(60svh, 38rem); overflow: auto; overscroll-behavior: contain; }
 .is-static #s10-built .s10-window { max-height: none; overflow: visible; }
 
 /* Skeleton loader overlay (only seen mid-timeline). */
