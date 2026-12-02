@@ -78,3 +78,9 @@
    - Open Gmail = a Messenger LINK-PREVIEW / shared-article bubble (like when you send a URL in Messenger): preview card with a Gmail icon/thumbnail on top, title "Email Charles on Gmail", domain line "mail.google.com", the whole bubble is the link. Gmail icon only, no "Open Gmail" button text.
    - Email = a plain Messenger text bubble containing the address (underlined like an auto-detected link, mailto), with a small "Copy" icon button beside the bubble (Messenger-style hover action), shows a "Copied" toast-free check state. Remove the system line "has sent his email address" and the big chip.
    - All visitor-clickable [data-visitor], 44px targets, keyboard accessible.
+59. Contact (Part 13 chat, and the Part 11 Messages window): add Charles's socials as Messenger-style shared items (contact card / link previews, brand-recognisable icons as inline SVG):
+   - LinkedIn: https://www.linkedin.com/in/charles-andrei
+   - GitHub: https://github.com/Charles494-prog
+   - Facebook: FB_URL_PENDING (render the item but keep href in one constant FACEBOOK_URL so it is trivial to fill; hide the item if the constant is empty)
+   - Phone/WhatsApp/Viber, name "Charles Andrei Galvan", number +63 927 617 9017: a Messenger "contact card" bubble with three actions: Call (tel:+639276179017), WhatsApp (https://wa.me/639276179017), Viber (viber://chat?number=%2B639276179017).
+   All [data-visitor], open external links in new tab with rel=noopener, 44px targets.
