@@ -3,6 +3,7 @@
 // opt-in Tech Stack button. Achievements live in s11b-trophies (terminal).
 // TODO(open-question): star ratings in s11-toolkit.html are placeholders (only Software = 5 is from the storyboard).
 import './s11-toolkit.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
@@ -73,7 +74,7 @@ export default {
         const rows = $$('.s11-skill');
         const starsOn = $$('.s11-stars .is-on');
         const fr = { immediateRender: false };
-        const io = 'power3.inOut';
+        const io = SPRING;
         const setMenu = (name) => () => { menuApp.textContent = name; };
 
         if (!isStatic) {
@@ -134,43 +135,43 @@ export default {
         };
         // Function-based values read the measurement made in onEnter (no hand-over: the desk is simply there).
         tl.fromTo(desk, { autoAlpha: () => (g.on ? 0 : 1), scale: () => (g.on ? 1.06 : 1) },
-            { autoAlpha: 1, scale: 1, duration: () => (g.on ? .9 : .01), ...fr }, 0)
+            { autoAlpha: 1, scale: 1, duration: () => (g.on ? DUR.camera : .01), ease: SPRING_SOFT, ...fr }, 0)
             .fromTo(ghost, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotationX: 0, transformPerspective: 1200, transformOrigin: '0 0' }, {
                 keyframes: [
-                    { rotationX: () => (g.on ? 8 : 0), z: -60, duration: .45 },
-                    { x: () => (g.on ? g.to.x : 0), y: () => (g.on ? g.to.y : 0), scaleX: () => (g.on ? g.to.sx : 1), scaleY: () => (g.on ? g.to.sy : 1), rotationX: 0, z: 0, duration: .55 },
+                    { rotationX: () => (g.on ? 8 : 0), z: -60, duration: DUR.base, ease: MOVE },
+                    { x: () => (g.on ? g.to.x : 0), y: () => (g.on ? g.to.y : 0), scaleX: () => (g.on ? g.to.sx : 1), scaleY: () => (g.on ? g.to.sy : 1), rotationX: 0, z: 0, duration: DUR.slow, ease: MOVE },
                 ],
                 ...fr,
             }, 0)
-            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0) }, { autoAlpha: 0, duration: .25, ...fr }, .85);
+            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0) }, { autoAlpha: 0, duration: DUR.micro, ease: EXIT, ...fr }, .85);
 
         // 1. Close the browser window.
         tl.add(cursor.enter({ x: .5, y: .7 }, { from: 'bottom', duration: .6 }), .9)
-            .add(cursor.moveTo(closeBtn, { duration: .8 }))
+            .add(cursor.moveTo(closeBtn, { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => closeBtn.classList.toggle('is-pressed', fwd) }))
-            .fromTo(browser, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .92, duration: .45, ...fr })
+            .fromTo(browser, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .92, duration: DUR.base, ease: EXIT, ...fr })
             .call(setMenu('Finder'), null, '<')
-            .fromTo(dock, { yPercent: 160 }, { yPercent: 0, duration: .55, ...fr }, '<.15');
+            .fromTo(dock, { yPercent: 160 }, { yPercent: 0, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, '<.15');
 
         // 2. Click the toolbox in the Dock: it bounces, MyTools opens out of it.
         tl.add(cursor.hover(toolsBtn, { move: .8, hold: .25 }))
             .add(cursor.click({ onClick: (fwd) => { toolsBtn.classList.toggle('is-running', fwd); } }))
             .addLabel('open')
-            .to(toolsBtn, { y: -14, duration: .22, yoyo: true, repeat: 1, ease: 'power2.inOut' }, 'open')
+            .to(toolsBtn, { y: -14, duration: DUR.micro, yoyo: true, repeat: 1, ease: 'power2.out' }, 'open')
             .call(setMenu('MyTools'), null, 'open+=.2')
-            .fromTo(app, { autoAlpha: 0, scale: .2, y: 80 }, { autoAlpha: 1, scale: 1, y: 0, duration: .6, ...fr }, 'open+=.3');
+            .fromTo(app, { autoAlpha: 0, scale: .2, y: 80 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: SPRING_POP, ...fr }, 'open+=.3');
 
         // 3. The skill menu fills in; stars pop.
-        tl.fromTo(rows, { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: .4, stagger: .07, ...fr }, 'open+=.75')
-            .fromTo(starsOn, { scale: 0 }, { scale: 1, duration: .25, stagger: .02, ...fr }, 'open+=.95');
+        tl.fromTo(rows, { autoAlpha: 0, x: -12, scale: .97 }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.base, stagger: STAGGER, ...fr }, 'open+=.75')
+            .fromTo(starsOn, { scale: 0 }, { scale: 1, duration: DUR.fast, stagger: .02, ease: SPRING_POP, ...fr }, 'open+=.95');
 
         // 4. Expand Software.
-        tl.add(cursor.moveTo({ el: swBtn, at: [.35, .5] }, { duration: .7 }), 'open+=1.4')
+        tl.add(cursor.moveTo({ el: swBtn, at: [.35, .5] }, { duration: DUR.slow }), 'open+=1.4')
             .add(cursor.click({ onClick: (fwd) => setExpanded(swBtn, chips, fwd) }))
-            .fromTo(chips, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: .4, ...fr });
+            .fromTo(chips, { autoAlpha: 0, y: -6, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, stagger: STAGGER, ...fr });
 
         // 5. Hover (not click) the opt-in Tech Stack button: the visitor opens it. Then leave.
-        tl.fromTo(nerdBtn, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ...fr })
+        tl.fromTo(nerdBtn, { autoAlpha: 0, y: 8, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, ...fr })
             .add(cursor.hover(nerdBtn, { move: .7, hold: .5 }))
             .add(cursor.exit({ to: 'right' }))
             .to({}, { duration: .3 });

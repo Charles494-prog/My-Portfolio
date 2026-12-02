@@ -9,6 +9,7 @@
 // No 3D here: the chat window owns the screen and nothing may cover its text.
 // End state: notification read, chat open, all actions visible.
 import './s12-contact.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 export default {
     id: 's12-contact',
@@ -113,7 +114,7 @@ export default {
             .add(cursor.enter(note, { from: 'bottom', duration: .6 }))
             .add(cursor.hover(note, { duration: .3, move: .4 }))
             .add(cursor.click({ onClick: (fwd) => setOpen(fwd) }))
-            .add(cursor.exit({ to: 'right', duration: .7 }));
+            .add(cursor.exit({ to: 'right', duration: DUR.base }));
 
         // 3. Chat window opens; typing dots, then the message.
         // Item 53: no fade. macOS-style window open: the chat scales out of the banner it was launched from
@@ -127,16 +128,16 @@ export default {
         };
         tl.set(chat, { transformOrigin: originFromNote, autoAlpha: 1, scale: .06, borderRadius: 28 }, '<.1')
             .to(chat, { keyframes: [
-                { scale: 1.015, borderRadius: 14, duration: .42, ease: 'power3.inOut' },
-                { scale: 1, duration: .22, ease: 'sine.inOut' },
+                { scale: 1.015, borderRadius: 14, duration: DUR.base, ease: SPRING },
+                { scale: 1, duration: DUR.fast, ease: SPRING_SOFT },
             ] })
             .set(chat, { clearProps: 'borderRadius' })
-            .fromTo(typing, { autoAlpha: 0, display: 'none' }, { autoAlpha: 1, display: 'flex', duration: .2 })
+            .fromTo(typing, { autoAlpha: 0, display: 'none' }, { autoAlpha: 1, display: 'flex', duration: DUR.micro, ease: SPRING })
             .to({}, { duration: .8 })
             .fromTo(typing, { autoAlpha: 1, display: 'flex' }, { autoAlpha: 0, display: 'none', duration: .15 })
-            .fromTo(msg, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.inOut', onStart: () => ctx.sound?.play?.('sent') }, '<')
+            .fromTo(msg, { autoAlpha: 0, y: 10, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, onStart: () => ctx.sound?.play?.('sent') }, '<')
             .to({}, { duration: .5 })
-            .fromTo(actions, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.inOut', stagger: .12 });
+            .fromTo(actions, { autoAlpha: 0, y: 10, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER * 2 });
 
         // 4. Hold. The visitor takes it from here (cursor never clicks the actions).
         tl.to({}, { duration: .8 });

@@ -42,7 +42,7 @@
 .mac-lights { position: absolute; left: .75rem; top: 50%; translate: 0 -50%; display: flex; gap: 7px; }
 .mac-lights > i { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; border: var(--hairline); background: var(--surface-solid); }
 .mac-lights > .mac-close { background: var(--machine); border-color: transparent; color: var(--accent-ink); }
-.mac-lights svg { width: 10px; height: 10px; opacity: 0; transition: opacity .2s ease-in-out; }
+.mac-lights svg { width: 10px; height: 10px; opacity: 0; transition: opacity .2s var(--ease-spring); }
 .mac-close.is-pressed svg { opacity: 1; }
 .mac-close.is-pressed { box-shadow: 0 0 0 4px var(--ring); }
 
@@ -61,7 +61,7 @@
 .mac-app > svg { width: 58%; height: 58%; }
 .mac-app::after {
     content: ""; position: absolute; bottom: -7px; left: 50%; width: 4px; height: 4px; margin-left: -2px;
-    border-radius: 50%; background: var(--ink-2); opacity: 0; transition: opacity .25s ease-in-out;
+    border-radius: 50%; background: var(--ink-2); opacity: 0; transition: opacity .25s var(--ease-spring);
 }
 .mac-app.is-running::after { opacity: 1; }
 .mac-app--files { background: linear-gradient(180deg, var(--machine), color-mix(in srgb, var(--machine) 72%, var(--ink))); color: var(--accent-ink); box-shadow: none; }
@@ -71,7 +71,7 @@
     position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; padding: .25rem .55rem; white-space: nowrap;
     border: var(--hairline); border-radius: 8px; background: var(--surface-solid); box-shadow: var(--shadow);
     font: 500 .75rem/1.2 var(--sans); color: var(--ink); opacity: 0; pointer-events: none;
-    transition: opacity .2s ease-in-out, translate .2s ease-in-out;
+    transition: opacity .2s var(--ease-spring), translate .2s var(--ease-spring);
 }
 .mac-app.is-hover .mac-tip, .mac-app:hover .mac-tip, .mac-app:focus-visible .mac-tip { opacity: 1; translate: -50% 0; }
 .mac-app:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }

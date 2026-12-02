@@ -5,6 +5,7 @@
 // the visitor browses folders, README.txt and .exe files themselves (the only data-visitor area) ->
 // on > the cursor clicks the window's close button and the browser closes (lead-in to the macOS desktop, s11).
 import './s10-built.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 // Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
 // the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
@@ -90,7 +91,7 @@ export default {
             const vw = viewOf(openKey)?.querySelector('.s10-viewer');
             if (!vw) return;
             vw.hidden = !on;
-            if (on) gsap.fromTo(vw, { autoAlpha: 0, scale: .96 }, { autoAlpha: 1, scale: 1, duration: .28, ease: 'power2.inOut' });
+            if (on) gsap.fromTo(vw, { autoAlpha: 0, scale: .94, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.fast, ease: SPRING_POP });
         }
         const onClick = (e) => {
             const t = e.target.closest('button, a');
@@ -101,7 +102,7 @@ export default {
             else if (t.hasAttribute('data-close-readme')) readme(false);
             else if (t.hasAttribute('data-nolink')) {
                 const meta = t.querySelector('.s10-fmeta');
-                gsap.fromTo(meta, { x: -3 }, { x: 0, duration: .3, ease: 'power2.inOut' });
+                gsap.fromTo(meta, { x: -3 }, { x: 0, duration: DUR.fast, ease: SPRING });
             }
         };
         content.addEventListener('click', onClick);
@@ -126,16 +127,16 @@ export default {
 
         const tl = gsap.timeline();
         const io = { immediateRender: false };
-        const E = 'power2.inOut';
+        const E = SPRING;
 
         // Beat 1: the browser window, still on the old address.
         // Hand-over from Part 9: the loop swells and swings past the viewer (we fly through it) while the browser
         // window rises out of depth, tilted back, and settles flat.
         tl.fromTo(ghost, { autoAlpha: 1, scale: 1, rotationY: 0 },
-            { autoAlpha: 0, scale: 1.5, rotationY: -28, transformOrigin: '60% 50%', duration: 1, ease: E }, 0)
+            { autoAlpha: 0, scale: 1.5, rotationY: -28, transformOrigin: '60% 50%', duration: DUR.camera, ease: MOVE }, 0)
             .fromTo(browser, { autoAlpha: 0, scale: .78, y: 60, rotationX: 24, transformPerspective: 1200 },
-                { autoAlpha: 1, scale: 1, y: 0, rotationX: 0, duration: 1, ease: E }, .2)
-            .fromTo(head, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .6, ease: E }, .5)
+                { autoAlpha: 1, scale: 1, y: 0, rotationX: 0, duration: DUR.camera, ease: SPRING_SOFT }, .2)
+            .fromTo(head, { autoAlpha: 0, y: 16, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: E }, .45)
             .fromTo(drive, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01, ...io }, 0)
             .fromTo(skeleton, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01, ...io }, 0);
 
@@ -150,11 +151,11 @@ export default {
             .add(cursor.signal((on) => setFocus(!on)), '+=.2');
 
         // Beat 3: push in while the Drive loads.
-        tl.add(director.zoomIn({ by: 3, duration: .8, ease: E }))
-            .fromTo(skeleton, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25, ...io }, '<.1')
-            .fromTo(skeleton, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ...io }, '>.6')
-            .fromTo(drive, { autoAlpha: 0 }, { autoAlpha: 1, duration: .35, ease: E, ...io }, '<')
-            .fromTo(folders, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, stagger: .04, duration: .35, ease: E, ...io }, '<');
+        tl.add(director.zoomIn({ by: 3, duration: DUR.camera, ease: MOVE }))
+            .fromTo(skeleton, { autoAlpha: 0, scale: .98 }, { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING, ...io }, '<.1')
+            .fromTo(skeleton, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.micro, ease: EXIT, ...io }, '>.6')
+            .fromTo(drive, { autoAlpha: 0, scale: .97, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.base, ease: E, ...io }, '<')
+            .fromTo(folders, { autoAlpha: 0, y: 10, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, stagger: STAGGER, duration: DUR.base, ease: E, ...io }, '<');
 
         // Beat 4: demo one folder and its README, then back to Projects.
         tl.add(cursor.moveTo(eskFolder, { duration: .6 }))
@@ -176,10 +177,10 @@ export default {
         tl.add(cursor.signal((on) => { if (on) show('root'); }))
             .add(cursor.enter(closeDot, { from: 'right', duration: .7 }))
             .add(cursor.click())
-            .fromTo(browser, { scale: 1, autoAlpha: 1, y: 0 }, { scale: .9, autoAlpha: 0, y: 24, duration: .45, ease: E, ...io })
-            .fromTo(head, { autoAlpha: 1 }, { autoAlpha: 0, duration: .35, ease: E, ...io }, '<')
+            .fromTo(browser, { scale: 1, autoAlpha: 1, y: 0 }, { scale: .9, autoAlpha: 0, y: 24, duration: DUR.base, ease: EXIT, ...io })
+            .fromTo(head, { autoAlpha: 1 }, { autoAlpha: 0, y: -8, duration: DUR.fast, ease: EXIT, ...io }, '<')
             .add(cursor.exit({ to: 'right', duration: .4 }), '<.1')
-            .add(director.zoomOut({ by: 3, duration: .6, ease: E }), '<');
+            .add(director.zoomOut({ by: 3, duration: DUR.camera, ease: MOVE }), '<');
 
         return {
             timeline: tl,

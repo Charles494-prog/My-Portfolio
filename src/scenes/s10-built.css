@@ -61,7 +61,7 @@
 
 #s10-built .s10-view { position: relative; min-width: 0; }
 #s10-built .s10-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--space-3); }
-#s10-built .s10-folder, #s10-built .s10-file { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); font: 500 var(--fs-small)/1.3 var(--sans); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; transition: background-color .2s ease-in-out, border-color .2s ease-in-out, transform .2s ease-in-out; }
+#s10-built .s10-folder, #s10-built .s10-file { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); font: 500 var(--fs-small)/1.3 var(--sans); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; transition: background-color .2s var(--ease-spring), border-color .2s var(--ease-spring), transform .2s var(--ease-spring); }
 #s10-built .s10-folder:hover, #s10-built .s10-file:hover { background: var(--surface-2); border-color: var(--machine); }
 #s10-built .s10-folder:active, #s10-built .s10-file:active { transform: scale(.98); }
 #s10-built .s10-folder:focus-visible, #s10-built .s10-file:focus-visible, #s10-built .s10-crumb:focus-visible, #s10-built .s10-viewer__close:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

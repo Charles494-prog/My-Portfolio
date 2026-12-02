@@ -4,6 +4,7 @@
 // terminal is still up, a macOS-style banner slides in ("You have 1 new message"); s12-contact starts on that
 // exact banner (transition 'seamless') and the cursor clicks it there. All text is real DOM; no 3D.
 import './s11b-trophies.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 
@@ -53,7 +54,7 @@ export default {
         const lines = $$('.s11b-term__body > *');
         const barFill = $('.s11b-bar__track b');
         const fr = { immediateRender: false };
-        const io = 'power3.inOut';
+        const io = SPRING;
         const toBottom = () => { body.scrollTop = body.scrollHeight; };
         const menu = (name) => () => { menuApp.textContent = name; };
 
@@ -74,7 +75,7 @@ export default {
             });
         };
         const show = (els, gap = .08) => gsap.fromTo(els, { autoAlpha: 0 }, {
-            autoAlpha: 1, duration: .12, stagger: gap, ease: 'power1.inOut', ...fr, onUpdate: toBottom,
+            autoAlpha: 1, duration: .12, stagger: gap, ease: 'power1.out', ...fr, onUpdate: toBottom,
         });
         const lineOf = (el) => el.closest('.s11b-ln');
         const [ssh, pac, run] = cmds.map(lineOf);
@@ -86,17 +87,17 @@ export default {
 
         // 1. Close MyTools.
         tl.add(cursor.enter({ x: .6, y: .8 }, { from: 'bottom', duration: .6 }), .15)
-            .add(cursor.moveTo(toolsClose, { duration: .7 }))
+            .add(cursor.moveTo(toolsClose, { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => { toolsClose.classList.toggle('is-pressed', fwd); dockTools.classList.toggle('is-running', !fwd); } }))
-            .fromTo(tools, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .9, y: 60, duration: .4, ...fr })
+            .fromTo(tools, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .9, y: 60, duration: DUR.base, ease: EXIT, ...fr })
             .call(menu('Finder'), null, '<');
 
         // 2. Open Terminal from the Dock.
         tl.add(cursor.hover(dockTerm, { move: .7, hold: .2 }))
             .add(cursor.click({ onClick: (fwd) => { dockTerm.classList.toggle('is-running', fwd); dockTerm.classList.toggle('is-hover', fwd); } }))
-            .to(dockTerm, { y: -12, duration: .2, yoyo: true, repeat: 1, ease: 'power2.inOut' })
+            .to(dockTerm, { y: -12, duration: DUR.micro, yoyo: true, repeat: 1, ease: 'power2.out' })
             .call(menu('Terminal'), null, '<.2')
-            .fromTo(term, { autoAlpha: 0, scale: .9, y: 40 }, { autoAlpha: 1, scale: 1, y: 0, duration: .5, ...fr }, '<.1')
+            .fromTo(term, { autoAlpha: 0, scale: .9, y: 40 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: SPRING_POP, ...fr }, '<.1')
             .add(cursor.exit({ to: 'right', duration: .5 }), '<')
             .call(() => dockTerm.classList.remove('is-hover'));
 
@@ -104,16 +105,16 @@ export default {
         tl.add(show(ssh, 0)).add(type(0, .7)).add(show(afterSsh), '+=.2')
             .add(show(pac, 0), '+=.25').add(type(1, 1)).add(show(afterPac.slice(0, -1), .18), '+=.15')
             .add(show(afterPac.slice(-1), 0))
-            .fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: .7, ease: 'power2.inOut', ...fr })
+            .fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: .7, ease: SPRING_SOFT, ...fr })
             .add(show(run, 0), '+=.25').add(type(2, .5))
             .add(show(afterRun[0], 0), '+=.2')
-            .fromTo(afterRun[0].children, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: .25, stagger: .09, ...fr, onUpdate: toBottom }, '<')
+            .fromTo(afterRun[0].children, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: DUR.fast, stagger: STAGGER * 1.6, ...fr, onUpdate: toBottom }, '<')
             .add(show(afterRun.slice(1), 0));
 
         // 4. Read time, then the banner slides in while the terminal stays up.
         tl.to({}, { duration: 1.6 })
-            .fromTo(banner, { autoAlpha: 0, x: 40 }, {
-                autoAlpha: 1, x: 0, duration: .5, ...fr,
+            .fromTo(banner, { autoAlpha: 0, x: 40, scale: .96 }, {
+                autoAlpha: 1, x: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...fr,
                 onStart: () => ctx.sound?.play?.('notify'),
             })
             .to({}, { duration: .5 });
