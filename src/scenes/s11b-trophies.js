@@ -10,13 +10,36 @@ const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 export default {
     id: 's11b-trophies',
     title: 'Trophy Case',
-    transition: 'seamless', // starts on Part 11's end: MyTools open on the same desktop
+    continuesFrom: true, // Round 5 item 40: frame 0 = Part 11's end (MyTools open, Software expanded) on the same desktop
     camera: { home: HOME, handoff: 'zoomOut' },
 
     mount(ctx) {
         const { gsap, cursor, stage, isStatic } = ctx;
         const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
+        // Round 5 item 40: the MyTools window at frame 0 is a faithful replica of Part 11's END (real skill menu,
+        // stars, Software expanded), cloned from Part 11's section. Decorative + inert; the cursor closes it.
+        const placeholder = $('.s11b-tools');
+        const srcApp = ctx.prevSection?.querySelector('.s11-app');
+        if (srcApp && placeholder) {
+            const c = srcApp.cloneNode(true);
+            c.removeAttribute('id'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label');
+            c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+            [c, ...c.querySelectorAll('[style]')].forEach((n) => n.removeAttribute('style'));
+            c.querySelectorAll('.s11-skill__row').forEach((b, i) => {
+                const open = i === 0; // Part 11 ends with Software expanded
+                b.setAttribute('aria-expanded', String(open));
+                const panel = b.nextElementSibling;
+                if (panel) panel.hidden = !open;
+            });
+            c.querySelectorAll('.s11-nerd').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            c.querySelectorAll('button, a, [tabindex]').forEach((n) => n.setAttribute('tabindex', '-1'));
+            c.classList.add('s11b-tools');
+            c.querySelector('.mac-close')?.classList.add('s11b-tools__close');
+            c.setAttribute('aria-hidden', 'true');
+            c.inert = true;
+            placeholder.replaceWith(c);
+        }
         const tools = $('.s11b-tools');
         const toolsClose = $('.s11b-tools__close');
         const dockTools = $('.s11b-dock-tools');

@@ -13,7 +13,7 @@ import './s12-contact.css';
 export default {
     id: 's12-contact',
     title: 'Contact: New Message',
-    transition: 'seamless',
+    continuesFrom: true, // frame 0 = Part 12's end (same desktop, terminal and banner)
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomIn',
@@ -111,7 +111,7 @@ export default {
             .fromTo(typing, { autoAlpha: 0, display: 'none' }, { autoAlpha: 1, display: 'flex', duration: .2 })
             .to({}, { duration: .8 })
             .fromTo(typing, { autoAlpha: 1, display: 'flex' }, { autoAlpha: 0, display: 'none', duration: .15 })
-            .fromTo(msg, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.inOut', onStart: () => ctx.sound?.play?.('receive') }, '<')
+            .fromTo(msg, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.inOut', onStart: () => ctx.sound?.play?.('sent') }, '<')
             .to({}, { duration: .5 })
             .fromTo(actions, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.inOut', stagger: .12 });
 

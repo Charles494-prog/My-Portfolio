@@ -195,3 +195,9 @@ button.s11-skill__row:focus-visible { outline: 2px solid var(--ring); outline-of
 @media (prefers-reduced-motion: reduce) {
     .mac-desk *, .mac-desk *::before, .mac-desk *::after { animation: none !important; transition: none !important; }
 }
+
+/* Round 5 item 40: replica of Part 10's browser at its exact end position; it flies into this desktop. */
+.s11-ghost { position: absolute; z-index: 5; pointer-events: none; visibility: hidden; opacity: 0; will-change: transform, opacity; }
+.s11-ghost > * { position: absolute; inset: 0; }
+#s11-toolkit .scene-stage { position: relative; }
+@media (prefers-reduced-motion: reduce) { .s11-ghost { display: none; } }

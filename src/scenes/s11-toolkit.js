@@ -10,6 +10,7 @@ const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 export default {
     id: 's11-toolkit',
     title: 'Toolkit: the skill game',
+    continuesFrom: true, // Round 5 item 40: frame 0 = Part 10's end (its browser window, same place, same size)
     camera: {
         home: HOME,
         handoff: 'zoomOut', // storyboard: "zoom out again, then exit the browser to a desktop"
@@ -84,9 +85,67 @@ export default {
         }
 
         const tl = gsap.timeline({ defaults: { ease: io } });
+        const desk = $('.s11-desk');
+
+        // 0. Hand-over (Round 5 item 40). Frame 0 is Part 10's browser exactly where Part 10 left it: a replica
+        // (computed styles inlined, so it looks identical outside Part 10's scope). It pulls back in 3D into this
+        // desktop's browser window while the desktop rises in around it; then the real window takes over.
+        const ghost = document.createElement('div');
+        ghost.className = 's11-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.inert = true;
+        stage.append(ghost);
+        const g = { on: false, x: 0, y: 0, sx: 1, sy: 1 };
+        const inlineStyles = (src, dst) => {
+            const cs = getComputedStyle(src);
+            if (cs.display === 'none' || src.hidden) { dst.remove(); return; }
+            for (let i = 0; i < cs.length; i++) dst.style.setProperty(cs[i], cs.getPropertyValue(cs[i]));
+            dst.style.transition = 'none';
+            dst.style.animation = 'none';
+            const a = [...src.children]; const b = [...dst.children];
+            a.forEach((el, i) => { if (b[i]) inlineStyles(el, b[i]); });
+        };
+        const onEnter = ({ from } = {}) => {
+            ghost.replaceChildren();
+            g.on = false;
+            if (isStatic || !from || from.id !== 's10-built') return;
+            const srcEl = from.section.querySelector('.s10-browser');
+            const r = from.rectOf(srcEl);
+            if (!srcEl || !r || r.width < 2 || Number(getComputedStyle(srcEl).opacity) < .05) return;
+            const copy = srcEl.cloneNode(true);
+            copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+            inlineStyles(srcEl, copy);
+            copy.style.margin = '0';
+            copy.style.width = `${r.width}px`; copy.style.height = `${r.height}px`;
+            copy.style.transform = 'none'; copy.style.opacity = '1'; copy.style.visibility = 'visible';
+            const inner = srcEl.querySelector('.s10-content, .s10-window');
+            const innerCopy = inner && copy.querySelector(inner.classList.contains('s10-content') ? '.s10-content' : '.s10-window');
+            if (innerCopy) requestAnimationFrame(() => { innerCopy.scrollTop = inner.scrollTop; });
+            ghost.append(copy);
+            // Placement: the section is laid out (only hidden) when onEnter runs, so both rects are measurable.
+            const sr = stage.getBoundingClientRect();
+            const tr = browser.getBoundingClientRect();
+            g.on = true;
+            g.from = { left: r.left - sr.left + stage.scrollLeft, top: r.top - sr.top + stage.scrollTop, w: r.width, h: r.height };
+            g.to = tr.width > 2 ? { x: tr.left - r.left, y: tr.top - r.top, sx: tr.width / r.width, sy: tr.height / r.height } : { x: 0, y: 0, sx: .9, sy: .9 };
+            gsap.set(ghost, { left: g.from.left, top: g.from.top, width: r.width, height: r.height, x: 0, y: 0, scaleX: 1, scaleY: 1, rotationX: 0, autoAlpha: 1 });
+            gsap.set(desk, { autoAlpha: 0, scale: 1.06 });
+            tl.invalidate();
+        };
+        // Function-based values read the measurement made in onEnter (no hand-over: the desk is simply there).
+        tl.fromTo(desk, { autoAlpha: () => (g.on ? 0 : 1), scale: () => (g.on ? 1.06 : 1) },
+            { autoAlpha: 1, scale: 1, duration: () => (g.on ? .9 : .01), ...fr }, 0)
+            .fromTo(ghost, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotationX: 0, transformPerspective: 1200, transformOrigin: '0 0' }, {
+                keyframes: [
+                    { rotationX: () => (g.on ? 8 : 0), z: -60, duration: .45 },
+                    { x: () => (g.on ? g.to.x : 0), y: () => (g.on ? g.to.y : 0), scaleX: () => (g.on ? g.to.sx : 1), scaleY: () => (g.on ? g.to.sy : 1), rotationX: 0, z: 0, duration: .55 },
+                ],
+                ...fr,
+            }, 0)
+            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0) }, { autoAlpha: 0, duration: .25, ...fr }, .85);
 
         // 1. Close the browser window.
-        tl.add(cursor.enter({ x: .5, y: .7 }, { from: 'bottom', duration: .6 }), .2)
+        tl.add(cursor.enter({ x: .5, y: .7 }, { from: 'bottom', duration: .6 }), .9)
             .add(cursor.moveTo(closeBtn, { duration: .8 }))
             .add(cursor.click({ onClick: (fwd) => closeBtn.classList.toggle('is-pressed', fwd) }))
             .fromTo(browser, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .92, duration: .45, ...fr })
@@ -118,7 +177,11 @@ export default {
 
         return {
             timeline: tl,
+            onEnter,
             static() {
+                ghost.replaceChildren();
+                gsap.set(ghost, { autoAlpha: 0 });
+                gsap.set(desk, { clearProps: 'opacity,visibility,transform' });
                 gsap.set([app, dock, ...rows, nerdBtn, chips], { clearProps: 'opacity,visibility,transform' });
                 gsap.set(starsOn, { clearProps: 'transform' });
                 gsap.set(browser, { autoAlpha: 0 });
@@ -128,6 +191,7 @@ export default {
             },
             dispose() {
                 offFrame();
+                ghost.remove();
                 toolsBtn.removeEventListener('click', onTools);
                 groupBtns.forEach((b) => b.removeEventListener('click', onGroup));
                 nerdBtn.removeEventListener('click', onNerd);
