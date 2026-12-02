@@ -97,10 +97,13 @@ export default {
             .fromTo(people, { y: 0 }, { y: -4, duration: .2, ease: 'sine.inOut', yoyo: true, repeat: 15, stagger: .07, immediateRender: false }, 'open+=.2')
             .addLabel('click', 'open+=3.6');
         // Beat 4: the cursor clicks Automate; the bar drops to a sliver, one person, "1-2 hours".
+        // Item 61: the drop starts on the very frame of the press (cursor.click fires onClick 35% into its .35s),
+        // a fast spring, and the counter snaps to "1-2 hours" at once.
         tl.add(cursor.enter(auto, { from: isMobile ? 'bottom' : 'right' }), 'click')
-            .add(cursor.click({ onClick: (fwd) => { st.done = fwd; render(); } }), '>')
-            .addLabel('drop')
-            .fromTo(st, { drop: 0 }, { drop: 1, duration: .45, ease: io, onUpdate: render, immediateRender: false }, 'drop')
+            .addLabel('press')
+            .add(cursor.click({ onClick: (fwd) => { st.done = fwd; if (fwd) st.drop = 0; render(); } }), 'press')
+            .addLabel('drop', 'press+=' + (.35 * .35))
+            .fromTo(st, { drop: 0 }, { drop: 1, duration: .35, ease: SPRING, onUpdate: render, immediateRender: false }, 'drop')
             .fromTo(num, { scale: 1.25 }, { scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, 'drop')
             .add(cursor.exit({ to: 'right' }), 'drop+=.3')
             // Beat 5: the payoff headline, then one plain sentence.

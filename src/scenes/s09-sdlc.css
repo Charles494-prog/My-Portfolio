@@ -25,7 +25,16 @@
 .s09-sdlc__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--machine); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the cycle */
-.s09-sdlc__ring { grid-area: ring; display: block; width: min(100%, 15rem); height: auto; margin-inline: auto; overflow: visible; }
+.s09-sdlc__wheel { grid-area: ring; position: relative; width: min(100%, 15rem); margin-inline: auto; }
+/* Item 62: visitor-clickable stations, invisible 44px hit targets over the SVG dots. */
+.s09-sdlc__node {
+    position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; cursor: pointer; pointer-events: auto; transition: box-shadow .2s;
+}
+.s09-sdlc__node:hover { box-shadow: 0 0 0 2px var(--machine); }
+.s09-sdlc__node:focus-visible { outline: 2px solid var(--machine); outline-offset: 2px; }
+.s09-sdlc__node[aria-current="step"] { cursor: default; }
+.s09-sdlc__ring { display: block; width: 100%; height: auto; margin-inline: auto; overflow: visible; }
 .s09-sdlc__track { fill: none; stroke: var(--line); stroke-width: 2; }
 .s09-sdlc__progress { fill: none; stroke: var(--machine); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 0; }
 .s09-sdlc__dot { fill: var(--surface-solid); stroke: var(--line); stroke-width: 2; }
@@ -39,12 +48,12 @@
 
 @media (min-width: 768px) {
     .s09-sdlc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head ring" "panel ring"; column-gap: var(--space-6); }
-    .s09-sdlc__ring { width: min(100%, 30rem, 62svh); }
+    .s09-sdlc__wheel { width: min(100%, 30rem, 62svh); }
     .s09-sdlc__stage { grid-template-columns: 5rem minmax(0, 1fr); }
     .s09-sdlc__loop { font-size: var(--fs-body); }
 }
 @media (max-height: 700px) and (max-width: 767px) {
     .s09-sdlc { gap: var(--space-3); }
-    .s09-sdlc__ring { width: min(100%, 11rem); }
+    .s09-sdlc__wheel { width: min(100%, 11rem); }
     .s09-sdlc__kicker { display: none; }
 }

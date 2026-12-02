@@ -96,9 +96,8 @@ export default {
         };
 
         tl.add(director.to(HOME, { duration: .01 }), 0);
-        // Item 32: one stop per stage (01..06); the > button advances stage by stage.
-        const steps = [];
-        const stop = (i) => { tl.to({}, { duration: .05 }); tl.addLabel(`stop${i}`); steps.push(`stop${i}`); };
+        // Item 62: no per-stage steps; > skips the whole part. Short holds keep each stage readable.
+        const stop = () => { tl.to({}, { duration: .9 }); };
         show(0, T0 + .2);
         tl.to({}, { duration: .6 });
         stop(0);
@@ -121,11 +120,32 @@ export default {
         show(0, 'loop+=.9');
         tl.fromTo(note, { autoAlpha: 0, y: 12, scale: .94, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'loop+=1.3');
 
+        // Item 62: the visitor can click any station to jump to that stage (outside the timeline).
+        const nodes = $$('.s09-sdlc__node');
+        let current = 0;
+        const mark = (i) => nodes.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+        const jump = (i) => {
+            if (tl.progress() < 1) tl.progress(1);
+            if (i === current && gsap.getProperty(stages[i], 'autoAlpha') > .5) return;
+            current = i; mark(i);
+            gsap.killTweensOf([...stages, ...halos, marker, progress]);
+            stages.forEach((s, k) => { if (k !== i) gsap.to(s, { autoAlpha: 0, y: -12, scale: .96, duration: DUR.fast, ease: EXIT }); });
+            halos.forEach((h, k) => { if (k !== i) gsap.to(h, { autoAlpha: 0, duration: DUR.fast, ease: EXIT }); });
+            gsap.fromTo(stages[i], { autoAlpha: 0, y: 16, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, delay: .12 });
+            gsap.fromTo(halos[i], { autoAlpha: 0, scale: .7, svgOrigin: '200 200' }, { autoAlpha: 1, scale: 1, duration: DUR.base, ease: SPRING_POP, delay: .12 });
+            const from = gsap.getProperty(marker, 'rotation') % 360;
+            const to = i * 60;
+            gsap.fromTo(marker, { rotation: from }, { rotation: to, svgOrigin: '200 200', duration: DUR.slow, ease: SPRING });
+            gsap.to(progress, { strokeDashoffset: i === 0 ? 0 : 100 - (i / n) * 100, duration: DUR.slow, ease: SPRING });
+        };
+        nodes.forEach((b, i) => b.addEventListener('click', () => jump(i)));
+        tl.eventCallback('onComplete', () => { current = 0; mark(0); });
+        tl.eventCallback('onUpdate', () => { if (tl.progress() < 1) nodes.forEach((b) => b.removeAttribute('aria-current')); });
+
         return {
             timeline: tl,
-            steps,
             onEnter,
-            static() { director.set(HOME); ghost.replaceChildren(); gsap.set([ring, head], { clearProps: 'all' }); },
+            static() { mark(0); director.set(HOME); ghost.replaceChildren(); gsap.set([ring, head], { clearProps: 'all' }); },
             dispose() { root.classList.remove('is-stepped'); ghost.remove(); },
         };
     },
