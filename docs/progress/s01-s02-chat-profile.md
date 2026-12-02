@@ -14,3 +14,10 @@ Files: src/scenes/s01-chat.{html,css,js}, src/scenes/s02-profile.{html,css,js}, 
 - Timeline: intro rises in (expo.out blur settle) -> director.zoomIn + DOM scale -> director.panRight + matching DOM xPercent shift
   -> cursor enters, hovers (hand shape auto), clicks See more -> full bio typewrites (reversible counter tween) -> "— Charles" -> zoomOut.
 - Full text is always in DOM as sr-only; visitor click on See more opens it instantly; static mode shows it open.
+
+## Round 4 items 23, 24, 27 - DONE (build passes; not viewed in a browser)
+- 23: s02 opening chat copies Part 1's final window (header + info icon, all messages, timestamp, composer); greeting
+  and timestamp text now set the same way as s01.
+- 24: s01 app icon is narrated-only (tabindex -1, data-narrated, no click handler); s02 See more has no visitor handler.
+- 27: no typewriting; bio truncated with no signature until the cursor clicks See more, then the full text + "Charles"
+  expand. All tweens power3.inOut, zoom/pan 0.7s.

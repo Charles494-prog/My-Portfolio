@@ -2,7 +2,7 @@
 // Feedback items 7 + 10: app icon with badge "1" -> cursor clicks -> messaging window opens -> header "is typing..."
 // -> greeting -> visitor asks "What do you do?" -> typing -> reply -> typing -> "Wanna know more about me?"
 // Item 22: Part 1 ends here, chat open. The right-click / View profile beat lives at the start of Part 2.
-// Item 13: cursor.hover() takes the hand shape on the app icon (a button); Apple-like expo/quint easing.
+// Item 13: cursor.hover() takes the hand shape on the app icon (a button); all motion ease-in-out (Round 4).
 // All DOM; the old 3D speech bubble was removed by request.
 import './s01-chat.css';
 
@@ -34,9 +34,9 @@ export default {
         $('.s01-greet').textContent = greeting();
         $('.s01-time__t').textContent = `Today ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 
-        let tlRef = null;
-        const onOpen = () => { if (tlRef && tlRef.progress() < 1) tlRef.progress(1); };
-        app.addEventListener('click', onOpen);
+        // Item 24: the icon is clicked by the narrated cursor only; the visitor cannot click it.
+        app.tabIndex = -1;
+        app.dataset.narrated = '';
 
         const F = { immediateRender: false };
         const ff = (el, from, to) => gsap.fromTo(el, from, { ...to, ...F });
@@ -45,7 +45,7 @@ export default {
         const typing = (hold) => gsap.timeline()
             .add(cursor.signal((f) => setTyping(f)))
             .add(cursor.signal((f) => setTyping(!f)), `+=${hold}`);
-        const msgIn = (el) => ff(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'expo.out' });
+        const msgIn = (el) => ff(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.inOut' });
 
         if (!isStatic) {
             gsap.set(win, { autoAlpha: 0, scale: .92 });
@@ -56,14 +56,14 @@ export default {
 
         const tl = gsap.timeline();
         // a. Icon floats; the badge pops.
-        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: .45, ease: 'back.out(2.4)' }), .6);
+        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: .45, ease: 'power3.inOut' }), .6);
         // b. Cursor clicks the icon; the window opens.
         tl.add(cursor.enter(app, { from: 'left', duration: 1.1 }), '+=.3')
             .add(cursor.hover(app, { hold: .3, move: .4 }))
             .add(cursor.click({ onClick: (f) => app.setAttribute('aria-expanded', String(f)) }))
             .add('open')
-            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: .4, ease: 'power3.in' }), 'open')
-            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'expo.out' }), 'open+=.15')
+            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: .4, ease: 'power3.inOut' }), 'open')
+            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'power3.inOut' }), 'open+=.15')
             .add(cursor.exit({ to: 'right', duration: .6 }), 'open');
         // c-d. Typing, then the greeting.
         tl.add(typing(1.2), '+=.2').add(msgIn(m1));
@@ -75,7 +75,6 @@ export default {
         tl.add(typing(1), '+=1.8').add(msgIn(m4));
         // h. Hold on the question so it can be read; Part 1 ends with the chat open.
         tl.to({}, { duration: 1.2 });
-        tlRef = tl;
 
         return {
             timeline: tl,
@@ -86,7 +85,6 @@ export default {
                 setTyping(false);
             },
             dispose() {
-                app.removeEventListener('click', onOpen);
                 app.classList.remove('is-floating');
             },
         };
