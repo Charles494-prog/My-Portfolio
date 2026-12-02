@@ -12,3 +12,9 @@ Done:
 
 Files touched: src/scenes/s10-built.{js,css,html}.
 Next (if any): visual check at 320-1440 in a browser.
+
+## Round 4 (items 25, 34a) - resumed 2026-12-03
+Status: DONE (build passes; not browser-checked). Work landed in WIP commit 75a56af and was audited here:
+Drive-like UI (sidebar, toolbar, folder grid), folders open to README.txt viewer + <Project>.exe; exe links from legacy
+(smartschoolinstallation.vercel.app, repwisedownload.vercel.app), others show "No public link yet". Only .s10-content is
+data-visitor. steps: ['explore'] stops for the visitor; next > the cursor clicks the browser close button and the window closes.
