@@ -1,7 +1,55 @@
 <!-- s03-belief markup. Owned by the s03-belief scene agent. Inlined into index.html at build time. -->
-<div class="s03-belief">
-    <span class="eyebrow scene-index">Scene 03</span>
-    <h2 class="scene-title" id="s03-belief-title">Belief: Machine vs Human</h2>
-    <p class="lead s03-belief__line">Machines are great at repetition. People are great at judgment.</p>
-    <p class="s03-belief__todo eyebrow">Stub. Built in a later phase.</p>
-</div>
+<article class="s03-belief" aria-describedby="s03-belief-caption">
+    <header class="s03-belief__head">
+        <span class="eyebrow scene-index">03 / Belief</span>
+        <h2 class="scene-title" id="s03-belief-title">Machine <em class="s03-belief__vs">vs</em> Human</h2>
+        <p class="s03-belief__caption" id="s03-belief-caption">What I hand to software, and what I keep for people.</p>
+    </header>
+
+    <div class="s03-belief__pair">
+        <section class="s03-belief__col s03-belief__col--machine" aria-labelledby="s03-belief-machine-h">
+            <button class="s03-belief__photo" type="button" aria-controls="s03-belief-machine-list" aria-pressed="false" data-side="machine">
+                <span class="sr-only">Highlight: a glowing computer, what machines are great at</span>
+                <svg class="s03-belief__art" viewBox="0 0 200 130" aria-hidden="true" focusable="false">
+                    <rect class="s03-belief__glow" x="38" y="14" width="124" height="80" rx="8"/>
+                    <rect x="46" y="20" width="108" height="66" rx="4"/>
+                    <path class="s03-belief__code" d="M58 34h40M58 44h62M58 54h30M58 64h52M58 74h22"/>
+                    <path d="M88 94l-6 18h36l-6-18M70 112h60"/>
+                </svg>
+                <span class="s03-belief__shimmer" aria-hidden="true"></span>
+            </button>
+            <h3 class="s03-belief__h" id="s03-belief-machine-h">Machines are great at</h3>
+            <ul class="s03-belief__list" id="s03-belief-machine-list">
+                <li>Repeating the same task perfectly</li>
+                <li>Counting thousands of records</li>
+                <li>Checking every rule, every time</li>
+                <li>Never getting tired</li>
+            </ul>
+        </section>
+
+        <section class="s03-belief__col s03-belief__col--human" aria-labelledby="s03-belief-human-h">
+            <button class="s03-belief__photo" type="button" aria-controls="s03-belief-human-list" aria-pressed="false" data-side="human">
+                <span class="sr-only">Highlight: a person flexing, what people are great at</span>
+                <!-- TODO(open-question): replace with a real flexing photo when provided; illustration + 3D arm flex is the fallback. -->
+                <svg class="s03-belief__art" viewBox="0 0 200 130" aria-hidden="true" focusable="false">
+                    <circle cx="100" cy="34" r="14"/>
+                    <path d="M76 124V82c0-18 10-28 24-28s24 10 24 28v42"/>
+                    <path d="M80 62L60 76"/>
+                    <g class="s03-belief__flex">
+                        <path d="M120 62l22 12"/>
+                        <path class="s03-belief__forearm" d="M142 74l4-26"/>
+                        <circle class="s03-belief__bicep" cx="132" cy="64" r="6"/>
+                    </g>
+                </svg>
+                <span class="s03-belief__shimmer" aria-hidden="true"></span>
+            </button>
+            <h3 class="s03-belief__h" id="s03-belief-human-h">People are great at</h3>
+            <ul class="s03-belief__list" id="s03-belief-human-list">
+                <li>Judgment when rules don't fit</li>
+                <li>Caring for the people we serve</li>
+                <li>Creativity and new ideas</li>
+                <li>Leading and teaching others</li>
+            </ul>
+        </section>
+    </div>
+</article>

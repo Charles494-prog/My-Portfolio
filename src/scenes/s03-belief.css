@@ -1,3 +1,44 @@
-/* s03-belief styles. Owned by the s03-belief scene agent. Scope every rule under .s03-belief or #s03-belief. */
-.s03-belief { display: grid; gap: var(--space-4); max-width: 60rem; }
-.s03-belief__todo { color: var(--human); }
+/* s03-belief styles. Owned by the s03-belief scene agent. Every rule scoped under .s03-belief. */
+.s03-belief { display: grid; gap: clamp(var(--space-3), 3vw, var(--space-5)); width: 100%; max-width: 72rem; margin-inline: auto; min-width: 0; }
+.s03-belief__head .scene-index { margin-bottom: var(--space-2); }
+.s03-belief__vs { font-style: italic; color: var(--human); }
+.s03-belief__caption { margin-top: var(--space-2); color: var(--ink-2); max-width: var(--measure); }
+
+.s03-belief__pair { display: flex; gap: clamp(var(--space-3), 4vw, var(--space-6)); border-top: var(--hairline); padding-top: clamp(var(--space-3), 3vw, var(--space-5)); min-width: 0; }
+.s03-belief__col { flex: 1 1 0; min-width: 0; display: grid; align-content: start; gap: var(--space-2); }
+.s03-belief__col--machine { --side: var(--machine); --side-soft: var(--machine-soft); }
+.s03-belief__col--human { --side: var(--human); --side-soft: var(--human-soft); }
+
+.s03-belief__photo {
+    position: relative; display: block; width: 100%; min-height: 44px; padding: 0; overflow: hidden;
+    aspect-ratio: 16 / 10; max-height: 34svh; border: var(--hairline); border-radius: 4px;
+    background: var(--side-soft); color: var(--side); cursor: pointer;
+    transition: border-color .3s var(--ease-out);
+}
+.s03-belief__photo:hover, .s03-belief__photo[aria-pressed="true"] { border-color: var(--side); }
+.s03-belief__art { width: 100%; height: 100%; stroke-width: 2.2; }
+.s03-belief__glow { fill: var(--side-soft); stroke: none; filter: drop-shadow(0 0 10px var(--side)); }
+.s03-belief__flex { transform-box: view-box; }
+.s03-belief__forearm { transform-origin: 142px 74px; transform-box: view-box; }
+.s03-belief__shimmer {
+    position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    background: linear-gradient(100deg, var(--surface-2) 30%, var(--bg) 50%, var(--surface-2) 70%) 0 0 / 250% 100%;
+    animation: s03-belief-shimmer 1.4s linear infinite;
+}
+@keyframes s03-belief-shimmer { to { background-position: -250% 0; } }
+
+.s03-belief__h { font-size: clamp(1.25rem, 1rem + 1.6vw, 2.25rem); margin-top: var(--space-2); }
+.s03-belief__list { list-style: none; margin: 0; padding: 0; }
+.s03-belief__list li {
+    padding: .45em 0; border-bottom: var(--hairline); color: var(--ink-2);
+    font-size: clamp(.85rem, .78rem + .4vw, 1.05rem); line-height: 1.35;
+}
+.s03-belief__list li::before { content: ""; display: inline-block; width: .9em; height: 1px; margin-right: .6em; vertical-align: middle; background: var(--side); }
+
+@media (max-width: 479px) {
+    .s03-belief__caption { display: none; }
+    .s03-belief__list li::before { display: none; }
+    .s03-belief__h { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .s03-belief__shimmer { animation: none; } }
+.is-static .s03-belief__shimmer { display: none; }
