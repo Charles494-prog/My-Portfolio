@@ -2,41 +2,29 @@
 <!-- TODO(open-question): every star rating below is a PLACEHOLDER except Software (5, from the storyboard).
      Charles must confirm each one before go-live (see docs/OPEN-QUESTIONS.md, "Star ratings"). -->
 <div class="s11-toolkit">
-    <header class="s11-head">
-        <span class="eyebrow scene-index">Scene 11</span>
-        <h2 class="scene-title s11-title" id="s11-toolkit-title">Toolkit</h2>
-        <p class="lead s11-lead">Out of the browser, onto the desktop. One app holds everything I work with.</p>
-    </header>
+    <h2 class="sr-only" id="s11-toolkit-title">Toolkit: MyTools, the skills I work with</h2>
 
-    <div class="s11-desk">
-        <!-- the browser window we just left, shrinking away -->
-        <div class="s11-browser" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="mac-desk s11-desk">
+        <div class="mac-menubar" aria-hidden="true">
+            <svg class="mac-glyph" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2v12M2 8h12"/></svg>
+            <b class="s11-menu-app">Browser</b><span class="mac-menu">File</span><span class="mac-menu">Edit</span><span class="mac-menu mac-menu--wide">View</span><span class="mac-menu mac-menu--wide">Window</span>
+            <span class="mac-clock">Thu 9:41 AM</span>
+        </div>
 
-        <ul class="s11-icons" aria-label="Desktop">
-            <li>
-                <button type="button" class="s11-icon s11-icon--tools" aria-controls="s11-app">
-                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36v22H6z"/><path d="M17 18v-5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/><path d="M6 27h36"/><path d="M21 25h6v5h-6z"/></svg>
-                    <span>MyTools</span>
-                </button>
-            </li>
-            <li class="s11-icon s11-icon--deco" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><path d="M12 6h17l9 9v27H12z"/><path d="M29 6v9h9"/><path d="M18 26h14M18 32h14"/></svg>
-                <span>resume.pdf</span>
-            </li>
-            <li class="s11-icon s11-icon--deco" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><path d="M5 13h14l4 4h20v22H5z"/></svg>
-                <span>Projects</span>
-            </li>
-            <li class="s11-icon s11-icon--deco" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><path d="M12 14h24l-2 28H14z"/><path d="M8 14h32M19 14V8h10v6"/></svg>
-                <span>Trash</span>
-            </li>
-        </ul>
+        <div class="mac-area">
+            <!-- the browser we just left: the cursor closes it -->
+            <div class="mac-win s11-browser" aria-hidden="true">
+                <div class="mac-win__bar">
+                    <span class="mac-lights"><i class="mac-close s11-browser__close"><svg viewBox="0 0 12 12"><path d="M4 4l4 4M8 4l-4 4"/></svg></i><i></i><i></i></span>
+                    <span class="s11-url">charles.dev / projects</span>
+                </div>
+                <div class="s11-browser__body"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
 
-        <section class="s11-app" id="s11-app" tabindex="-1" aria-label="MyTools: skill menu">
-            <div class="s11-app__bar">
-                <span class="s11-app__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="s11-app__name">MyTools.exe</span>
+            <section class="mac-win s11-app" id="s11-app" tabindex="-1" aria-label="MyTools: skill menu">
+            <div class="mac-win__bar s11-app__bar">
+                <span class="mac-lights" aria-hidden="true"><i class="mac-close"><svg viewBox="0 0 12 12"><path d="M4 4l4 4M8 4l-4 4"/></svg></i><i></i><i></i></span>
+                <span class="s11-app__name">MyTools</span>
                 <span class="s11-app__mode">Skill menu</span>
             </div>
 
@@ -138,5 +126,25 @@
                 </div>
             </div>
         </section>
+        </div>
+
+        <ul class="mac-dock" aria-label="Dock">
+            <li class="mac-app mac-app--files" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="mac-tip">Files</span></li>
+            <li class="mac-app mac-app--chat" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="mac-tip">Messages</span></li>
+            <li class="mac-app mac-app--notes" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/></svg><span class="mac-tip">Notes</span></li>
+            <li class="mac-app mac-app--term" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8l4 4-4 4M12 17h6"/></svg><span class="mac-tip">Terminal</span></li>
+            <li>
+                <button type="button" class="mac-app mac-app--tools s11-icon--tools" aria-controls="s11-app" aria-label="Open MyTools">
+                    <svg class="mac-box" viewBox="0 0 48 48" aria-hidden="true">
+                        <path class="mac-box__top" d="M24 9l16 8-16 8-16-8z"/>
+                        <path class="mac-box__left" d="M8 17l16 8v16L8 33z"/>
+                        <path class="mac-box__right" d="M24 25l16-8v16l-16 8z"/>
+                        <path class="mac-box__handle" d="M18 14.5c0-4 12-4 12 0"/>
+                        <path class="mac-box__latch" d="M30 26.5l4-2v4l-4 2z"/>
+                    </svg>
+                    <span class="mac-tip">MyTools</span>
+                </button>
+            </li>
+        </ul>
     </div>
 </div>
