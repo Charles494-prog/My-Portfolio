@@ -5,7 +5,7 @@
 
 /* Notification: the shared .mac-banner (s11b-trophies.css); here it is a real button */
 .s12-contact .s12-note { cursor: pointer; transition: transform .25s var(--ease-spring), background .25s var(--ease-spring); }
-.s12-contact .s12-note:focus-visible, .s12-contact .s12-chat__card:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.s12-contact .s12-note:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .s12-contact.is-open .s12-note { background: var(--surface-2); box-shadow: none; }
 
 /* Desktop mode (JS): the chat opens over Part 12's desktop and terminal */
@@ -38,41 +38,57 @@
 .s12-contact .s12-chat__dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes s12-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
 
-.s12-contact .s12-chat__actions { list-style: none; margin: 0; padding: 0 0 0 36px; display: grid; gap: .4rem; }
-.s12-contact .s12-chat__card { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .75rem; width: 100%; min-height: 56px; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-solid); color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .2s, background .2s; }
-.s12-contact .s12-chat__card:hover { border-color: var(--machine); background: var(--machine-soft); }
-.s12-contact .s12-chat__ico { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--machine-soft); color: var(--machine); }
-.s12-contact .s12-chat__what { font-weight: 600; line-height: 1.2; }
-.s12-contact .s12-chat__hint { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
-.s12-contact .s12-chat__toast { min-height: 1.3em; margin: 0; padding-left: 36px; font-size: .78rem; color: var(--good); }
+.s12-contact .s12-chat__toast { order: 100; min-height: 1.3em; margin: 0; padding-left: 36px; font-size: .78rem; color: var(--muted); }
+.s12-contact .s12-chat__typing { order: 99; }
+
+/* Item 58: real Messenger bubbles. Grouped incoming run: tight gaps, tail corner only on the last. */
+.s12-contact .s12-chat__msg + .s12-chat__msg { margin-top: -.3rem; }
+.s12-contact .s12-chat__msg:not(:last-of-type) .s12-chat__mini { visibility: hidden; }
+.s12-contact a.s12-chat__bubble { text-decoration: none; color: var(--ink); cursor: pointer; transition: background .2s var(--ease-spring), transform .2s var(--ease-spring); }
+.s12-contact a.s12-chat__bubble:hover { background: var(--line); }
+.s12-contact a.s12-chat__bubble:active { transform: scale(.97); }
+.s12-contact .s12-chat__bubble:focus-visible, .s12-contact .s12-chat__email:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* File attachment */
+.s12-contact .s12-chat__file { display: flex; align-items: center; gap: .65rem; min-height: 56px; padding: .55rem 1rem .55rem .6rem; }
+.s12-contact .s12-chat__file-ico { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface-solid); color: var(--ink); }
+.s12-contact .s12-chat__file-meta { display: grid; line-height: 1.25; min-width: 0; }
+.s12-contact .s12-chat__file-name { font-weight: 600; }
+.s12-contact .s12-chat__file-size { font-size: .78rem; color: var(--muted); }
+
+/* Shared link preview (article card) */
+.s12-contact .s12-chat__link { display: grid; width: min(16rem, 80%); padding: 0; overflow: hidden; }
+.s12-contact .s12-chat__thumb { display: grid; place-items: center; aspect-ratio: 1.91 / 1; background: var(--surface-solid); color: var(--ink); border-bottom: 1px solid var(--line); }
+.s12-contact .s12-chat__link-text { display: grid; gap: .1rem; padding: .55rem .85rem .65rem; line-height: 1.3; }
+.s12-contact .s12-chat__link-title { font-weight: 600; }
+.s12-contact .s12-chat__link-domain { font-size: .78rem; color: var(--muted); }
+
+/* Email text bubble + Messenger-style hover action */
+.s12-contact .s12-chat__email { display: inline-block; min-height: 24px; color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.s12-contact .s12-chat__copy { display: grid; place-items: center; width: 44px; height: 44px; flex: none; align-self: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: background .2s var(--ease-spring), color .2s var(--ease-spring); }
+.s12-contact .s12-chat__copy:hover { background: var(--surface-2); color: var(--ink); }
+.s12-contact .s12-chat__copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.s12-contact .s12-chat__done-ico { display: none; }
+.s12-contact .s12-chat__copy.is-copied { color: var(--good); }
+.s12-contact .s12-chat__copy.is-copied .s12-chat__copy-ico { display: none; }
+.s12-contact .s12-chat__copy.is-copied .s12-chat__done-ico { display: block; }
+@media (hover: hover) and (pointer: fine) {
+    .s12-contact [data-action="copy"] .s12-chat__copy { opacity: .55; }
+    .s12-contact [data-action="copy"]:hover .s12-chat__copy, .s12-contact .s12-chat__copy:focus-visible, .s12-contact .s12-chat__copy.is-copied { opacity: 1; }
+}
 
 .s12-contact .s12-chat__composer { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border-top: 1px solid var(--line); }
 .s12-contact .s12-chat__field { flex: 1; padding: .55rem .9rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .88rem; }
 .s12-contact .s12-chat__send { display: grid; place-items: center; width: 36px; height: 36px; color: var(--machine); }
 
-/* Item 46: system line + email chip with its own copy button (like Claude's shared-contact line) */
-.s12-contact .s12-chat__mailitem { display: grid; gap: .35rem; margin-bottom: .2rem; }
-.s12-contact .s12-chat__sys { margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
-.s12-contact .s12-chat__mail { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .65rem; padding: .5rem .5rem .5rem .7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-solid); }
-.s12-contact .s12-chat__mail .s12-chat__ico { grid-row: auto; }
-.s12-contact .s12-chat__email { flex: 1 1 10rem; min-width: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; line-height: 1.3; user-select: all; }
-.s12-contact .s12-chat__copy { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .2s var(--ease-spring), background .2s var(--ease-spring), color .2s var(--ease-spring); }
-.s12-contact .s12-chat__copy:hover { border-color: var(--machine); background: var(--machine-soft); }
-.s12-contact .s12-chat__copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.s12-contact .s12-chat__done-ico { display: none; }
-.s12-contact .s12-chat__copy.is-copied { border-color: var(--good); color: var(--good); }
-.s12-contact .s12-chat__copy.is-copied .s12-chat__copy-ico { display: none; }
-.s12-contact .s12-chat__copy.is-copied .s12-chat__done-ico { display: inline; }
-
 @media (max-width: 400px) {
-    .s12-contact .s12-chat__copy { flex: 1 1 100%; justify-content: center; }
-    .s12-contact .s12-chat__actions, .s12-contact .s12-chat__toast { padding-left: 0; }
+    .s12-contact .s12-chat__bubble { max-width: 74%; }
     .s12-contact .s12-chat__thread { padding: .75rem; }
 }
 @media (max-height: 700px) {
     .s12-contact .s12-chat__composer, .s12-contact .s12-chat__stamp { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact .s12-chat__copy { transition: none; }
+    .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact .s12-chat__copy, .s12-contact a.s12-chat__bubble { transition: none; }
     .s12-contact .s12-chat__dots i { animation: none; }
 }

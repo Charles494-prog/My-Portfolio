@@ -27,8 +27,7 @@ export default {
         const note = q('.s12-note');
         const chat = q('.s12-chat');
         const typing = q('.s12-chat__typing');
-        const msg = q('.s12-chat__msg');
-        const actions = [...stage.querySelectorAll('.s12-chat__action')];
+        const msgs = [...stage.querySelectorAll('.s12-chat__msg')];
         const copyBtn = q('.s12-chat__copy');
         const status = q('.s12-chat__toast');
 
@@ -59,8 +58,8 @@ export default {
             const tb = deskTerm?.querySelector('.s11b-term__body');
             if (tb) requestAnimationFrame(() => { tb.scrollTop = tb.scrollHeight; });
         }
-        const resumeLink = q('[data-action="resume"] .s12-chat__card');
-        const revealed = [chat, msg, ...actions];
+        const resumeLink = q('[data-action="resume"] .s12-chat__file');
+        const revealed = [chat, ...msgs];
 
         const setOpen = (on) => {
             wrap.classList.toggle('is-open', on);
@@ -78,19 +77,18 @@ export default {
             clearTimeout(statusTimer);
             statusTimer = setTimeout(() => { status.textContent = ''; }, 5000);
         };
-        const label = copyBtn.querySelector('.s12-chat__copy-label');
         let copiedTimer = 0;
         const markCopied = () => {
             copyBtn.classList.add('is-copied');
-            label.textContent = 'Copied';
+            copyBtn.setAttribute('aria-label', 'Copied');
             clearTimeout(copiedTimer);
-            copiedTimer = setTimeout(() => { copyBtn.classList.remove('is-copied'); label.textContent = 'Copy email address'; }, 2500);
+            copiedTimer = setTimeout(() => { copyBtn.classList.remove('is-copied'); copyBtn.setAttribute('aria-label', 'Copy email address'); }, 2500);
         };
         const onCopy = async () => {
             try {
                 await navigator.clipboard.writeText(copyBtn.dataset.email);
                 markCopied();
-                say('Email address copied. Paste it anywhere.');
+                say('Copied.');
             } catch {
                 const range = document.createRange();
                 range.selectNodeContents(q('.s12-chat__email'));
@@ -131,13 +129,19 @@ export default {
                 { scale: 1.015, borderRadius: 14, duration: DUR.base, ease: SPRING },
                 { scale: 1, duration: DUR.fast, ease: SPRING_SOFT },
             ] })
-            .set(chat, { clearProps: 'borderRadius' })
-            .fromTo(typing, { autoAlpha: 0, display: 'none' }, { autoAlpha: 1, display: 'flex', duration: DUR.micro, ease: SPRING })
-            .to({}, { duration: .8 })
-            .fromTo(typing, { autoAlpha: 1, display: 'flex' }, { autoAlpha: 0, display: 'none', duration: .15 })
-            .fromTo(msg, { autoAlpha: 0, y: 10, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, onStart: () => ctx.sound?.play?.('sent') }, '<')
-            .to({}, { duration: .5 })
-            .fromTo(actions, { autoAlpha: 0, y: 10, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER * 2 });
+            .set(chat, { clearProps: 'borderRadius' });
+
+        // Item 58: Messenger-style run. Each message is preceded by the typing bubble, then springs up out of
+        // its tail (bottom-left origin) with SPRING_POP. No opacity fades: elements appear at full opacity.
+        const pop = { transformOrigin: '0% 100%' };
+        msgs.forEach((m, i) => {
+            tl.set(typing, { display: 'flex', visibility: 'visible', opacity: 1, ...pop }, i ? '+=.35' : undefined)
+                .fromTo(typing, { scale: .4 }, { scale: 1, duration: DUR.fast, ease: SPRING_POP }, '<')
+                .to({}, { duration: i ? .6 : .8 })
+                .set(typing, { display: 'none' })
+                .set(m, { visibility: 'visible', opacity: 1, ...pop }, '<')
+                .fromTo(m, { scale: .3, y: 8 }, { scale: 1, y: 0, duration: DUR.base, ease: SPRING_POP, onStart: () => ctx.sound?.play?.('receive') }, '<');
+        });
 
         // 4. Hold. The visitor takes it from here (cursor never clicks the actions).
         tl.to({}, { duration: .8 });
