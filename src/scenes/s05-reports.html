@@ -1,7 +1,49 @@
 <!-- s05-reports markup. Owned by the s05-reports scene agent. Inlined into index.html at build time. -->
 <div class="s05-reports">
-    <span class="eyebrow scene-index">Scene 05</span>
-    <h2 class="scene-title" id="s05-reports-title">Proof A: 30+ days to 1 to 2 hours</h2>
-    <p class="lead s05-reports__line">Monthly reports, secretariat office.</p>
-    <p class="s05-reports__todo eyebrow">Stub. Built in a later phase.</p>
+    <header class="s05-head">
+        <span class="eyebrow scene-index">Scene 05 &middot; Proof A</span>
+        <h2 class="scene-title s05-title" id="s05-reports-title">From <span class="s05-strike">30+ days</span> to 1&ndash;2 hours</h2>
+    </header>
+
+    <figure class="s05-dash" aria-labelledby="s05-dash-cap">
+        <div class="s05-dash__bar">
+            <figcaption id="s05-dash-cap" class="s05-dash__cap">Monthly reports, secretariat office</figcaption>
+            <button class="s05-auto" type="button" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg>
+                <span>Automate</span>
+            </button>
+        </div>
+
+        <div class="s05-dash__body">
+            <p class="s05-counter" aria-hidden="true"><span class="s05-counter__num">1&ndash;2</span> <span class="s05-counter__unit">hours</span></p>
+
+            <svg class="s05-graph" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Line graph: time to finish monthly reports drops from more than 30 days to 1 to 2 hours.">
+                <g class="s05-graph__grid">
+                    <line x1="0" y1="20" x2="600" y2="20"/>
+                    <line x1="0" y1="110" x2="600" y2="110"/>
+                    <line x1="0" y1="200" x2="600" y2="200"/>
+                </g>
+                <path class="s05-graph__area" d="M0 22 L120 26 L220 24 L300 30 L360 150 L420 196 L600 198 L600 220 L0 220 Z"/>
+                <path class="s05-graph__line" pathLength="1" d="M0 22 L120 26 L220 24 L300 30 L360 150 L420 196 L600 198"/>
+                <circle class="s05-graph__dot" cx="600" cy="198" r="5"/>
+            </svg>
+            <div class="s05-graph__axis" aria-hidden="true"><span>30+ days</span><span>1&ndash;2 hours</span></div>
+        </div>
+
+        <dl class="s05-bars">
+            <div class="s05-row">
+                <dt>Before</dt>
+                <dd><span class="s05-track"><span class="s05-fill s05-fill--before"></span></span><b>30+ days, a whole team</b></dd>
+            </div>
+            <div class="s05-row">
+                <dt>Now</dt>
+                <dd><span class="s05-track"><span class="s05-fill s05-fill--now"></span></span><b>1&ndash;2 hours, one person</b></dd>
+            </div>
+        </dl>
+    </figure>
+
+    <div class="s05-copy">
+        <p class="lead s05-copy__main">Monthly reporting used to take a whole team more than a month of manual work. I automated the reports, so now one person finishes them in an hour or two, and the team got its time back.</p>
+        <p class="s05-copy__close">Built as the volunteer software developer of the church secretariat office, where I have run the records system since 2023.</p>
+    </div>
 </div>
