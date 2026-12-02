@@ -270,7 +270,8 @@ function updateControls() {
     backBtn.hidden = false;
     backBtn.disabled = busy;
     const atEnd = m.timeline.progress() >= 1;
-    nextBtn.hidden = current >= mounted.length - 1 && atEnd && !busy;
+    // Item 63: on a scrub part the > is replaced by the scroll indicator until the scrub reaches its end.
+    nextBtn.hidden = (current >= mounted.length - 1 && atEnd && !busy) || (!!scrubbing && !busy);
     nextBtn.classList.toggle('is-ready', !busy);
     nextBtn.setAttribute('aria-label', busy ? 'Skip animation' : !atEnd ? 'Next step' : `Next: ${mounted[current + 1]?.mod.title ?? ''}`);
     announcer.textContent = `Scene ${current + 1} of ${mounted.length}: ${m.mod.title}`;

@@ -19,8 +19,9 @@
   `>` mid-segment jumps to that segment's stop.
 - **Scrub (item 31)**: return `scrub: true` (optional `scrubDistance`, wheel px for the whole timeline,
   default 2400). The timeline does not autoplay: the wheel / swipe / ArrowUp-Down scrub it (eased
-  `power2.inOut`) and a "Scroll through" hint with a mouse icon shows until the end. At progress 1 the next
-  separate gesture moves on; at 0 a reverse gesture goes back. `>` glides to the end, then moves on.
+  `power2.inOut`) and a "Scroll to continue" pill with a mouse icon replaces `>` (hidden; `<` stays) until the end (item 63).
+  At progress 1 `>` returns and the next separate gesture moves on; at 0 a reverse gesture goes back.
+  Keyboard Enter/ArrowRight still glides to the end, then moves on.
 - **Entry transitions (item 30)**: set `transition` on the module (`export default { transition: 'turnRight', ... }`):
   `'fade'` (default: fade-scale-blur), `'turnRight'` / `'turnLeft'` (page turn: the old page swings away around
   its edge), `'flyAway'` (old layer recedes into depth, new one arrives from the side; the camera handoff lifts
