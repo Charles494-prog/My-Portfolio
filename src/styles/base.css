@@ -130,11 +130,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
     display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
     border: var(--hairline); border-radius: 999px; background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink-2); cursor: pointer;
-    transition: color .2s ease, border-color .2s ease;
+    transition: color .2s ease-in-out, border-color .2s ease-in-out;
 }
 .theme-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 .theme-toggle svg { width: 18px; height: 18px; }
 .i-moon { display: none; }
+.sound-toggle { right: 64px; }
+.sound-toggle .i-mute, .sound-toggle.is-muted .i-sound { display: none; }
+.sound-toggle.is-muted .i-mute { display: block; }
 :root[data-theme="dark"] .i-sun { display: none; }
 :root[data-theme="dark"] .i-moon { display: block; }
 @media (prefers-color-scheme: dark) {

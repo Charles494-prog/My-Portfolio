@@ -257,7 +257,7 @@ export default {
             .add(cans.map((c) => pop(c, .7, .5)), 'party+=.7')
             .add(reveal(stops.party), 'party+=.8')
             .fromTo(desk, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 'party+=.9')
-            .add(cursor.signal((on) => { setLive(on); setProgram(on ? 1 : 0); }), 'party+=1.2')
+            .add(cursor.signal((on) => { setLive(on); setProgram(on ? 1 : 0); if (on) ctx.sound?.play('record'); }), 'party+=1.2')
             // LIVE timecode: runs for the rest of the scene (scrubs both ways)
             .fromTo(tc, { f: 0 }, { f: fps * 94 + 17, duration: 5.4, ease: 'none', immediateRender: false, onUpdate: drawTimecode }, 'party+=1.2');
 

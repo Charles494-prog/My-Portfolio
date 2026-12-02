@@ -56,7 +56,8 @@ export default {
 
         const tl = gsap.timeline();
         // a. Icon floats; the badge pops.
-        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: .45, ease: 'power3.inOut' }), .6);
+        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: .45, ease: 'power3.inOut' }), .6)
+            .call(() => ctx.sound?.play('notify'), null, .6);
         // b. Cursor clicks the icon; the window opens.
         tl.add(cursor.enter(app, { from: 'left', duration: 1.1 }), '+=.3')
             .add(cursor.hover(app, { hold: .3, move: .4 }))
@@ -66,13 +67,13 @@ export default {
             .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'power3.inOut' }), 'open+=.15')
             .add(cursor.exit({ to: 'right', duration: .6 }), 'open');
         // c-d. Typing, then the greeting.
-        tl.add(typing(1.2), '+=.2').add(msgIn(m1));
+        tl.add(typing(1.2), '+=.2').call(() => ctx.sound?.play('receive')).add(msgIn(m1));
         // e. Visitor asks.
-        tl.add(msgIn(m2), '+=1.4');
+        tl.call(() => ctx.sound?.play('sent'), null, '+=1.4').add(msgIn(m2));
         // f. Typing, reply.
-        tl.add(typing(1.4), '+=.3').add(msgIn(m3));
+        tl.add(typing(1.4), '+=.3').call(() => ctx.sound?.play('receive')).add(msgIn(m3));
         // g. Typing, the question.
-        tl.add(typing(1), '+=1.8').add(msgIn(m4));
+        tl.add(typing(1), '+=1.8').call(() => ctx.sound?.play('receive')).add(msgIn(m4));
         // h. Hold on the question so it can be read; Part 1 ends with the chat open.
         tl.to({}, { duration: 1.2 });
 

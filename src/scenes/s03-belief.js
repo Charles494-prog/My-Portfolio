@@ -55,7 +55,7 @@ export default {
             .add(cursor.click())
             .add(director.to({ position: [0, 0, 10.5], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: E }), '<');
         // The viewer grows out of the ring; the tray recedes.
-        tl.addLabel('open')
+        tl.addLabel('open').call(() => ctx.sound?.play('record'), null, 'open')
             .fromTo(viewer, { autoAlpha: 0, scale: .2 }, { autoAlpha: 1, scale: 1, duration: .7, ease: E, ...fr }, 'open')
             .fromTo(tray, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .94, duration: .5, ease: E, ...fr }, 'open')
             .add(cursor.exit({ to: 'right' }), 'open');

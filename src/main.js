@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { SCENES } from './scenes/index.js';
 import { createTheme } from './shell/theme.js';
+import { createSound } from './shell/sound.js';
 import { createDirector, EASE } from './shell/director.js';
 import { createCursor } from './shell/cursor.js';
 
@@ -20,6 +21,7 @@ const HANDOFF_DURATION = 1.4; // seconds for the camera handoff between scenes
 let isStatic = html.classList.contains('is-static'); // no WebGL: canvas hidden, scenes still step
 const instant = () => reducedMotion || isStatic;     // scenes jump to their end state
 const theme = createTheme();
+const sound = createSound({ button: document.getElementById('soundToggle') });
 
 // ---------- Renderer (falls back to static if WebGL is unavailable) ----------
 const canvas = document.getElementById('world');
@@ -91,7 +93,7 @@ SCENES.forEach((mod, i) => {
         THREE, gsap,
         id: mod.id, index: i,
         scene: group, world, camera, renderer,
-        director: sceneDirector, cursor,
+        director: sceneDirector, cursor, sound,
         root: section, stage,
         theme: theme.tokens, onTheme: theme.onChange,
         isMobile, reducedMotion, isStatic,
