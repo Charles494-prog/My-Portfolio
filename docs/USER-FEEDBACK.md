@@ -1,0 +1,22 @@
+# User feedback queue (apply in polish pass after Next-button job)
+1. Scene 2: name "Charles Andrei Galvan" sits half on the cover banner edge; fix layout (name below banner beside photo, or fully inside). Galaxy rings already removed (f70ec90).
+2. Scene 9 SDLC: the big dark-green 3D "Möbius" loop on the right is meaningless to the user ("I don't get the element on the right side"). Replace with something legible: a clean flat ring/cycle with six numbered stations 01-06 matching the list, orange marker travels 01→06 and back to 01 as each stage reveals, active stage highlighted in the list; or remove. Also the big title "My SDLC is a loop, not a line." is cut off at the top, and the list overflows into the old dock area.
+3. Scene 10 browser: browser window is EMPTY (blank white) and a stray hairline box sits behind the title. Beat must be: cursor clicks the URL bar, the URL text gets selected/deleted, then "WhatIhaveBuilt.com" is typed letter by letter; then the view zooms/"closes up" into the page and the skeleton -> file manager with project folders appears INSIDE the browser.
+4. Scene 11 Toolkit: only Software expands. EVERY skill group must expand to show its own stack, using the stacks from the ORIGINAL site (legacy/index.html and legacy/*.js; also git show 9665c6c / d4ebc26 for the original skills lists). Linux & virtual machines must include Kali Linux and Arch Linux. Achievements text overlaps the old dock at the bottom; fit the window.
+5. Scene 9 SDLC (user's design): the loop is LARGE and is the centerpiece; it has 6 circles (stations). The camera/marker travels along the loop; when it reaches a circle, that stage fades in on the left ("01 Listen and gather requirements" + its line), and moving to the next circle fades 01 out and fades 02 in, and so on through 06, then back to 01. Only ONE stage visible at a time (not the whole list). In the Next-button model, each stage is a beat within the scene. Remove the current giant clipped green ribbon and orange blob.
+6. Scene 12 Contact is bugged: it must be a pop-up NOTIFICATION ("You have 1 new message") that appears on screen; clicking it opens the chat with "So... when can I start?" and the three actions (resume.pdf, Copy email, Open Gmail).
+7. Scene 1 chat (and the chat reopened in Scene 12) must look like a real MESSENGER UI: a chat window with header (photo, name, Active now), message bubbles left (Charles, with photo) and right (visitor), typing dots in a bubble, timestamps, a composer bar at the bottom; not big serif headline text on a page. Own design, not a Facebook Messenger clone (no FB logo/blue).
+8. User dislikes the current color scheme (cream + deep green + burnt orange). New palette: see decision below.
+8. DECIDED palette: "Soft light + blue": light grey-white background, navy text, one calm blue accent; color only for meaning; keep serif display + Inter unless the design skill advises better. Retheme every scene (tokens in src/styles/base.css + theme.js, plus any hardcoded scene colors and 3D materials).
+9. USER: "follow my claude skills for professional looking design": every design agent must load and follow the Skill tool skills `impeccable`, `frontend-design`, `ui-ux-pro-max` and `web-design-guidelines` (review) before designing; finish with a `web-design-guidelines` review.
+10. Scenes 1-2 exact sequence (user, replaces storyboard Scene 1 + start of Scene 2):
+   a. Start: a messenger-style APP ICON/logo (own design, not the Facebook Messenger logo) floating; a red notification badge "1" pops on it.
+   b. The 3D cursor clicks it; a messenger UI opens (chat window).
+   c. Header shows "Charles Andrei Galvan is typing..." with the ... typing bubble.
+   d. Charles: "Hi, I'm Charles Andrei Galvan. Thanks for stopping by." (time-of-day greeting may prefix it). REMOVE "I teach machines the repetitive parts, so people can do the meaningful ones." from the chat (it's in the bio).
+   e. Visitor (right side): "What do you do?"
+   f. Charles typing... then: "I'm a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air."
+   g. Charles typing... then: "Wanna know more about me?"
+   h. Cursor right-clicks Charles's avatar circle in the chat -> context menu "View profile" -> click.
+   i. A skeleton-loading social home/profile UI appears, then resolves into the profile (Scene 2). Remove the old 3D grey speech-bubble mesh.
+   Each step is a beat (plays in order, Next continues).
