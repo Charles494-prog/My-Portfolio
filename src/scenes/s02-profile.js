@@ -3,6 +3,8 @@
 // profile (cover, photo, name below the banner beside the photo, headline). Round 3 item 15: a Facebook-like
 // "Intro" panel shows the bio cut off; the view zooms in and pans onto it, the cursor clicks "See more..." and the
 // full bio typewrites, signed "Charles". No 3D.
+// Item 22: opens on Part 1's final chat state; the cursor right-clicks Charles's avatar, picks "View profile"
+// from a small context menu, the chat fades out, then the skeleton -> profile sequence runs unchanged.
 import './s02-profile.css';
 
 export default {
@@ -18,6 +20,11 @@ export default {
         const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
 
+        const chat = $('.s02-chat');
+        const chatWin = $('.s02-chat__win');
+        const chatAv = $('.s02-chat__av--last');
+        const menu = $('.s02-menu');
+        const viewItem = $('.s02-menu__item--view');
         const skel = $('.s02-skel');
         const card = $('.s02-card');
         const cover = $('.s02-cover');
@@ -39,15 +46,36 @@ export default {
         const F = { immediateRender: false };
 
         if (!isStatic) {
-            gsap.set(skel, { autoAlpha: 1 });
+            gsap.set(chat, { autoAlpha: 1 });
+            gsap.set(menu, { autoAlpha: 0 });
+            gsap.set(skel, { autoAlpha: 0 });
             gsap.set([card, intro], { autoAlpha: 0 });
             setOpen(false);
             type.textContent = '';
         }
 
         const tl = gsap.timeline();
+        // Beat 0 (item 22): the chat from Part 1; right-click Charles's avatar -> View profile -> chat fades out.
+        const hov = (el) => (f) => el.classList.toggle('is-hover', f);
+        tl.add(cursor.enter(chatAv, { from: 'right', duration: 1.1 }), .5)
+            .add(cursor.hover(chatAv, { hold: .3, move: .3 }))
+            .add(cursor.signal(hov(chatAv)), '<')
+            .add(cursor.rightClick())
+            .add('menu')
+            .fromTo(menu, { autoAlpha: 0, scale: .92, y: 6 }, { autoAlpha: 1, scale: 1, y: 0, duration: .45, ease: 'expo.out', ...F }, 'menu')
+            .add(cursor.signal((f) => chatAv.classList.toggle('is-hover', !f)), 'menu')
+            .add(cursor.hover(viewItem, { hold: .4, move: .6 }), 'menu+=.4')
+            .add(cursor.signal(hov(viewItem)), '>-.4')
+            .add(cursor.click())
+            .add('chatOut')
+            .fromTo(menu, { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ease: 'power2.in', ...F }, 'chatOut')
+            .fromTo(chatWin, { scale: 1, filter: 'blur(0px)' }, { scale: .96, filter: 'blur(6px)', duration: .7, ease: SMOOTH, ...F }, 'chatOut+=.1')
+            .fromTo(chat, { autoAlpha: 1 }, { autoAlpha: 0, duration: .7, ease: SMOOTH, ...F }, 'chatOut+=.1')
+            .add(cursor.exit({ to: 'right', duration: .6 }), 'chatOut+=.1')
+            .fromTo(skel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: APPLE, ...F }, 'chatOut+=.6');
+
         // Beat 1: skeleton holds while "loading", then resolves into the profile.
-        tl.fromTo(skel, { autoAlpha: 1 }, { autoAlpha: 0, duration: .4, ease: 'power2.in', ...F }, 1.4)
+        tl.fromTo(skel, { autoAlpha: 1 }, { autoAlpha: 0, duration: .4, ease: 'power2.in', ...F }, 'chatOut+=2')
             .add('open', '<')
             .fromTo(card, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ...F }, 'open')
             .fromTo(cover, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .7, ease: APPLE, ...F }, 'open')
@@ -92,6 +120,7 @@ export default {
                 setOpen(true);
                 type.textContent = full;
                 gsap.set(skel, { display: 'none' });
+                gsap.set(chat, { display: 'none' });
             },
             dispose() { more.removeEventListener('click', onMore); },
         };

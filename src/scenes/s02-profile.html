@@ -2,6 +2,27 @@
 <div class="s02-profile">
     <h2 class="sr-only s02-profile__h" id="s02-profile-title">Profile: View Profile</h2>
 
+    <!-- Opening state: the chat from Part 1 (decorative copy; the real text lives in s01). -->
+    <div class="s02-chat" aria-hidden="true">
+        <div class="s02-chat__win">
+            <div class="s02-chat__head">
+                <span class="s02-chat__av s02-chat__av--head"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <span class="s02-chat__who"><span class="s02-chat__name">Charles Andrei Galvan</span><span class="s02-chat__status">Active now</span></span>
+            </div>
+            <ol class="s02-chat__thread">
+                <li class="s02-chat__row s02-chat__row--out"><p class="s02-chat__bub">What do you do?</p></li>
+                <li class="s02-chat__row"><span class="s02-chat__av s02-chat__av--gap"></span><p class="s02-chat__bub">I'm a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air.</p></li>
+                <li class="s02-chat__row"><span class="s02-chat__av s02-chat__av--last" data-cursor="pointer"><img src="/img/charles.jpg" alt="" width="160" height="160"></span><p class="s02-chat__bub">Wanna know more about me?</p>
+                    <span class="s02-menu" role="menu">
+                        <span class="s02-menu__item s02-menu__item--view" role="menuitem" data-cursor="pointer"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>View profile</span>
+                        <span class="s02-menu__item" role="menuitem" data-cursor="pointer"><svg viewBox="0 0 24 24"><path d="M10 8L4 13l6 5M4 13h10a6 6 0 0 1 6 6"/></svg>Reply</span>
+                    </span>
+                </li>
+            </ol>
+            <div class="s02-chat__compose"><span>Write me a message</span></div>
+        </div>
+    </div>
+
     <!-- Skeleton loading state (animation only, hidden in static mode). -->
     <div class="s02-skel" aria-hidden="true">
         <span class="s02-skel__cover"></span>
