@@ -50,16 +50,25 @@ export default {
 
         const F = { immediateRender: false };
         const ff = (el, from, to) => gsap.fromTo(el, from, { ...to, ...F });
-        const setTyping = (on) => { win.classList.toggle('is-typing', on); typingRow.style.display = on ? 'flex' : ''; };
-        // Typing indicator on for `hold` seconds, reversible both ways.
-        const typing = (hold) => gsap.timeline()
-            .add(cursor.signal((f) => setTyping(f)))
-            .add(cursor.signal((f) => setTyping(!f)), `+=${hold}`);
+        // Round 7 item 48: Messenger-style typing. Unsent messages take no space (display:none), the typing row
+        // (avatar + grey bubble with three bouncing dots) sits exactly where the next message will land, holds,
+        // then the message replaces it with the receive sound. Every toggle is a reversible cursor.signal.
+        const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+        const setTyping = (on, before) => {
+            if (on && before) before.before(typingRow);
+            win.classList.toggle('is-typing', on);
+            typingRow.style.display = on ? 'flex' : '';
+        };
+        const typing = (hold, el) => gsap.timeline()
+            .add(cursor.signal((f) => setTyping(f, el)))
+            .add(cursor.signal((f) => { setTyping(!f, el); show(el, f); }), `+=${hold}`);
+        const sent = (el) => cursor.signal((f) => show(el, f));
         const msgIn = (el) => ff(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.inOut' });
 
         if (!isStatic) {
             gsap.set(win, { autoAlpha: 0, scale: .92 });
             gsap.set([m1, m2, m3, m4], { autoAlpha: 0 });
+            [m1, m2, m3, m4].forEach((m) => show(m, false));
             gsap.set(badge, { scale: 0 });
             gsap.set(rep, { autoAlpha: 1 });
             if (repInner) gsap.set(app, { autoAlpha: 0 });
@@ -88,13 +97,13 @@ export default {
             .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'power3.inOut' }), 'open+=.15')
             .add(cursor.exit({ to: 'right', duration: .6 }), 'open');
         // c-d. Typing, then the greeting.
-        tl.add(typing(1.2), '+=.2').call(() => ctx.sound?.play('receive')).add(msgIn(m1));
+        tl.add(typing(1.2, m1), '+=.2').call(() => ctx.sound?.play('receive')).add(msgIn(m1));
         // e. Visitor asks (Round 5 item 39: the iPhone "message sent" cue, one per own message).
-        tl.call(() => ctx.sound?.play('sent'), null, '+=1.4').add(msgIn(m2));
+        tl.add(sent(m2), '+=1.4').call(() => ctx.sound?.play('sent')).add(msgIn(m2));
         // f. Typing, reply.
-        tl.add(typing(1.4), '+=.3').call(() => ctx.sound?.play('receive')).add(msgIn(m3));
+        tl.add(typing(1.1, m3), '+=.3').call(() => ctx.sound?.play('receive')).add(msgIn(m3));
         // g. Typing, the question.
-        tl.add(typing(1), '+=1.8').call(() => ctx.sound?.play('receive')).add(msgIn(m4));
+        tl.add(typing(1, m4), '+=1.8').call(() => ctx.sound?.play('receive')).add(msgIn(m4));
         // h. Hold on the question so it can be read; Part 1 ends with the chat open.
         tl.to({}, { duration: 1.2 });
 
@@ -105,6 +114,7 @@ export default {
                 gsap.set(rep, { display: 'none' });
                 gsap.set(win, { autoAlpha: 1, scale: 1 });
                 gsap.set([m1, m2, m3, m4], { autoAlpha: 1, y: 0 });
+                [m1, m2, m3, m4].forEach((m) => show(m, true));
                 setTyping(false);
             },
             dispose() {

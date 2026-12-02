@@ -54,18 +54,8 @@ export default {
             setOpen(false);
         }
 
-        // Round 5 item 37: the context menu opens right beside Charles's avatar (inside the chat window),
-        // measured at the moment it appears, flipped below/clamped so it never leaves the window.
-        const frame = $('.s02-chat__frame');
-        const placeMenu = () => {
-            const fr = frame.getBoundingClientRect(), av = chatAv.getBoundingClientRect(), wr = chatWin.getBoundingClientRect();
-            const mw = menu.offsetWidth, mh = menu.offsetHeight, gap = 6;
-            let left = av.right - fr.left + gap;
-            left = Math.max(wr.left - fr.left + gap, Math.min(left, wr.right - fr.left - mw - gap));
-            let top = av.top - fr.top - mh - gap, origin = '0% 100%';
-            if (top < wr.top - fr.top + gap) { top = av.bottom - fr.top + gap; origin = '0% 0%'; }
-            Object.assign(menu.style, { left: `${left}px`, top: `${top}px`, transformOrigin: origin });
-        };
+        // Round 7 item 47: the menu is a CHILD of Charles's last message row (position:absolute against that row,
+        // see CSS), so it can only ever appear right beside the avatar inside the chat window. No measuring.
         // Round 5 item 40: line the replica up pixel-for-pixel with Part 1's window before the first frame.
         const align = (from) => {
             gsap.set(chatWin, { x: 0, y: 0 });
@@ -83,7 +73,6 @@ export default {
             .add(cursor.signal(hov(chatAv)), '<')
             .add(cursor.rightClick())
             .add('menu')
-            .call(placeMenu, null, 'menu')
             .fromTo(menu, { autoAlpha: 0, scale: .94, y: 6 }, { autoAlpha: 1, scale: 1, y: 0, duration: .3, ease: IO, ...F }, 'menu')
             .add(cursor.signal((f) => chatAv.classList.toggle('is-hover', !f)), 'menu')
             .add(cursor.hover(viewItem, { hold: .3, move: .4 }), 'menu+=.3')

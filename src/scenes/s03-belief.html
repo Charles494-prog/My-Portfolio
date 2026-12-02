@@ -1,22 +1,10 @@
 <!-- s03-belief markup. Owned by the s03-belief scene agent. Inlined into index.html at build time. -->
 <article class="s03-belief" aria-labelledby="s03-belief-title">
-    <section class="s03-belief__tray" aria-label="Stories">
-        <span class="eyebrow scene-index">03 / Belief</span>
-        <h2 class="scene-title" id="s03-belief-title">Charles shared his day</h2>
-        <ul class="s03-belief__row">
-            <li class="s03-belief__bubble s03-belief__bubble--me">
-                <button class="s03-belief__ringbtn" type="button" aria-controls="s03-belief-viewer">
-                    <span class="s03-belief__ring"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-                    <span class="s03-belief__label">My Day</span>
-                </button>
-            </li>
-            <li class="s03-belief__bubble s03-belief__bubble--ghost" aria-hidden="true"><span class="s03-belief__ring"></span><span class="s03-belief__label"></span></li>
-            <li class="s03-belief__bubble s03-belief__bubble--ghost" aria-hidden="true"><span class="s03-belief__ring"></span><span class="s03-belief__label"></span></li>
-            <li class="s03-belief__bubble s03-belief__bubble--ghost s03-belief__bubble--wide" aria-hidden="true"><span class="s03-belief__ring"></span><span class="s03-belief__label"></span></li>
-        </ul>
-        <p class="s03-belief__hint">Machine vs Human: what I hand to software, and what I keep for people.</p>
-    </section>
-
+    <h2 class="sr-only" id="s03-belief-title">Charles shared his day: Machine vs Human</h2>
+    <!-- Round 7 item 49: Part 2's profile, continued in place (a decorative copy of s02's markup, filled at mount).
+         The story viewer opens over it from the ringed avatar, then closes back to it with the ring seen. -->
+    <div class="s03-belief__profile" aria-hidden="true" inert></div>
+    <div class="s03-belief__scrim" aria-hidden="true"></div>
     <section class="s03-belief__viewer" id="s03-belief-viewer" aria-label="My Day story: Machine vs Human">
         <div class="s03-belief__bars" aria-hidden="true"><i><b></b></i><i><b></b></i></div>
         <header class="s03-belief__who">

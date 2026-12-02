@@ -69,8 +69,19 @@
 .s02-profile .s02-chat__frame { position: relative; display: grid; place-items: center; width: 100%; min-height: min(36rem, calc(100svh - var(--controls-h) - 6rem)); }
 .s02-profile .s02-chat__av--last { transition: box-shadow .25s cubic-bezier(.65,0,.35,1); }
 .s02-profile .s02-chat__av--last.is-hover { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--machine); }
-.s02-profile .s02-menu { position: absolute; left: 0; top: 0; z-index: 2; min-width: 11rem; padding: .3rem; display: grid; visibility: hidden;
-    background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); transform-origin: 0 100%; }
+.s02-profile .s02-chat__row--last { position: relative; }
+/* Round 7 item 47: anchored to the row (no viewport maths, no fixed positioning): just above-right of the avatar. */
+.s02-profile .s02-menu { position: absolute; left: 1.25rem; bottom: calc(32px + .4rem); z-index: 2; min-width: 11rem; padding: .3rem; display: grid; visibility: hidden;
+    background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); transform-origin: 0 100%; white-space: nowrap; }
 .s02-profile .s02-menu__item { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .75rem; border-radius: 8px; font: 500 .9rem/1 var(--sans); color: var(--ink); }
 .s02-profile .s02-menu__item.is-hover { background: var(--surface-2); }
 .is-static .s02-profile .s02-chat { display: none; }
+
+/* Round 7 item 49: the avatar carries a blue gradient story ring (an active "My Day"). Drawn as a thin annulus
+   just outside the avatar's own background border, so the gap between ring and photo stays visible. */
+.s02-profile .s02-avatar.has-story::before { content: ""; position: absolute; inset: -9px; z-index: 1; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 210deg, var(--machine), color-mix(in srgb, var(--machine) 50%, #fff), var(--machine), color-mix(in srgb, var(--machine) 60%, var(--human)), var(--machine));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+    transition: background .4s cubic-bezier(.65,0,.35,1); }
+.is-seen .s02-profile .s02-avatar.has-story::before, .s02-profile.is-seen .s02-avatar.has-story::before { background: var(--line); }

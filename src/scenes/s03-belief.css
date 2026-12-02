@@ -4,35 +4,26 @@
     display: grid; place-items: center; width: 100%; max-width: 72rem; margin-inline: auto; min-width: 0;
 }
 .s03-belief > * { grid-area: 1 / 1; }
-.s03-belief__tray { display: grid; justify-items: center; text-align: center; gap: var(--space-3); min-width: 0; width: 100%; }
-.s03-belief__tray .scene-index { margin-bottom: 0; }
-.s03-belief__hint { color: var(--ink-2); max-width: var(--measure); font-size: var(--fs-small); }
-
-.s03-belief__row { list-style: none; margin: 0; padding: var(--space-3) var(--space-4); display: flex; gap: clamp(var(--space-2), 3vw, var(--space-4));
-    background: var(--surface); border: var(--hairline); border-radius: calc(var(--radius) * 2); box-shadow: var(--shadow); max-width: 100%; overflow: hidden; }
-.s03-belief__bubble { display: grid; justify-items: center; gap: var(--space-1); flex: none; }
-.s03-belief__ringbtn { display: grid; justify-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; min-width: 44px; min-height: 44px; }
-.s03-belief__ring {
-    --sz: clamp(3.5rem, 10vw, 5rem);
-    display: grid; place-items: center; width: var(--sz); height: var(--sz); border-radius: 50%; padding: 3px;
-    background: conic-gradient(from 210deg, var(--machine), var(--accent), var(--human), var(--machine-soft), var(--machine));
-}
-.s03-belief__ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--surface-solid); }
-.s03-belief__bubble--me .s03-belief__ring { animation: s03-spin 6s linear infinite; }
-.s03-belief__bubble--me .s03-belief__ring img { animation: s03-spin 6s linear infinite reverse; }
-@keyframes s03-spin { to { transform: rotate(1turn); } }
-.s03-belief.is-seen .s03-belief__bubble--me .s03-belief__ring { background: var(--line); animation: none; }
-.s03-belief.is-seen .s03-belief__bubble--me .s03-belief__ring img { animation: none; }
-.s03-belief__bubble--ghost .s03-belief__ring { background: var(--surface-2); }
-.s03-belief__bubble--ghost .s03-belief__label { width: 3rem; height: .6rem; border-radius: 99px; background: var(--surface-2); margin-top: .3rem; }
-.s03-belief__label { font-size: var(--fs-small); font-weight: 600; color: var(--ink); }
-@media (max-width: 479px) { .s03-belief__bubble--wide { display: none; } }
+/* Round 7 item 49: the profile from Part 2 continues here (copy of s02's markup; s02's scoped styles apply). */
+.s03-belief__profile { width: 100%; max-width: 64rem; min-width: 0; align-self: center; }
+.s03-belief__profile .s02-profile { margin: 0; }
+.s03-belief__profile .s02-bio__preview, .s03-belief__profile .s02-more { display: none; }
+.s03-belief__profile .s02-bio__full, .s03-belief__profile .s02-sign { display: block; }
+.s03-belief.is-seen .s02-avatar.has-story::before { background: var(--line); }
+.s03-belief__profile .s02-avatar.is-hover { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 12px var(--surface-2); transition: box-shadow .25s cubic-bezier(.65,0,.35,1); }
+/* "View story" menu: a child of the avatar, so it can only sit beside it. */
+.s03-belief__menu { position: absolute; left: calc(100% + .75rem); top: 50%; translate: 0 -50%; z-index: 2; display: grid; padding: .3rem; min-width: 10rem;
+    background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); visibility: hidden; transform-origin: 0 50%; white-space: nowrap; }
+.s03-belief__menu span { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .75rem; border-radius: 8px; font: 500 .9rem/1 var(--sans); color: var(--ink); }
+.s03-belief__menu span.is-hover { background: var(--surface-2); }
+.s03-belief__menu svg { width: 1.1em; height: 1.1em; }
+.s03-belief__scrim { place-self: stretch; z-index: 1; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); visibility: hidden; border-radius: var(--radius); }
 
 /* Story viewer: a 9:16 card sized from the available height, never wider than the stage. */
 .s03-belief__viewer {
     position: relative; width: min(100%, calc(var(--vh) * .5625)); aspect-ratio: 9 / 16; max-height: var(--vh);
     border-radius: calc(var(--radius) * 2); overflow: hidden; background: var(--surface-solid); box-shadow: var(--shadow);
-    border: var(--hairline); visibility: hidden; z-index: 2;
+    border: var(--hairline); visibility: hidden; z-index: 3; place-self: center;
 }
 .s03-belief__bars { position: absolute; z-index: 3; inset: var(--space-2) var(--space-2) auto; display: flex; gap: 4px; }
 .s03-belief__bars i { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--surface-solid) 45%, transparent); overflow: hidden; }
@@ -55,11 +46,4 @@
 .s03-belief__list li:last-child { border-bottom: 0; }
 .s03-belief__list li::before { content: ""; display: inline-block; width: .7em; height: 2px; margin-right: .55em; vertical-align: middle; background: var(--side); }
 
-@media (prefers-reduced-motion: reduce) { .s03-belief__ring, .s03-belief__ring img { animation: none !important; } }
-.is-static .s03-belief__ring, .is-static .s03-belief__ring img { animation: none; }
 
-/* Round 5 item 40: opening replica of Part 2's end state, fixed on <body> above the stage; non-interactive. */
-.s03-belief__from { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
-.s03-belief__from > div { transform-origin: 50% 50%; }
-.s03-belief__from .s02-profile { width: 100%; height: 100%; }
-.s03-belief__from .s02-avatar { width: 100%; height: 100%; }
