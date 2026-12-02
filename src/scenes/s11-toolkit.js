@@ -1,6 +1,6 @@
 // s11-toolkit: Toolkit, the desktop and the skill game (storyboard Scene 11).
 // Beats: the browser shrinks away to a desktop, the cursor double-clicks MyTools, a game-style skill menu opens,
-// stars fill, Software expands (every group can expand to its own stack) to its list, the cursor points at the opt-in Tech Stack button, achievements land.
+// stars fill, Software expands to its list, the cursor hovers the opt-in Tech Stack button. Achievements live in s11b-trophies.
 // TODO(open-question): star ratings in s11-toolkit.html are placeholders (only Software = 5 is from the storyboard).
 import './s11-toolkit.css';
 
@@ -34,7 +34,6 @@ export default {
         const chips = $('#s11-software');
         const nerdBtn = $('.s11-nerd');
         const stack = $('#s11-stack');
-        const achBlock = $('.s11-ach');
         const setExpanded = (btn, panel, on) => { btn.setAttribute('aria-expanded', String(on)); panel.hidden = !on; };
 
         const onTools = () => app.focus({ preventScroll: false });
@@ -96,18 +95,17 @@ export default {
         const icons = $$('.s11-icons > li');
         const rows = $$('.s11-skill');
         const starsOn = $$('.s11-stars .is-on');
-        const ach = $$('.s11-ach__list li');
         const fr = { immediateRender: false };
 
         if (!isStatic) {
             // Start state. The fromTo tweens below restore it when scrubbing back to the top.
             groupBtns.forEach((b) => setExpanded(b, panelOf(b), false));
             gsap.set(app, { autoAlpha: 0, scale: .15 });
-            gsap.set([...icons, ...rows, nerdBtn, achBlock, ...ach], { autoAlpha: 0 });
+            gsap.set([...icons, ...rows, nerdBtn], { autoAlpha: 0 });
             gsap.set(starsOn, { scale: 0, transformOrigin: '50% 50%' });
         }
 
-        const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+        const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
         // 1. Exit the browser: its window shrinks into the desktop; icons and the toolbox appear.
         tl.fromTo(browser, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .2, duration: 1, ease: 'power2.in', ...fr }, 0)
@@ -122,7 +120,7 @@ export default {
             .add(cursor.moveTo(toolsBtn, { duration: 1 }))
             .add(cursor.doubleClick({ onClick: (fwd) => toolsBtn.classList.toggle('is-picked', fwd) }))
             .addLabel('open')
-            .add(director.to({ position: [0, .3, 9], target: [0, -.4, 0], fov: 40 }, { duration: 1, ease: 'power2.inOut' }), 'open')
+            .add(director.to({ position: [0, .3, 9], target: [0, -.4, 0], fov: 40 }, { duration: 1, ease: 'sine.inOut' }), 'open')
             .fromTo(lidPivot.rotation, { x: 0 }, { x: -1.9, duration: .7, ease: 'back.out(1.4)', ...fr }, 'open')
             .fromTo(box.scale, { x: baseScale, y: baseScale, z: baseScale }, {
                 x: .001, y: .001, z: .001, duration: .6, ease: 'power2.in', ...fr,
@@ -138,22 +136,19 @@ export default {
         tl.add(cursor.moveTo({ el: swBtn, at: [.35, .5] }, { duration: .9 }), 'open+=2.4')
             .add(cursor.click({ onClick: (fwd) => setExpanded(swBtn, chips, fwd) }))
             .fromTo(chips, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: .5, ...fr })
-            .add(director.to(HOME, { duration: 1.2, ease: 'power2.inOut' }), '<');
+            .add(director.to(HOME, { duration: 1.2, ease: 'sine.inOut' }), '<');
 
-        // 5. Point at the opt-in Tech Stack button, leave; achievements land.
-        tl.fromTo(nerdBtn, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ...fr })
-            .add(cursor.moveTo(nerdBtn, { duration: .8 }))
-            .add(cursor.hover({ hold: .4 }))
+        // 5. Hover (not click) the opt-in Tech Stack button: the visitor opens it. Then leave.
+        tl.fromTo(nerdBtn, { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, ...fr })
+            .add(cursor.hover(nerdBtn, { move: .9, hold: .6 }))
             .add(cursor.exit({ to: 'right' }))
-            .fromTo(achBlock, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ...fr }, '<')
-            .fromTo(ach, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, stagger: .08, ...fr }, '<+.1')
             .to({}, { duration: .4 }); // hold the finished layout
 
         return {
             timeline: tl,
             static() {
                 box.visible = false;
-                gsap.set([app, ...icons, ...rows, nerdBtn, achBlock, ...ach, chips], { clearProps: 'opacity,visibility,transform' });
+                gsap.set([app, ...icons, ...rows, nerdBtn, chips], { clearProps: 'opacity,visibility,transform' });
                 gsap.set(starsOn, { clearProps: 'transform' });
                 gsap.set(browser, { autoAlpha: 0 });
                 toolsBtn.classList.remove('is-picked');
