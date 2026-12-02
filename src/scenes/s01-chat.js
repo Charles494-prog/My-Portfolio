@@ -1,7 +1,8 @@
 // s01-chat: Start: the chat. Owned by the s01-chat scene agent (see docs/SCENE-CONTRACT.md).
 // Feedback items 7 + 10: app icon with badge "1" -> cursor clicks -> messaging window opens -> header "is typing..."
 // -> greeting -> visitor asks "What do you do?" -> typing -> reply -> typing -> "Wanna know more about me?"
-// -> cursor right-clicks Charles's avatar -> "View profile" -> click (scene 2 opens with the skeleton profile).
+// Item 22: Part 1 ends here, chat open. The right-click / View profile beat lives at the start of Part 2.
+// Item 13: cursor.hover() takes the hand shape on the app icon (a button); Apple-like expo/quint easing.
 // All DOM; the old 3D speech bubble was removed by request.
 import './s01-chat.css';
 
@@ -30,9 +31,6 @@ export default {
         const win = $('.s01-win');
         const [m1, m2, m3, m4] = $$('[data-msg]');
         const typingRow = $('.s01-row--typing');
-        const avatar = $('.s01-av--target');
-        const menu = $('.s01-menu');
-        const viewItem = $('.s01-menu__item--on');
         $('.s01-greet').textContent = greeting();
         $('.s01-time__t').textContent = `Today ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 
@@ -47,7 +45,7 @@ export default {
         const typing = (hold) => gsap.timeline()
             .add(cursor.signal((f) => setTyping(f)))
             .add(cursor.signal((f) => setTyping(!f)), `+=${hold}`);
-        const msgIn = (el) => ff(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power2.out' });
+        const msgIn = (el) => ff(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'expo.out' });
 
         if (!isStatic) {
             gsap.set(win, { autoAlpha: 0, scale: .92 });
@@ -61,11 +59,11 @@ export default {
         tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: .45, ease: 'back.out(2.4)' }), .6);
         // b. Cursor clicks the icon; the window opens.
         tl.add(cursor.enter(app, { from: 'left', duration: 1.1 }), '+=.3')
-            .add(cursor.hover({ hold: .25 }))
+            .add(cursor.hover(app, { hold: .3, move: .4 }))
             .add(cursor.click({ onClick: (f) => app.setAttribute('aria-expanded', String(f)) }))
             .add('open')
-            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: .35, ease: 'power2.in' }), 'open')
-            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .6, ease: 'expo.out' }), 'open+=.15')
+            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: .4, ease: 'power3.in' }), 'open')
+            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'expo.out' }), 'open+=.15')
             .add(cursor.exit({ to: 'right', duration: .6 }), 'open');
         // c-d. Typing, then the greeting.
         tl.add(typing(1.2), '+=.2').add(msgIn(m1));
@@ -75,14 +73,8 @@ export default {
         tl.add(typing(1.4), '+=.3').add(msgIn(m3));
         // g. Typing, the question.
         tl.add(typing(1), '+=1.8').add(msgIn(m4));
-        // h. Cursor right-clicks the avatar, menu, View profile.
-        tl.add(cursor.enter(avatar, { from: 'bottom', duration: 1 }), '+=.8')
-            .add(cursor.rightClick({ onClick: (f) => avatar.classList.toggle('is-picked', f) }))
-            .add(ff(menu, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .25, ease: 'expo.out' }))
-            .add(cursor.moveTo(viewItem, { duration: .6 }), '+=.2')
-            .add(cursor.signal((f) => viewItem.classList.toggle('is-hover', f)))
-            .add(cursor.click(), '+=.15')
-            .add(cursor.exit({ to: 'right', duration: .6 }), '+=.1');
+        // h. Hold on the question so it can be read; Part 1 ends with the chat open.
+        tl.to({}, { duration: 1.2 });
         tlRef = tl;
 
         return {
