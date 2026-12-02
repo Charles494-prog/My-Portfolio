@@ -118,6 +118,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .js .story { position: fixed; inset: 0; }
 .js .scene { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
 .js .scene.is-current { visibility: visible; opacity: 1; }
+/* Round 5 item 40: the outgoing part stays painted until the incoming part has painted (shell removes it). */
+.js .scene.is-outgoing { visibility: visible; opacity: 1; pointer-events: none; }
 .js .scene-stage { height: 100svh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .no-js .scene-stage { min-height: 100svh; border-top: var(--hairline); }
 .scene-title { font-size: var(--fs-h2); }

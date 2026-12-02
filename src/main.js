@@ -48,7 +48,7 @@ const applyTheme = (t) => { world.fog.color.copy(t.colors.bg); renderer?.setClea
 theme.onChange(applyTheme); applyTheme(theme.tokens);
 
 const director = createDirector({ camera, gsap });
-const cursor = createCursor({ gsap, theme, isMobile, canvas: isStatic ? null : document.getElementById('cursorLayer') });
+const cursor = createCursor({ gsap, theme, isMobile, sound, canvas: isStatic ? null : document.getElementById('cursorLayer') });
 gsap.ticker.lagSmoothing(0);
 
 // ---------- Frame hooks + render loop ----------
@@ -75,6 +75,25 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
+// ---------- Hand-over info (Round 5 item 40) ----------
+// ctx.handoff lets a scene read the previous part while it is still painted at its END state, so its own
+// first frame can replicate it exactly (same element, same position) before morphing.
+let lastFrom = null;
+function handoffInfo(o) {
+    return {
+        id: o.mod.id, section: o.section, result: o.result,
+        /** Viewport rect of an element in the previous part's end state (null if absent). */
+        rectOf(sel) { const el = typeof sel === 'string' ? o.section.querySelector(sel) : sel; return el ? el.getBoundingClientRect() : null; },
+        /** Deep clone of an element of the previous part (ids removed, aria-hidden) to seed a replica. */
+        clone(sel) {
+            const el = typeof sel === 'string' ? o.section.querySelector(sel) : sel;
+            if (!el) return null;
+            const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+            c.setAttribute('aria-hidden', 'true'); return c;
+        },
+    };
+}
+
 // ---------- Mount scenes ----------
 const mounted = [];
 SCENES.forEach((mod, i) => {
@@ -99,6 +118,10 @@ SCENES.forEach((mod, i) => {
         isMobile, reducedMotion, isStatic,
         quality: isMobile ? 'low' : 'high',
         onFrame(fn) { hooks.add(fn); return () => hooks.delete(fn); },
+        /** Previous part's end state while entering forward (null otherwise). See SCENE-CONTRACT "Continuity". */
+        get handoff() { return lastFrom && mounted[current]?.mod.id === mod.id ? handoffInfo(lastFrom) : null; },
+        /** The part before this one in story order (its <section>), for replicas built at mount time. */
+        get prevSection() { return i > 0 ? document.getElementById(SCENES[i - 1].id) : null; },
     };
 
     cursor.scope(section);
@@ -183,34 +206,53 @@ const TRANSITIONS = {
 };
 const T_EASE = 'power3.inOut';
 
+const afterPaint = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn)); // incoming has painted a frame
+
+/**
+ * Round 5 item 40: never a blank frame. The outgoing part stays fully visible underneath (or on top for page
+ * turns, which reveal the incoming part already at full opacity) until the incoming part has painted and
+ * finished arriving; only then is it hidden. `continuesFrom` parts appear instantly on top of the outgoing part
+ * (their first frame replicates its end state), so the hand-over is invisible and the scene's own morph plays.
+ */
 function showSection(m, from, direction = 1) {
     mounted.forEach((o) => {
         const on = o === m;
         o.section.classList.toggle('is-current', on);
         o.section.inert = !on;
         o.section.setAttribute('aria-hidden', String(!on));
-        if (!on && o !== from) { gsap.killTweensOf(o.section); o.section.classList.remove('is-turning'); gsap.set(o.section, { clearProps: clearT }); }
+        if (!on && o !== from) { gsap.killTweensOf(o.section); o.section.classList.remove('is-turning', 'is-outgoing'); gsap.set(o.section, { clearProps: clearT }); }
     });
     m.section.querySelector('.scene-stage').scrollTop = 0;
     gsap.killTweensOf(m.section);
-    if (instant()) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); if (from && from !== m) gsap.set(from.section, { clearProps: clearT }); return; }
-    const t = direction > 0 ? (TRANSITIONS[m.mod.transition] ?? TRANSITIONS.fade) : TRANSITIONS.fade;
+    const release = () => { if (!from || from === m) return; from.section.classList.remove('is-turning', 'is-outgoing'); gsap.set(from.section, { clearProps: clearT }); };
+    if (from && from !== m) { gsap.killTweensOf(from.section); from.section.classList.add('is-outgoing'); } // stays painted
+    if (instant()) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); afterPaint(release); return; }
+    const continues = direction > 0 && continuesFrom(m);
+    const t = continues ? TRANSITIONS.seamless : direction > 0 ? (TRANSITIONS[m.mod.transition] ?? TRANSITIONS.fade) : TRANSITIONS.fade;
     const rev = direction < 0;
     const flip = (v) => (rev ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' && ['y', 'scale'].includes(k) ? (k === 'scale' ? 2 - x : -x) : x])) : v);
+    const turning = !!t.setup && from && from !== m;
     if (from && from !== m) {
-        gsap.killTweensOf(from.section);
-        t.setup?.(from.section, m.section);
-        gsap.to(from.section, {
-            ...flip(t.out), duration: t.outDur, ease: T_EASE, overwrite: true,
-            onComplete: () => { from.section.classList.remove('is-turning'); gsap.set(from.section, { clearProps: clearT }); },
-        });
+        if (turning) t.setup(from.section, m.section);
+        else { gsap.set(from.section, { zIndex: 2 }); gsap.set(m.section, { zIndex: 3 }); }
+        // Outgoing: movement only; its opacity is kept (except a page turn, whose page swings away on top).
+        const { autoAlpha, ...move } = flip(t.out);
+        gsap.to(from.section, { ...(turning ? flip(t.out) : move), duration: t.outDur, ease: T_EASE, overwrite: true });
+        // Non-turn: once the incoming part is mostly in (and painted), the outgoing one dissolves beneath it,
+        // so the two never both sit at low opacity (no blank or empty-looking frame). Seamless: hidden after paint.
+        if (!turning && !continues) gsap.to(from.section, { autoAlpha: 0, duration: t.inDur * .5, delay: t.inDur * .45, ease: T_EASE, overwrite: false });
     }
-    gsap.fromTo(m.section, { ...flip(t.from) }, {
+    // Incoming under a turning page is already fully opaque, so nothing blank ever shows.
+    const fromVars = turning ? { ...flip(t.from), autoAlpha: 1 } : { ...flip(t.from) };
+    gsap.fromTo(m.section, fromVars, {
         autoAlpha: 1, scale: 1, filter: 'blur(0px)', x: 0, y: 0, z: 0, rotationY: 0,
-        duration: t.inDur, delay: from ? t.delay : 0, ease: T_EASE, overwrite: true,
-        onComplete: () => gsap.set(m.section, { clearProps: clearT }),
+        duration: t.inDur, delay: from && !continues ? Math.min(t.delay, .1) : 0, ease: T_EASE, overwrite: true,
+        onComplete: () => { gsap.set(m.section, { clearProps: clearT }); afterPaint(release); },
     });
 }
+
+/** A scene that begins on the previous part's end UI: `continuesFrom: true` (or the old `transition: 'seamless'`). */
+const continuesFrom = (m) => !!m.mod.continuesFrom || m.mod.transition === 'seamless';
 
 function updateControls() {
     const m = mounted[current];
@@ -298,6 +340,8 @@ function enter(to, { direction = 1, immediate = false } = {}) {
 
     mounted.forEach((o) => { if (o !== from && o !== m && active.has(o.mod.id)) setRendered(o, false); });
     current = to;
+    lastFrom = direction > 0 ? from ?? null : null;
+    try { m.result.onEnter?.({ from: lastFrom ? handoffInfo(lastFrom) : null, direction }); } catch (err) { console.error(err); }
     showSection(m, from, direction);
     setRendered(m, true);
 
@@ -313,7 +357,13 @@ function enter(to, { direction = 1, immediate = false } = {}) {
 
     const done = () => { if (from && from !== m) setRendered(from, false); };
 
-    if (skipAnim || !from) {
+    if (skipAnim || !from || (direction > 0 && continuesFrom(m))) {
+        if (from && !skipAnim) { // continues: no camera trip, the scene's first frame IS the previous end
+            director.apply(target);
+            busy = true; updateControls();
+            afterPaint(() => { done(); startScene(m); });
+            return;
+        }
         director.apply(target);
         done();
         if (direction > 0 && !skipAnim) startScene(m);

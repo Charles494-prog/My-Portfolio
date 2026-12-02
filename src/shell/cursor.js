@@ -49,7 +49,7 @@ function shadowTexture() {
     return new THREE.CanvasTexture(c);
 }
 
-export function createCursor({ gsap, theme, isMobile, canvas = null }) {
+export function createCursor({ gsap, theme, isMobile, canvas = null, sound = null }) {
     const size = isMobile ? 22 : 28;
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(0, innerWidth, 0, -innerHeight, -500, 500);
@@ -164,6 +164,10 @@ export function createCursor({ gsap, theme, isMobile, canvas = null }) {
     /** Fires fn(true) when the playhead passes forward, fn(false) when it passes backwards. */
     const signal = (fn) => { const o = { v: 0 }; return gsap.fromTo(o, { v: 0 }, { v: 1, duration: .001, immediateRender: false, onComplete: () => fn?.(true), onReverseComplete: () => fn?.(false) }); };
 
+    // Round 5 item 41: audible press (WebAudio click via the sound module; muted toggle respected there).
+    // A skip that jumps past many clicks is throttled by the sound module to a single click.
+    const clickSound = (name) => { if (vis.opacity > .05) sound?.play(name); };
+
     const api = {
         scene, camera, frame, resize, render,
         /** Current shape name ('arrow' | 'pointer' | 'text'). */
@@ -221,7 +225,7 @@ export function createCursor({ gsap, theme, isMobile, canvas = null }) {
         click({ onClick, duration = .35 } = {}) {
             return tl()
                 .add(tween({ press: 0 }, { press: 1, duration: duration * .35, ease: 'power2.in' }))
-                .add(signal(onClick))
+                .add(signal((fwd) => { if (fwd) clickSound('click'); onClick?.(fwd); }))
                 .add(tween({ press: 1 }, { press: 0, duration: duration * .65, ease: 'back.out(3)' }))
                 .add(tween({ ripple: 0 }, { ripple: 1, duration: duration * 1.4, ease: 'power2.out' }), '<');
         },
@@ -229,7 +233,7 @@ export function createCursor({ gsap, theme, isMobile, canvas = null }) {
         rightClick({ onClick, duration = .35 } = {}) {
             return tl()
                 .add(tween({ press: 0 }, { press: 1, duration: duration * .35, ease: 'power2.in' }))
-                .add(signal(onClick))
+                .add(signal((fwd) => { if (fwd) clickSound('rightClick'); onClick?.(fwd); }))
                 .add(tween({ press: 1 }, { press: 0, duration: duration * .65, ease: 'back.out(3)' }))
                 .add(tween({ rippleRight: 0 }, { rippleRight: 1, duration: duration * 1.4, ease: 'power2.out' }), '<');
         },

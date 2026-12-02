@@ -237,3 +237,31 @@ scroll and fit the viewport; no 3D over text; no console errors.
 - `director.cut(shot)` hard-cuts; `director.toHome(opts)` tweens back to the scene's home shot.
 - Setting the start state with `gsap.set` in `mount()` behind `!isStatic` is still the expected pattern.
 - Deep link `/#sNN-id` opens that scene in its end state; the hash follows the current scene.
+
+## Round 5 (shell)
+
+### Continuity (item 40): never a blank frame
+- The shell keeps the outgoing part painted (`.is-outgoing`) until the incoming part has painted and arrived;
+  only then is it hidden. For non-turn transitions the incoming part sits on top and the outgoing one only
+  dissolves in the second half of the arrival; page turns reveal an incoming part that is already opaque.
+- `export default { continuesFrom: true, ... }` (the old `transition: 'seamless'` means the same): the part
+  BEGINS on the previous part's END UI. No section fade and no camera trip: the incoming section appears
+  instantly on top, the outgoing one is removed after the first paint, then your timeline plays. Your timeline
+  at progress 0 MUST look exactly like the previous part's end (same element, same position, same size), and
+  the first beats are the morph (zoom / pan / fly / page turn / expand) into your scene.
+- `ctx.handoff` (getter; non-null only while this part is being entered forward):
+  `{ id, section, result, rectOf(selectorOrEl) -> DOMRect|null, clone(selectorOrEl) -> Element|null }`.
+  It reads the previous part while it is still painted at its end state. Use it from `onEnter`.
+- `result.onEnter({ from, direction })` (optional, returned from `mount()`): called right before the section is
+  shown. `from` is the same object as `ctx.handoff` (null when going back or deep-linking). Use it to measure
+  `from.rectOf('.post-reply')` and place your replica exactly there before the first frame.
+- `ctx.prevSection`: the previous part's `<section>` in story order (available at mount), for building a
+  static replica up front.
+
+### Sounds (items 39, 41)
+- `ctx.sound.play('sent')` = iPhone "message sent" (public/sounds/sent.mp3). Use it when the narrator's own
+  chat message leaves the composer (one per message, at the moment the bubble appears). Use `'receive'` or
+  `'notify'` for incoming messages. Keep it to one cue per message; never stack two cues on the same beat.
+- `cursor.click()` / `cursor.rightClick()` / `doubleClick()` now play a subtle synthesized click automatically
+  (WebAudio, muted with the sound toggle, throttled so a skip plays at most one). Scenes do nothing; you can
+  also call `ctx.sound.play('click' | 'rightClick')` for a non-cursor press.
