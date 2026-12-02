@@ -1,7 +1,30 @@
 <!-- s06-tests markup. Owned by the s06-tests scene agent. Inlined into index.html at build time. -->
 <div class="s06-tests">
-    <span class="eyebrow scene-index">Scene 06</span>
-    <h2 class="scene-title" id="s06-tests-title">Proof B: 500 tests</h2>
-    <p class="lead s06-tests__line">Things break. Then 500 of 500 pass.</p>
-    <p class="s06-tests__todo eyebrow">Stub. Built in a later phase.</p>
+    <div class="s06-boot" aria-hidden="true">
+        <div class="s06-boot__frame">
+            <p class="s06-boot__label">System loading&hellip;</p>
+            <div class="s06-boot__bar"><span class="s06-boot__fill"></span></div>
+            <p class="s06-boot__meta"><span class="s06-boot__pct">0</span>%</p>
+            <div class="s06-err s06-err--1">
+                <svg class="s06-err__icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>
+                <p class="s06-err__title">Critical error</p>
+                <p class="s06-err__code">0x0001: report_total does not match source</p>
+                <span class="s06-err__btn">Restart</span>
+            </div>
+            <div class="s06-err s06-err--2">
+                <svg class="s06-err__icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>
+                <p class="s06-err__title">Critical error</p>
+                <p class="s06-err__code">0x0002: unexpected null in member record</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="s06-copy">
+        <span class="eyebrow scene-index">Proof B</span>
+        <h2 class="scene-title" id="s06-tests-title">Things break. So I test them.</h2>
+        <p class="s06-count" aria-live="off"><span class="s06-count__n">500</span> <span class="s06-count__of">of 500 passing</span></p>
+        <div class="s06-meter" aria-hidden="true"><span class="s06-meter__fill"></span></div>
+        <p class="lead s06-line">I wrote about 500 tests so the team can trust the system every day.</p>
+        <p class="s06-end">I&rsquo;m not lazy. I craft things to be reliable.</p>
+    </div>
 </div>

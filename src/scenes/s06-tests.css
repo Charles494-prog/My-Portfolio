@@ -1,3 +1,43 @@
-/* s06-tests styles. Owned by the s06-tests scene agent. Scope every rule under .s06-tests or #s06-tests. */
-.s06-tests { display: grid; gap: var(--space-4); max-width: 60rem; }
-.s06-tests__todo { color: var(--human); }
+/* s06-tests styles. Owned by the s06-tests scene agent. Every rule scoped under .s06-tests. */
+.s06-tests { position: relative; width: 100%; height: 100%; display: grid; align-items: center; }
+
+/* Boot / error overlay (animated mode only) */
+.s06-tests .s06-boot { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
+.s06-tests .s06-boot__frame {
+    position: relative; width: min(30rem, 100%); padding: var(--space-6) var(--space-5);
+    border-top: var(--hairline); border-bottom: var(--hairline); background: var(--bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink);
+}
+.s06-tests .s06-boot__label { margin: 0 0 var(--space-3); font-size: var(--fs-body); letter-spacing: .02em; }
+.s06-tests .s06-boot__bar { height: 2px; background: var(--line); overflow: hidden; }
+.s06-tests .s06-boot__fill { display: block; height: 100%; width: 100%; background: var(--machine); transform-origin: 0 50%; transform: scaleX(0); }
+.s06-tests .s06-boot__meta { margin: var(--space-2) 0 0; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.s06-tests .s06-err {
+    position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: var(--space-2);
+    padding: var(--space-5); background: var(--bg); color: var(--bad); visibility: hidden; opacity: 0;
+}
+.s06-tests .s06-err__title { margin: 0; font-family: var(--serif); font-size: var(--fs-h2); line-height: 1; letter-spacing: -.01em; }
+.s06-tests .s06-err__code { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
+.s06-tests .s06-err__btn {
+    margin-top: var(--space-2); min-height: 44px; padding: 0 var(--space-4); display: inline-grid; place-items: center;
+    border: 1px solid currentColor; border-radius: var(--radius); font-size: var(--fs-small); font-family: var(--sans);
+}
+
+/* Story copy (left on desktop, bottom on mobile; the 3D wall sits on the other side) */
+.s06-tests .s06-copy { display: grid; gap: var(--space-3); max-width: 34rem; align-self: end; padding-bottom: var(--space-4); }
+.s06-tests .scene-title { margin: 0; }
+.s06-tests .s06-count { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: .3em; font-family: var(--serif); }
+.s06-tests .s06-count__n { font-size: var(--fs-display); line-height: .9; color: var(--machine); font-variant-numeric: tabular-nums; min-width: 3ch; }
+.s06-tests .s06-count__of { font-size: var(--fs-lead); color: var(--ink-2); }
+.s06-tests .s06-meter { height: 1px; background: var(--line); max-width: 22rem; }
+.s06-tests .s06-meter__fill { display: block; height: 100%; background: var(--machine); transform-origin: 0 50%; }
+.s06-tests .s06-line { margin: 0; max-width: var(--measure); }
+.s06-tests .s06-end { margin: 0; font-family: var(--serif); font-style: italic; font-size: var(--fs-lead); color: var(--human); }
+
+@media (min-width: 768px) {
+    .s06-tests .s06-copy { align-self: center; padding-bottom: 0; }
+}
+
+/* Static mode: the boot overlay is story decoration only; the copy is the full end state. */
+.is-static .s06-tests { height: auto; }
+.is-static .s06-tests .s06-boot { display: none; }
