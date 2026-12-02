@@ -1,8 +1,9 @@
 // s06-tests: Proof B: 500 tests. Owned by the s06-tests scene agent (see docs/SCENE-CONTRACT.md).
-// Beats (storyboard): fake boot "System loading..." -> red Critical error + camera shake -> cursor clicks
-// Debug, progress restarts -> second Critical error -> camera pulls back to a 3D wall of 500 tiles
-// (one InstancedMesh) -> a scan line sweeps, failing tiles flash red then turn green one by one while the
-// counter climbs to 500 of 500 passing -> copy lands, end line. End state: copy + counter at 500 (static too).
+// Beats (Round 6 items 44/45): a build console climbs 0 -> 100%; errors land at 30, 50, 65% and then ever
+// closer together near the end; each red FAIL row is fixed (cursor clicks the first ones; the row turns green
+// with a short fix label) before progress resumes -> camera pulls back to a 3D wall of 500 tiles (one
+// InstancedMesh) that starts red and flips to green as fixes land while the counter climbs to 500 of 500.
+// End state: copy + counter at 500 (static too).
 import './s06-tests.css';
 import { createReplica } from './s06-tests.replica.js';
 
@@ -10,7 +11,6 @@ const COLS = 25;
 const ROWS = 20;
 const N = COLS * ROWS; // 500
 const STEP = .5;       // tile pitch in world units
-const SCAN_END = .55;  // share of the sweep progress spent scanning; the rest fixes failing tiles
 
 export default {
     id: 's06-tests',
@@ -45,29 +45,21 @@ export default {
             m4.makeTranslation(c * STEP - w / 2, h / 2 - r * STEP, 0);
             tiles.setMatrixAt(i, m4);
         }
-        // Deterministic "failing" set (~14%) and the order they get fixed in.
-        const failing = [];
-        for (let i = 0; i < N; i++) if (((i * 2654435761) >>> 0) % 100 < 14) failing.push(i);
-        const fixAt = new Float32Array(N).fill(-1);
-        failing.forEach((idx, k) => { fixAt[idx] = SCAN_END + .05 + (.4 * k) / failing.length; });
+        // Every tile starts failing (red); a deterministic shuffled order decides when each flips to green,
+        // slow at first, then faster, then settling (ease-in-out over the order).
+        const fixAt = new Float32Array(N);
+        const key = (i) => ((i * 2654435761) >>> 0) % 997;
+        const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => key(a) - key(b) || a - b);
+        order.forEach((idx, k) => { const u = k / (N - 1); fixAt[idx] = .02 + .93 * (u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)); });
         wall.add(tiles);
 
-        // Scan line: a thin bright bar that sweeps across the wall.
-        const scanGeo = new THREE.PlaneGeometry(.06, h + STEP * 2);
-        const scanMat = new THREE.MeshBasicMaterial({ color: theme.colors.human, transparent: true, opacity: 0, depthWrite: false });
-        const scan = new THREE.Mesh(scanGeo, scanMat);
-        scan.position.z = .2;
-        wall.add(scan);
-
-        // Colours, recomputed whenever the sweep progress (or theme) changes. Pure function of progress -> reversible.
-        const cols = { idle: new THREE.Color(), bad: new THREE.Color(), good: new THREE.Color(), flash: new THREE.Color() };
+        // Colours: a pure function of sweep progress, so scrubbing back is exact.
+        const cols = { bad: new THREE.Color(), good: new THREE.Color(), flash: new THREE.Color() };
         const tmp = new THREE.Color();
         const setColors = (t) => {
-            cols.idle.copy(t.colors.surface2).lerp(t.colors.muted, .25);
             cols.bad.copy(t.colors.bad);
             cols.good.copy(t.colors.good);
-            cols.flash.copy(t.colors.bad).lerp(new THREE.Color(1, 1, 1), .35);
-            scanMat.color.copy(t.colors.human);
+            cols.flash.copy(t.colors.good).lerp(new THREE.Color(1, 1, 1), .45);
         };
         setColors(theme);
 
@@ -75,21 +67,17 @@ export default {
         const meterFill = $('.s06-meter__fill');
         const sweep = { p: 0 };
         let lastPassing = -1;
+        const FLASH = .03;
         const paint = () => {
             const p = sweep.p;
-            const s = Math.min(p / SCAN_END, 1);
             let passing = 0;
             for (let i = 0; i < N; i++) {
-                if (s < colOf[i] || p === 0) { tiles.setColorAt(i, cols.idle); continue; }
-                if (fixAt[i] < 0 || p >= fixAt[i]) { tiles.setColorAt(i, cols.good); passing++; continue; }
-                // failing: flash right after the scan passes, then hold red until fixed
-                const since = (s - colOf[i]) * SCAN_END;
-                tmp.copy(cols.flash).lerp(cols.bad, Math.min(since / .04, 1));
-                tiles.setColorAt(i, since < .04 ? tmp : cols.bad);
+                if (p < fixAt[i]) { tiles.setColorAt(i, cols.bad); continue; }
+                passing++;
+                const since = p - fixAt[i];
+                tiles.setColorAt(i, since < FLASH ? tmp.copy(cols.flash).lerp(cols.good, since / FLASH) : cols.good);
             }
             tiles.instanceColor.needsUpdate = true;
-            scan.position.x = s * w - w / 2;
-            scanMat.opacity = p > 0 && s < 1 ? .9 : 0;
             if (passing !== lastPassing) {
                 lastPassing = passing;
                 countEl.textContent = String(passing);
@@ -109,25 +97,30 @@ export default {
         const boot = $('.s06-boot');
         const fill = $('.s06-boot__fill');
         const pct = $('.s06-boot__pct');
-        const label = $('.s06-boot__label');
-        const err1 = $('.s06-err--1');
-        const err2 = $('.s06-err--2');
-        const btn = $('.s06-err__btn');
+        const rows = [...stage.querySelectorAll('.s06-log__row')];
+        const fixedEl = $('.s06-boot__fixed');
         const copy = $('.s06-copy');
         const heading = [$('.scene-index'), $('.scene-title')];
         const count = $('.s06-count');
         const meter = $('.s06-meter');
         const line = $('.s06-line');
-        const end = $('.s06-end');
 
         const load = { v: 0 };
         const showPct = () => { pct.textContent = String(Math.round(load.v)); fill.style.transform = `scaleX(${load.v / 100})`; };
         const loadTo = (from, to, duration) => gsap.fromTo(load, { v: from }, { v: to, duration, ease: 'power1.inOut', onUpdate: showPct, ...F });
+        // Fixed state per row, driven by a tween proxy so scrubbing either way restores it exactly.
+        const fixed = rows.map(() => ({ f: 0 }));
+        const showFixed = () => {
+            let n = 0;
+            rows.forEach((r, k) => { const on = fixed[k].f >= .5; r.classList.toggle('is-fixed', on); n += on; });
+            fixedEl.textContent = String(n);
+        };
 
         // Pre-roll state (progress 0).
         gsap.set(boot, { autoAlpha: 1 });
-        gsap.set([err1, err2], { autoAlpha: 0 });
-        gsap.set([...heading, count, meter, line, end], { autoAlpha: 0 });
+        gsap.set(rows, { autoAlpha: 0 });
+        showFixed();
+        gsap.set([...heading, count, meter, line], { autoAlpha: 0 });
         gsap.set(wall.scale, { x: .001, y: .001, z: .001 });
         showPct();
 
@@ -136,25 +129,28 @@ export default {
         const tl = gsap.timeline();
         const rep = createReplica(ctx, 's06-replica');
 
-        // Beat 1: boot screen loads, then a red Critical error takes over; camera shakes.
-        tl.add(director.to(close, { duration: .3, ease: 'power3.inOut' }))
-            .add(loadTo(0, 64, 1.1), '<')
-            .add('err1')
-            .fromTo(err1, { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'expo.out', ...F }, 'err1')
-            .add(director.shake(.35, .5), 'err1');
-
-        // Beat 2: cursor clicks Debug, progress restarts, a second critical error appears.
-        // Cursor lives on the shell's top layer (#cursorLayer), so it lands ON the Debug button above the card.
-        tl.add(cursor.enter(err1, { from: 'right' }), 'err1+=.3')
-            .add(cursor.hover(btn, { duration: .25, hold: .15, move: .7 }))
-            .add(cursor.click())
-            .fromTo(err1, { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ease: 'power2.in', ...F })
-            .add(cursor.exit({ to: 'bottom' }), '<')
-            .add(loadTo(0, 81, 1), '<')
-            .add('err2')
-            .fromTo(err2, { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'expo.out', ...F }, 'err2')
-            .add(director.shake(.5, .6), 'err2')
-            .to({}, { duration: .35 });
+        // Beats 1-2: progress climbs; each error stops it and is fixed; the gaps shrink toward the end.
+        tl.add(director.to(close, { duration: .3, ease: 'power3.inOut' }));
+        let prev = 0;
+        rows.forEach((row, k) => {
+            const at = Number(row.dataset.at);
+            tl.add(loadTo(prev, at, Math.max(.2, (at - prev) * .03)), k === 0 ? '<' : '>');
+            const lbl = `err${k}`;
+            tl.add(lbl).fromTo(row, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: .25, ease: 'power2.inOut', ...F }, lbl);
+            if (k < 3) tl.add(director.shake(.2 + k * .08, .35), lbl);
+            if (k < 2) {
+                // Charles fixes the first ones by hand.
+                tl.add(cursor.enter(row, { from: 'right' }), `${lbl}+=.15`)
+                    .add(cursor.hover(row.querySelector('.s06-log__msg'), { duration: .2, hold: .1, move: .5 }))
+                    .add(cursor.click());
+            } else {
+                tl.to({}, { duration: Math.max(.12, .45 - k * .05) });
+            }
+            tl.fromTo(fixed[k], { f: 0 }, { f: 1, duration: .05, ease: 'none', onUpdate: showFixed, ...F });
+            if (k === 1) tl.add(cursor.exit({ to: 'bottom' }));
+            prev = at;
+        });
+        tl.add(loadTo(prev, 100, .35)).to({}, { duration: .35 });
 
         // Beat 3: camera pulls back to reveal the wall of 500 tiles.
         tl.add('reveal')
@@ -164,7 +160,7 @@ export default {
             .fromTo(heading, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .9, stagger: .08, ease: 'expo.out', ...F }, 'reveal+=.6')
             .fromTo([count, meter], { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ...F }, 'reveal+=.8');
 
-        // Beat 4: scan line sweeps; failing tiles flash red, then turn green one by one; counter climbs to 500.
+        // Beat 4: the red wall flips to green tile by tile; counter climbs to 500.
         tl.fromTo(sweep, { p: 0 }, { p: 1, duration: 3, ease: 'none', onUpdate: paint, ...F }, 'reveal+=1.2');
 
         // Beat 0 (Round 5 item 40): Part 5's end frame is on screen at progress 0. It shrinks into the test rig:
@@ -176,25 +172,24 @@ export default {
             .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: 'power2.inOut', ...F }, MORPH - .4)
             .fromTo(boot, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: .6, ease: 'power2.inOut', ...F }, MORPH - .5);
 
-        // Beat 5: text lands, then the end line.
-        tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', ...F }, '>-.2')
-            .fromTo(end, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', ...F }, '>+.2')
-            .to({}, { duration: .5 });
+        // Beat 5: the closing line lands.
+        tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'power2.inOut', ...F }, '>-.2')
+            .to({}, { duration: .6 });
 
         return {
             timeline: tl,
             onEnter({ from }) { rep.build(from); },
             static() {
                 gsap.set(rep.wrap, { autoAlpha: 0 });
-                gsap.set([...heading, count, meter, line, end, copy], { clearProps: 'all' });
+                gsap.set([...heading, count, meter, line, copy], { clearProps: 'all' });
                 countEl.textContent = String(N);
                 meterFill.style.transform = 'scaleX(1)';
             },
             dispose() {
                 offFrame(); offTheme(); rep.dispose();
-                wall.remove(tiles, scan);
+                wall.remove(tiles);
                 scene.remove(wall);
-                tiles.dispose(); tileGeo.dispose(); tileMat.dispose(); scanGeo.dispose(); scanMat.dispose();
+                tiles.dispose(); tileGeo.dispose(); tileMat.dispose();
             },
         };
     },

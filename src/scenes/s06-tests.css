@@ -1,27 +1,35 @@
 /* s06-tests styles. Owned by the s06-tests scene agent. Every rule scoped under .s06-tests. */
 .s06-tests { position: relative; width: 100%; height: 100%; display: grid; align-items: center; }
 
-/* Boot / error overlay (animated mode only) */
-.s06-tests .s06-boot { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
+/* Build console (animated mode only): progress climbs, errors arrive faster near the end, each one is fixed. */
+.s06-tests .s06-boot { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; padding: var(--space-4); }
 .s06-tests .s06-boot__frame {
-    position: relative; width: min(30rem, 100%); padding: var(--space-6) var(--space-5);
-    border-top: var(--hairline); border-bottom: var(--hairline); background: var(--bg);
+    width: min(34rem, 100%); padding: var(--space-5); display: grid; gap: var(--space-3);
+    background: var(--surface-solid); border: var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink);
 }
-.s06-tests .s06-boot__label { margin: 0 0 var(--space-3); font-size: var(--fs-body); letter-spacing: .02em; }
-.s06-tests .s06-boot__bar { height: 2px; background: var(--line); overflow: hidden; }
+.s06-tests .s06-boot__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.s06-tests .s06-boot__label { font-size: var(--fs-small); color: var(--ink-2); }
+.s06-tests .s06-boot__meta { font-family: var(--serif); font-size: var(--fs-h2); line-height: 1; font-variant-numeric: tabular-nums; }
+.s06-tests .s06-boot__bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .s06-tests .s06-boot__fill { display: block; height: 100%; width: 100%; background: var(--machine); transform-origin: 0 50%; transform: scaleX(0); }
-.s06-tests .s06-boot__meta { margin: var(--space-2) 0 0; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
-.s06-tests .s06-err {
-    position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: var(--space-2);
-    padding: var(--space-5); background: var(--bg); color: var(--bad); visibility: hidden; opacity: 0;
+.s06-tests .s06-boot__status { margin: 0; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.s06-tests .s06-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-height: 0; }
+.s06-tests .s06-log__row {
+    display: grid; grid-template-columns: 4.2em 1fr; column-gap: var(--space-2); align-items: baseline;
+    padding: .3em .5em; border-radius: calc(var(--radius) / 2); font-size: var(--fs-small); line-height: 1.35;
+    --tone: var(--bad); border-left: 2px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 9%, transparent);
 }
-.s06-tests .s06-err__title { margin: 0; font-family: var(--serif); font-size: var(--fs-h2); line-height: 1; letter-spacing: -.01em; }
-.s06-tests .s06-err__code { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
-.s06-tests .s06-err__btn {
-    margin-top: var(--space-2); min-height: 44px; padding: 0 var(--space-4); display: inline-grid; place-items: center;
-    border: 1px solid currentColor; border-radius: var(--radius); font-size: var(--fs-small); font-family: var(--sans);
-}
+.s06-tests .s06-log__row.is-fixed { --tone: var(--good); }
+.s06-tests .s06-log__tag { color: var(--tone); font-weight: 600; letter-spacing: .04em; grid-row: span 2; }
+.s06-tests .s06-log__ok, .s06-tests .is-fixed .s06-log__fail { display: none; }
+.s06-tests .is-fixed .s06-log__ok { display: inline; }
+.s06-tests .s06-log__msg { color: var(--ink); overflow-wrap: anywhere; }
+.s06-tests .is-fixed .s06-log__msg { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.s06-tests .s06-log__fix { color: var(--good); display: none; overflow-wrap: anywhere; }
+.s06-tests .s06-log__fix::before { content: "\2192\00a0"; }
+.s06-tests .is-fixed .s06-log__fix { display: block; }
 
 /* Story copy (left on desktop, bottom on mobile; the 3D wall sits on the other side) */
 .s06-tests .s06-copy { display: grid; gap: var(--space-3); max-width: 34rem; align-self: end; padding-bottom: var(--space-4); }
@@ -32,7 +40,6 @@
 .s06-tests .s06-meter { height: 1px; background: var(--line); max-width: 22rem; }
 .s06-tests .s06-meter__fill { display: block; height: 100%; background: var(--machine); transform-origin: 0 50%; }
 .s06-tests .s06-line { margin: 0; max-width: var(--measure); }
-.s06-tests .s06-end { margin: 0; font-family: var(--serif); font-style: italic; font-size: var(--fs-lead); color: var(--human); }
 
 @media (min-width: 768px) {
     .s06-tests .s06-copy { align-self: center; padding-bottom: 0; }

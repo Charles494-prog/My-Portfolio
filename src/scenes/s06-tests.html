@@ -2,20 +2,54 @@
 <div class="s06-tests">
     <div class="s06-boot" aria-hidden="true">
         <div class="s06-boot__frame">
-            <p class="s06-boot__label">System loading&hellip;</p>
+            <div class="s06-boot__head">
+                <span class="s06-boot__label">Building SmartSchool</span>
+                <span class="s06-boot__meta"><span class="s06-boot__pct">0</span>%</span>
+            </div>
             <div class="s06-boot__bar"><span class="s06-boot__fill"></span></div>
-            <p class="s06-boot__meta"><span class="s06-boot__pct">0</span>%</p>
-            <div class="s06-err s06-err--1">
-                <svg class="s06-err__icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>
-                <p class="s06-err__title">Critical error</p>
-                <p class="s06-err__code">0x0001: report_total does not match source</p>
-                <span class="s06-err__btn" data-narrated data-cursor="pointer">Debug</span>
-            </div>
-            <div class="s06-err s06-err--2">
-                <svg class="s06-err__icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>
-                <p class="s06-err__title">Critical error</p>
-                <p class="s06-err__code">0x0002: unexpected null in member record</p>
-            </div>
+            <ol class="s06-log">
+                <li class="s06-log__row" data-at="30">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">report_total does not match source</span>
+                    <span class="s06-log__fix">Recalculate totals from ledger</span>
+                </li>
+                <li class="s06-log__row" data-at="50">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">unexpected null in member record</span>
+                    <span class="s06-log__fix">Guard optional member fields</span>
+                </li>
+                <li class="s06-log__row" data-at="65">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">timezone drift in attendance log</span>
+                    <span class="s06-log__fix">Store times in Asia/Manila</span>
+                </li>
+                <li class="s06-log__row" data-at="76">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">duplicate receipt number</span>
+                    <span class="s06-log__fix">Lock receipt sequence</span>
+                </li>
+                <li class="s06-log__row" data-at="84">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">grade rounding off by 0.01</span>
+                    <span class="s06-log__fix">Round once, at the end</span>
+                </li>
+                <li class="s06-log__row" data-at="90">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">session expired mid-save</span>
+                    <span class="s06-log__fix">Keep draft, re-auth quietly</span>
+                </li>
+                <li class="s06-log__row" data-at="94">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">QR scan read twice</span>
+                    <span class="s06-log__fix">Debounce scanner input</span>
+                </li>
+                <li class="s06-log__row" data-at="97">
+                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
+                    <span class="s06-log__msg">PDF export cut off page 2</span>
+                    <span class="s06-log__fix">Paginate long tables</span>
+                </li>
+            </ol>
+            <p class="s06-boot__status"><span class="s06-boot__fixed">0</span> issues found and fixed</p>
         </div>
     </div>
 
@@ -24,7 +58,6 @@
         <h2 class="scene-title" id="s06-tests-title">Things break. So I test them.</h2>
         <p class="s06-count" aria-live="off"><span class="s06-count__n">500</span> <span class="s06-count__of">of 500 passing</span></p>
         <div class="s06-meter" aria-hidden="true"><span class="s06-meter__fill"></span></div>
-        <p class="lead s06-line">I wrote about 500 tests so the team can trust the system every day.</p>
-        <p class="s06-end">I&rsquo;m not lazy. I craft things to be reliable.</p>
+        <p class="lead s06-line">I wrote about 500 automated tests, and every one passes before a release goes out.</p>
     </div>
 </div>
