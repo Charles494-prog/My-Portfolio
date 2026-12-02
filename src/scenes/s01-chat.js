@@ -2,9 +2,10 @@
 // Feedback items 7 + 10: app icon with badge "1" -> cursor clicks -> messaging window opens -> header "is typing..."
 // -> greeting -> visitor asks "What do you do?" -> typing -> reply -> typing -> "Wanna know more about me?"
 // Item 22: Part 1 ends here, chat open. The right-click / View profile beat lives at the start of Part 2.
-// Item 13: cursor.hover() takes the hand shape on the app icon (a button); all motion ease-in-out (Round 4).
+// Item 13: cursor.hover() takes the hand shape on the app icon (a button); motion uses the shared Apple-style eases (item 56).
 // All DOM; the old 3D speech bubble was removed by request.
 import './s01-chat.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER, fromOrigin } from '../shell/motion.js';
 
 function greeting(date = new Date()) {
     const h = date.getHours();
@@ -63,7 +64,7 @@ export default {
             .add(cursor.signal((f) => setTyping(f, el)))
             .add(cursor.signal((f) => { setTyping(!f, el); show(el, f); }), `+=${hold}`);
         const sent = (el) => cursor.signal((f) => show(el, f));
-        const msgIn = (el) => ff(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.inOut' });
+        const msgIn = (el) => ff(el, { ...fromOrigin({ y: 10, scale: .96 }), transformOrigin: el?.classList?.contains('s01-row--out') ? '100% 100%' : '0% 100%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP });
 
         if (!isStatic) {
             gsap.set(win, { autoAlpha: 0, scale: .92 });
@@ -77,25 +78,25 @@ export default {
 
         const tl = gsap.timeline();
         // 0. Intro hand-over: the intro text tilts back into depth while the app icon rises from the same spot.
-        const IO = 'power3.inOut';
+        const IO = MOVE;
         if (repInner) {
             tl.add(ff(repInner, { rotationX: 0, z: 0, scale: 1, autoAlpha: 1 },
-                { rotationX: 62, z: -420, scale: .7, autoAlpha: 0, duration: 1, ease: IO }), .35)
+                { rotationX: 62, z: -420, scale: .7, autoAlpha: 0, duration: DUR.cameraLong, ease: IO }), .35)
                 .add(ff(rep, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }), '>');
         }
         tl.add(ff(app, { autoAlpha: 0, scale: .4, rotationX: -50, transformPerspective: 700 },
-            { autoAlpha: 1, scale: 1, rotationX: 0, duration: .9, ease: IO }), repInner ? .75 : 0);
+            { autoAlpha: 1, scale: 1, rotationX: 0, duration: DUR.camera, ease: SPRING_SOFT }), repInner ? .75 : 0);
         // a. Icon floats; the badge pops.
-        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: .45, ease: IO }), '+=.15')
+        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: DUR.base, ease: SPRING_POP }), '+=.15')
             .call(() => ctx.sound?.play('notify'), null, '<');
         // b. Cursor clicks the icon; the window opens.
-        tl.add(cursor.enter(app, { from: 'left', duration: 1.1 }), '+=.3')
+        tl.add(cursor.enter(app, { from: 'left' }), '+=.3')
             .add(cursor.hover(app, { hold: .3, move: .4 }))
             .add(cursor.click({ onClick: (f) => app.setAttribute('aria-expanded', String(f)) }))
             .add('open')
-            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: .4, ease: 'power3.inOut' }), 'open')
-            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'power3.inOut' }), 'open+=.15')
-            .add(cursor.exit({ to: 'right', duration: .6 }), 'open');
+            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: DUR.fast, ease: EXIT }), 'open')
+            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }), 'open+=.15')
+            .add(cursor.exit({ to: 'right' }), 'open');
         // c-d. Typing, then the greeting.
         tl.add(typing(1.2, m1), '+=.2').call(() => ctx.sound?.play('receive')).add(msgIn(m1));
         // e. Visitor asks (Round 5 item 39: the iPhone "message sent" cue, one per own message).
@@ -113,7 +114,7 @@ export default {
                 gsap.set(app, { display: 'none' });
                 gsap.set(rep, { display: 'none' });
                 gsap.set(win, { autoAlpha: 1, scale: 1 });
-                gsap.set([m1, m2, m3, m4], { autoAlpha: 1, y: 0 });
+                gsap.set([m1, m2, m3, m4], { autoAlpha: 1, y: 0, scale: 1 });
                 [m1, m2, m3, m4].forEach((m) => show(m, true));
                 setTyping(false);
             },

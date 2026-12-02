@@ -10,7 +10,7 @@
 .s03-belief__profile .s02-bio__preview, .s03-belief__profile .s02-more { display: none; }
 .s03-belief__profile .s02-bio__full, .s03-belief__profile .s02-sign { display: block; }
 .s03-belief.is-seen .s02-avatar.has-story::before { background: var(--line); }
-.s03-belief__profile .s02-avatar.is-hover { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 12px var(--surface-2); transition: box-shadow .25s cubic-bezier(.65,0,.35,1); }
+.s03-belief__profile .s02-avatar.is-hover { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 12px var(--surface-2); transition: box-shadow .25s var(--ease-spring); }
 /* "View story" menu: a child of the avatar, so it can only sit beside it. */
 .s03-belief__menu { position: absolute; left: calc(100% + .75rem); top: 50%; translate: 0 -50%; z-index: 2; display: grid; padding: .3rem; min-width: 10rem;
     background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); visibility: hidden; transform-origin: 0 50%; white-space: nowrap; }

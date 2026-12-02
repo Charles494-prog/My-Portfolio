@@ -6,6 +6,7 @@
 // photo + "People are great at". The cursor taps close; the viewer shrinks back into the avatar, whose ring is now
 // grey (seen). Part 4 clones `.s03-belief` via ctx.handoff, so the whole end state lives inside this article.
 import './s03-belief.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER, fromOrigin } from '../shell/motion.js';
 
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 
@@ -29,7 +30,7 @@ export default {
         const sH = q('.s03-belief__story--human');
         const lines = (s) => [s.querySelector('.s03-belief__h'), ...s.querySelectorAll('li')];
         const fr = { immediateRender: false };
-        const E = 'power3.inOut';
+        const E = SPRING;
 
         // Copy Part 2's profile markup in its end state (bio open, everything shown). Inline styles and ids from
         // s02's animation are stripped; the skeleton and the opening chat are not part of the end state.
@@ -76,44 +77,44 @@ export default {
         }
 
         const story = (s, bar, dur = 5.2) => gsap.timeline()
-            .fromTo(s, { autoAlpha: 0, xPercent: 8 }, { autoAlpha: 1, xPercent: 0, duration: .5, ease: E, ...fr }, 0)
+            .fromTo(s, { autoAlpha: 0, xPercent: 8 }, { autoAlpha: 1, xPercent: 0, duration: DUR.base, ease: E, ...fr }, 0)
             .fromTo(s.querySelector('.s03-belief__photo'), { scale: 1.08 }, { scale: 1, duration: dur, ease: 'sine.inOut', ...fr }, 0)
-            .fromTo(lines(s), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4, stagger: .45, ease: E, ...fr }, .4)
+            .fromTo(lines(s), { ...fromOrigin({ y: 10, scale: .97 }), transformOrigin: '0% 100%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, stagger: .45, ease: E, ...fr }, .4)
             .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: 'none', ...fr }, 0);
 
         const tl = gsap.timeline();
         // Beat 1: on Part 2's end screen, the cursor clicks the ringed avatar; "View story" appears beside it.
-        tl.add(cursor.enter(avatar ?? root, { from: 'right', duration: .9, ease: E }), .3)
+        tl.add(cursor.enter(avatar ?? root, { from: 'right' }), .3)
             .add(cursor.hover(avatar ?? root, { hold: .2, move: .3 }))
             .add(cursor.signal(hov(avatar)), '<')
             .add(cursor.click())
             .addLabel('menu')
             .add(cursor.signal((f) => avatar?.classList.toggle('is-hover', !f)), 'menu')
-            .fromTo(menu, { autoAlpha: 0, scale: .94 }, { autoAlpha: 1, scale: 1, duration: .3, ease: E, ...fr }, 'menu')
+            .fromTo(menu, { autoAlpha: 0, scale: .94, transformOrigin: '0% 0%' }, { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING_POP, ...fr }, 'menu')
             .add(cursor.hover(viewItem, { hold: .3, move: .4 }), 'menu+=.3')
             .add(cursor.signal(hov(viewItem)), '>-.3')
             .add(cursor.click())
             .addLabel('open')
             .call(measure, null, 'open')
             .call(() => ctx.sound?.play('record'), null, 'open')
-            .fromTo(menu, { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ease: E, ...fr }, 'open')
+            .fromTo(menu, { autoAlpha: 1 }, { autoAlpha: 0, scale: .96, duration: DUR.micro, ease: EXIT, ...fr }, 'open')
             // Beat 2: the viewer grows out of the avatar over the dimmed profile.
-            .fromTo(scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: E, ...fr }, 'open')
+            .fromTo(scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUR.base, ease: E, ...fr }, 'open')
             .fromTo(viewer, { autoAlpha: 0, scale: .12, x: () => off.x, y: () => off.y },
-                { autoAlpha: 1, scale: 1, x: 0, y: 0, duration: .7, ease: E, ...fr }, 'open')
+                { autoAlpha: 1, scale: 1, x: 0, y: 0, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, 'open')
             .add(cursor.exit({ to: 'right' }), 'open');
         tl.add(story(sM, bars[0]), 'open+=.5');
         tl.addLabel('human', '>')
-            .fromTo(sM, { autoAlpha: 1, xPercent: 0 }, { autoAlpha: 0, xPercent: -8, duration: .5, ease: E, ...fr }, 'human')
+            .fromTo(sM, { autoAlpha: 1, xPercent: 0 }, { autoAlpha: 0, xPercent: -8, duration: DUR.fast, ease: EXIT, ...fr }, 'human')
             .add(story(sH, bars[1]), 'human');
         // Beat 3: close; the viewer shrinks back into the avatar, whose ring is now seen (grey).
-        tl.add(cursor.enter({ el: close, at: [.5, .5] }, { from: 'right', duration: .7, ease: E }), '-=.6')
+        tl.add(cursor.enter({ el: close, at: [.5, .5] }, { from: 'right' }), '-=.6')
             .add(cursor.click())
             .addLabel('exit')
             .call(measure, null, 'exit')
             .fromTo(viewer, { autoAlpha: 1, scale: 1, x: 0, y: 0 },
-                { autoAlpha: 0, scale: .12, x: () => off.x, y: () => off.y, duration: .6, ease: E, ...fr }, 'exit')
-            .fromTo(scrim, { autoAlpha: 1 }, { autoAlpha: 0, duration: .5, ease: E, ...fr }, 'exit+=.1')
+                { autoAlpha: 0, scale: .12, x: () => off.x, y: () => off.y, duration: DUR.base, ease: EXIT, ...fr }, 'exit')
+            .fromTo(scrim, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, ...fr }, 'exit+=.1')
             .add(cursor.signal(seen), 'exit+=.45')
             .add(cursor.exit({ to: 'right' }), 'exit+=.3')
             .to({}, { duration: .6 });

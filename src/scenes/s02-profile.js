@@ -1,10 +1,11 @@
 // s02-profile: Profile: View Profile. Owned by the s02-profile scene agent (see docs/SCENE-CONTRACT.md).
 // Feedback item 10i + item 1: arrives from "View profile" in scene 1 -> skeleton loading -> resolves into the
 // profile. Round 4 item 27: the Intro bio is cut off (no signature) until the narrated cursor clicks "See more...";
-// the rest then simply expands (no typewriting). Snappy ease-in-out zoom/pan. Item 24: See more is narrated-only.
+// the rest then simply expands (no typewriting). Apple-style shared eases (item 56). Item 24: See more is narrated-only.
 // Item 22: opens on Part 1's final chat state; the cursor right-clicks Charles's avatar, picks "View profile"
 // from a small context menu, the chat fades out, then the skeleton -> profile sequence runs unchanged.
 import './s02-profile.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER, fromOrigin } from '../shell/motion.js';
 
 export default {
     id: 's02-profile',
@@ -43,7 +44,7 @@ export default {
         $('.s02-chat .s01-time__t').textContent = `Today ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
         // Item 27: bio stays truncated (no signature) until See more is clicked; then the rest simply expands.
         const setOpen = (on) => { bio.classList.toggle('is-open', on); more.setAttribute('aria-expanded', String(on)); };
-        const IO = 'power3.inOut';
+        const IO = MOVE;
         const F = { immediateRender: false };
 
         if (!isStatic) {
@@ -68,59 +69,59 @@ export default {
         const tl = gsap.timeline();
         // Beat 0 (item 22): the chat from Part 1; right-click Charles's avatar -> View profile -> chat fades out.
         const hov = (el) => (f) => el.classList.toggle('is-hover', f);
-        tl.add(cursor.enter(chatAv, { from: 'right', duration: .8 }), .3)
+        tl.add(cursor.enter(chatAv, { from: 'right' }), .3)
             .add(cursor.hover(chatAv, { hold: .2, move: .3 }))
             .add(cursor.signal(hov(chatAv)), '<')
             .add(cursor.rightClick())
             .add('menu')
-            .fromTo(menu, { autoAlpha: 0, scale: .94, y: 6 }, { autoAlpha: 1, scale: 1, y: 0, duration: .3, ease: IO, ...F }, 'menu')
+            .fromTo(menu, { autoAlpha: 0, scale: .94, y: 6, transformOrigin: '0% 0%' }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.fast, ease: SPRING_POP, ...F }, 'menu')
             .add(cursor.signal((f) => chatAv.classList.toggle('is-hover', !f)), 'menu')
             .add(cursor.hover(viewItem, { hold: .3, move: .4 }), 'menu+=.3')
             .add(cursor.signal(hov(viewItem)), '>-.3')
             .add(cursor.click())
             .add('chatOut')
-            .fromTo(menu, { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ease: IO, ...F }, 'chatOut')
+            .fromTo(menu, { autoAlpha: 1 }, { autoAlpha: 0, scale: .96, duration: DUR.micro, ease: EXIT, ...F }, 'chatOut')
             // The chat window swings away in 3D (a card turning) while the profile skeleton turns in behind it.
             .fromTo(chatWin, { rotationY: 0, z: 0, scale: 1, transformPerspective: 1100 },
-                { rotationY: -75, z: -260, scale: .9, duration: .8, ease: IO, ...F }, 'chatOut+=.1')
-            .fromTo(chat, { autoAlpha: 1 }, { autoAlpha: 0, duration: .35, ease: IO, ...F }, 'chatOut+=.55')
-            .add(cursor.exit({ to: 'right', duration: .5 }), 'chatOut+=.1')
+                { rotationY: -75, z: -260, scale: .9, duration: DUR.camera, ease: EXIT, ...F }, 'chatOut+=.1')
+            .fromTo(chat, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, ...F }, 'chatOut+=.55')
+            .add(cursor.exit({ to: 'right' }), 'chatOut+=.1')
             .fromTo(skel, { autoAlpha: 0, rotationY: 60, z: -200, transformPerspective: 1100, transformOrigin: '0% 50%' },
-                { autoAlpha: 1, rotationY: 0, z: 0, duration: .8, ease: IO, ...F }, 'chatOut+=.4');
+                { autoAlpha: 1, rotationY: 0, z: 0, duration: DUR.camera, ease: SPRING_SOFT, ...F }, 'chatOut+=.4');
 
         // Beat 1: skeleton holds briefly, then resolves into the profile.
-        tl.fromTo(skel, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ease: IO, ...F }, 'chatOut+=1.7')
+        tl.fromTo(skel, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, ...F }, 'chatOut+=1.7')
             .add('open', '<')
-            .fromTo(card, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ease: IO, ...F }, 'open')
-            .fromTo(cover, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .5, ease: IO, ...F }, 'open')
-            .fromTo(avatar, { autoAlpha: 0, scale: .85 }, { autoAlpha: 1, scale: 1, duration: .4, ease: IO, ...F }, 'open+=.15')
-            .fromTo(idText, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4, stagger: .06, ease: IO, ...F }, 'open+=.2')
-            .fromTo(tabs, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ease: IO, ...F }, 'open+=.4');
+            .fromTo(card, { ...fromOrigin({ y: 16, scale: .97 }), transformOrigin: '50% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, 'open')
+            .fromTo(cover, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: DUR.slow, ease: SPRING, ...F }, 'open')
+            .fromTo(avatar, { autoAlpha: 0, scale: .85 }, { autoAlpha: 1, scale: 1, duration: DUR.base, ease: SPRING_POP, ...F }, 'open+=.15')
+            .fromTo(idText, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: DUR.base, stagger: STAGGER, ease: SPRING, ...F }, 'open+=.2')
+            .fromTo(tabs, { ...fromOrigin({ y: 8, scale: .98 }), transformOrigin: '50% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, ease: SPRING, ...F }, 'open+=.4');
 
         // Beat 2: the Intro panel rises in, bio cut off at two lines, no signature yet.
         tl.add('intro', '+=.3')
-            .fromTo(intro, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .5, ease: IO, ...F }, 'intro');
+            .fromTo(intro, { ...fromOrigin({ y: 20, scale: .97 }), transformOrigin: '50% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, 'intro');
 
         // Beat 3: snappy zoom + pan onto the Intro (camera + matching DOM), cursor clicks See more, the rest expands.
         const zx = isMobile ? 0 : 4, zs = isMobile ? 1.04 : 1.12;
         tl.add('zoom', '+=.2')
-            .add(director.zoomIn({ by: 4, fov: 2, duration: .7, ease: IO }), 'zoom')
-            .fromTo(card, { autoAlpha: 1, y: 0 }, { autoAlpha: .35, y: isMobile ? -10 : -20, duration: .7, ease: IO, ...F }, 'zoom')
-            .fromTo(intro, { scale: 1, xPercent: 0 }, { scale: zs, xPercent: zx, duration: .7, ease: IO, ...F }, 'zoom')
-            .add(director.panRight({ by: 2.5, duration: .7, ease: IO }), 'zoom+=.6')
-            .fromTo(intro, { xPercent: zx }, { xPercent: zx - (isMobile ? 0 : 6), duration: .7, ease: IO, ...F }, 'zoom+=.6')
-            .add(cursor.enter(more, { from: 'right', duration: .8 }), 'zoom+=.8')
+            .add(director.zoomIn({ by: 4, fov: 2 }), 'zoom')
+            .fromTo(card, { autoAlpha: 1, y: 0 }, { autoAlpha: .35, y: isMobile ? -10 : -20, duration: DUR.camera, ease: IO, ...F }, 'zoom')
+            .fromTo(intro, { scale: 1, xPercent: 0 }, { scale: zs, xPercent: zx, duration: DUR.camera, ease: IO, ...F }, 'zoom')
+            .add(director.panRight({ by: 2.5, duration: DUR.camera }), 'zoom+=.6')
+            .fromTo(intro, { xPercent: zx }, { xPercent: zx - (isMobile ? 0 : 6), duration: DUR.camera, ease: IO, ...F }, 'zoom+=.6')
+            .add(cursor.enter(more, { from: 'right' }), 'zoom+=.8')
             .add(cursor.hover({ hold: .2 }))
             .add(cursor.signal((f) => more.classList.toggle('is-hover', f)), '<')
             .add(cursor.click({ onClick: (f) => { more.classList.remove('is-hover'); setOpen(f); } }))
             .add('expand')
-            .fromTo([fullP, sign], { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .45, stagger: .12, ease: IO, ...F }, 'expand')
-            .add(cursor.exit({ to: 'right', duration: .5 }), 'expand+=.2');
+            .fromTo([fullP, sign], { ...fromOrigin({ y: 8, scale: .98 }), transformOrigin: '0% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, stagger: .1, ease: SPRING, ...F }, 'expand')
+            .add(cursor.exit({ to: 'right' }), 'expand+=.2');
 
         // Beat 4: hold to read, then zoom back out.
-        tl.add(director.zoomOut({ by: 2, duration: .7, ease: IO }), '+=1.6')
-            .fromTo(card, { autoAlpha: .35 }, { autoAlpha: 1, duration: .7, ease: IO, ...F }, '<')
-            .fromTo(intro, { scale: zs }, { scale: 1, xPercent: 0, duration: .7, ease: IO, ...F }, '<')
+        tl.add(director.zoomOut({ by: 2 }), '+=1.6')
+            .fromTo(card, { autoAlpha: .35 }, { autoAlpha: 1, duration: DUR.camera, ease: IO, ...F }, '<')
+            .fromTo(intro, { scale: zs }, { scale: 1, xPercent: 0, duration: DUR.camera, ease: IO, ...F }, '<')
             .to({}, { duration: .4 });
 
         return {

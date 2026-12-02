@@ -43,7 +43,7 @@
 .s02-profile .s02-bio { text-align: center; }
 .s02-profile .s02-bio p { margin: 0; color: var(--ink); font-size: clamp(1rem, 2.2vw, 1.15rem); line-height: 1.55; }
 .s02-profile .s02-bio__preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.s02-profile .s02-more { min-height: 44px; padding: 0 var(--space-2); background: none; border: 0; font: inherit; font-weight: 600; color: var(--machine); cursor: pointer; border-radius: 8px; transition: background-color .2s cubic-bezier(.65,0,.35,1); }
+.s02-profile .s02-more { min-height: 44px; padding: 0 var(--space-2); background: none; border: 0; font: inherit; font-weight: 600; color: var(--machine); cursor: pointer; border-radius: 8px; transition: background-color .2s var(--ease-spring); }
 .s02-profile .s02-more:hover, .s02-profile .s02-more.is-hover { background: var(--surface-2); }
 .s02-profile .s02-more:focus-visible { outline: 2px solid var(--machine); outline-offset: 2px; }
 .s02-profile .s02-bio__full { display: none; overflow: hidden; }
@@ -67,7 +67,7 @@
 .s02-profile .s02-chat { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; visibility: hidden;
     padding: var(--space-6) var(--gutter) calc(var(--controls-h) + var(--space-3)); }
 .s02-profile .s02-chat__frame { position: relative; display: grid; place-items: center; width: 100%; min-height: min(36rem, calc(100svh - var(--controls-h) - 6rem)); }
-.s02-profile .s02-chat__av--last { transition: box-shadow .25s cubic-bezier(.65,0,.35,1); }
+.s02-profile .s02-chat__av--last { transition: box-shadow .25s var(--ease-spring); }
 .s02-profile .s02-chat__av--last.is-hover { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--machine); }
 .s02-profile .s02-chat__row--last { position: relative; }
 /* Round 7 item 47: anchored to the row (no viewport maths, no fixed positioning): just above-right of the avatar. */
@@ -84,5 +84,5 @@
     background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
             mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
-    transition: background .4s cubic-bezier(.65,0,.35,1); }
+    transition: background .4s var(--ease-spring); }
 .is-seen .s02-profile .s02-avatar.has-story::before, .s02-profile.is-seen .s02-avatar.has-story::before { background: var(--line); }
