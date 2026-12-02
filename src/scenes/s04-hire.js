@@ -1,72 +1,51 @@
 // s04-hire: Why should we hire you? Owned by the s04-hire scene agent (see docs/SCENE-CONTRACT.md).
-// Storyboard: the feed slides up, a new post types itself, my comment lands, then the feed
-// swipes sideways into the dashboard (s05) like switching apps. Round 3: no 3D slabs, a clean feed post.
+// Round 4 (item 29): after the My Day story exits, a newspaper front page lands with the headline
+// "Why Should We Hire You?"; the cursor takes the page corner and the newspaper turns its page into
+// Charles's post: "I'm glad you asked!". The HTML/CSS default is the end state (post visible).
 import './s04-hire.css';
 
 export default {
     id: 's04-hire',
     title: 'Why should we hire you?',
+    transition: 'flyAway',
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
-        handoff: 'push',
     },
 
     mount(ctx) {
         const { gsap, cursor, director, stage } = ctx;
-        const feed = stage.querySelector('.s04-hire__feed');
-        const old = stage.querySelector('.s04-hire__old');
-        const post = stage.querySelector('.s04-hire__post');
-        const q = stage.querySelector('.s04-hire__q');
-        const comment = stage.querySelector('.s04-hire__comment');
-        const reply = stage.querySelector('.s04-hire__reply');
+        const $ = (s) => stage.querySelector(s);
+        const news = $('.s04-news'), head = $('.s04-news__head'), mast = $('.s04-news__mast');
+        const cols = $('.s04-news__cols'), corner = $('.s04-news__corner');
+        const post = $('.s04-post'), reply = $('.s04-post__reply'), sub = $('.s04-post__sub');
+        const io = 'power3.inOut';
 
-        // Split the question into letters for the typing beat. The heading keeps an aria-label,
-        // so the text stays whole for screen readers and search.
-        const text = q.textContent.trim();
-        q.setAttribute('aria-label', text);
-        q.textContent = '';
-        const chars = [...text].map((c) => {
-            const s = document.createElement('span');
-            s.className = 's04-hire__ch';
-            s.setAttribute('aria-hidden', 'true');
-            s.textContent = c;
-            q.appendChild(s);
-            return s;
-        });
-
-        const F = { immediateRender: false };
         const tl = gsap.timeline();
+        // Beat 1: the paper drops onto the desk, headline prints.
+        tl.fromTo(news, { autoAlpha: 0, rotateY: 0, y: 40, rotateX: 12, scale: .94 },
+            { autoAlpha: 1, rotateY: 0, y: 0, rotateX: 0, scale: 1, duration: .8, ease: io }, 0)
+            .fromTo(post, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
+            .fromTo(mast, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: .45, ease: io }, .35)
+            .fromTo(head, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: .55, ease: io }, .55)
+            .fromTo(cols, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, .9)
+            .add(director.to({ position: [0, 0, 10.6], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: io }), .2);
 
-        // Beat 1: the feed slides up, the new post arrives.
-        tl.fromTo(old, { y: 0, autoAlpha: 1 }, { y: -40, autoAlpha: .35, duration: 1, ease: 'power3.inOut', ...F }, 0)
-            .fromTo(post, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', ...F }, .3)
-            .fromTo(chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: .02, stagger: 1.4 / chars.length, ease: 'none', ...F }, 1.1);
-
-        // Beat 2: my comment appears right away; the cursor points at it.
-        tl.add(cursor.enter(comment, { from: 'right' }), 2.4)
-            .fromTo(comment, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, ease: 'expo.out', ...F }, 2.6)
-            .fromTo(reply, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: 'power2.out', ...F }, 2.8)
-            .add(cursor.hover({ el: reply, at: [.9, .5] }, { move: .7, hold: .5 }), 2.9)
-            .add(director.to({ position: [0, 0, 10.5], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: 'power3.inOut' }), 2.6);
-
-        // Beat 3: swipe sideways into the dashboard, like switching apps. The cursor drags the feed.
-        const swipe = tl.duration() + .2;
-        tl.add(cursor.drag({ x: .05, y: .5 }, { duration: .8 }), swipe)
-            .fromTo(feed, { xPercent: 0, autoAlpha: 1 }, { xPercent: -45, autoAlpha: 0, duration: .9, ease: 'power2.in', ...F }, swipe + .1)
-            .add(cursor.exit({ to: 'left' }), swipe + .9)
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1.1, ease: 'power3.inOut' }), swipe + .1);
+        // Beat 2: the cursor takes the corner and turns the page.
+        tl.add(cursor.enter(corner, { from: 'right' }), 1.4)
+            .add(cursor.click(), '>')
+            .addLabel('turn')
+            .set(post, { autoAlpha: 1 }, 'turn')
+            .to(news, { rotateY: -180, duration: .9, ease: io }, 'turn')
+            .set(news, { autoAlpha: 0 }, 'turn+=.9')
+            .add(cursor.exit({ to: 'right' }), 'turn+=.2')
+            .fromTo(reply, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: io }, 'turn+=.55')
+            .fromTo(sub, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, 'turn+=.8')
+            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: io }), 'turn+=.4')
+            .to({}, { duration: .4 });
 
         return {
             timeline: tl,
-            // Static mode (reduced motion / no WebGL): the timeline sits at its end,
-            // where the feed has swiped away. Put the finished post back so the layout reads.
-            static() {
-                gsap.set([feed, post, comment, reply, ...chars], { clearProps: 'all' });
-                gsap.set(old, { clearProps: 'all' });
-            },
-            dispose() {
-                q.textContent = text; q.removeAttribute('aria-label');
-            },
+            static() { gsap.set([news, post, mast, head, cols, reply, sub], { clearProps: 'all' }); },
         };
     },
 };

@@ -1,21 +1,30 @@
-/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire. */
-.s04-hire { display: grid; gap: var(--space-5); width: 100%; max-width: 52rem; margin-inline: auto; }
-.s04-hire__feed { display: grid; gap: var(--space-5); min-width: 0; will-change: transform; }
-.s04-hire__old { display: grid; gap: var(--space-4); }
-.s04-hire__ghost { display: grid; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: var(--hairline, 1px) solid var(--line); }
-.s04-hire__ghost span { display: block; height: .6rem; border-radius: 999px; background: var(--line); }
-.s04-hire__ghost span:first-child { width: 30%; }
-.s04-hire__ghost span:last-child { width: 72%; }
-.s04-hire__post { display: grid; gap: var(--space-4); padding-block: var(--space-4); border-top: var(--hairline, 1px) solid var(--ink); border-bottom: var(--hairline, 1px) solid var(--line); min-width: 0; }
-.s04-hire__meta { display: flex; align-items: center; gap: var(--space-3); font: 500 var(--fs-small)/1.2 var(--sans); color: var(--ink-2); }
-.s04-hire__time { color: var(--muted); }
-.s04-hire__avatar { display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: var(--hairline, 1px) solid var(--line); color: var(--ink-2); font: 600 .75rem/1 var(--sans); letter-spacing: .04em; }
-.s04-hire__avatar--me { background: var(--machine); color: var(--bg); border-color: var(--machine); }
-.s04-hire__q { font-family: var(--serif); font-size: var(--fs-display); line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; margin: 0; }
-.s04-hire__q .s04-hire__ch { display: inline; }
-.s04-hire__actions { display: flex; gap: var(--space-4); color: var(--muted); }
-.s04-hire__comment { display: flex; align-items: flex-start; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--hairline, 1px) solid var(--line); }
-.s04-hire__comment p { margin: 0; font-size: var(--fs-lead); color: var(--ink); line-height: 1.35; }
-.s04-hire__comment strong { display: block; font: 600 var(--fs-small)/1.4 var(--sans); color: var(--ink-2); }
-.s04-hire__reply { font-family: var(--serif); font-style: italic; color: var(--human); }
-@media (max-width: 767px) { .s04-hire__old .s04-hire__ghost:first-child { display: none; } }
+/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire. Default = end state (post visible). */
+.s04-hire { display: grid; gap: var(--space-4); width: 100%; max-width: 46rem; margin-inline: auto; min-width: 0; }
+.s04-hire .s04-book { position: relative; display: grid; perspective: 1600px; min-width: 0; }
+.s04-hire .s04-page { grid-area: 1 / 1; min-width: 0; border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow);
+    border: 1px solid var(--line); padding: clamp(1rem, 4vw, 2.25rem); backface-visibility: hidden; }
+
+/* Newspaper */
+.s04-hire .s04-news { display: grid; gap: clamp(.75rem, 2.5vw, 1.25rem); align-content: start; transform-origin: left center;
+    border-radius: 6px; visibility: hidden; transform: rotateY(-180deg); }
+.s04-hire .s04-news__mast { display: grid; gap: var(--space-2); justify-items: center; text-align: center; padding-bottom: var(--space-3); border-bottom: 3px double var(--ink); }
+.s04-hire .s04-news__rule { width: 100%; height: 1px; background: var(--ink); }
+.s04-hire .s04-news__name { font: 700 clamp(1.3rem, 5vw, 2.4rem)/1 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+.s04-hire .s04-news__line { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; font: 600 .7rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.s04-hire .s04-news__head { margin: 0; font: 600 clamp(2rem, 8vw, 4.5rem)/1 var(--serif); letter-spacing: -.025em; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
+.s04-hire .s04-news__cols { display: grid; gap: var(--space-3); border-top: 1px solid var(--line); padding-top: var(--space-3); }
+.s04-hire .s04-news__cols p { margin: 0; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--ink-2, var(--ink)); }
+.s04-hire .s04-news__wide { font-family: var(--sans) !important; font-weight: 600 !important; font-size: var(--fs-small) !important; color: var(--machine) !important; }
+.s04-hire .s04-news__corner { position: absolute; right: 0; bottom: 0; width: 2.75rem; height: 2.75rem; border-radius: 0 0 6px 0;
+    background: linear-gradient(135deg, transparent 50%, var(--machine-soft) 50%); }
+@media (min-width: 640px) { .s04-hire .s04-news__cols { grid-template-columns: 1.4fr 1fr; align-items: end; } }
+
+/* Profile post */
+.s04-hire .s04-post { display: grid; gap: var(--space-3); align-content: center; }
+.s04-hire .s04-post__meta { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.s04-hire .s04-post__avatar { flex: none; width: 3rem; height: 3rem; border-radius: 50%; padding: 2px; background: var(--machine); }
+.s04-hire .s04-post__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid var(--surface-solid); }
+.s04-hire .s04-post__who { display: grid; min-width: 0; font: 400 var(--fs-small)/1.35 var(--sans); color: var(--muted); }
+.s04-hire .s04-post__who strong { font-weight: 600; color: var(--ink); font-size: var(--fs-body); }
+.s04-hire .s04-post__reply { margin: 0; font: 600 clamp(2rem, 8vw, 4.25rem)/1.02 var(--serif); letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; }
+.s04-hire .s04-post__sub { margin: 0; font-size: var(--fs-lead); color: var(--muted); }

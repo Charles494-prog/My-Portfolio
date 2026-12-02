@@ -1,27 +1,30 @@
-<!-- s04-hire markup. Owned by the s04-hire scene agent. Inlined into index.html at build time. -->
+<!-- s04-hire markup. Owned by the s04-hire scene agent. Inlined into index.html at build time.
+     Round 4: a newspaper front page asks the question; it turns its page into Charles's post. -->
 <div class="s04-hire">
-    <span class="eyebrow scene-index">Scene 04 &middot; Your timeline</span>
-    <div class="s04-hire__feed" aria-label="A post on the timeline">
-        <div class="s04-hire__old" aria-hidden="true">
-            <div class="s04-hire__ghost"><span></span><span></span></div>
-            <div class="s04-hire__ghost"><span></span><span></span></div>
-        </div>
-        <article class="s04-hire__post">
-            <header class="s04-hire__meta">
-                <span class="s04-hire__avatar s04-hire__avatar--you" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-                </span>
-                <span class="s04-hire__who">You <span class="s04-hire__time">&middot; just now</span></span>
+    <span class="eyebrow scene-index">Scene 04 &middot; Extra edition</span>
+    <div class="s04-book">
+        <!-- Page underneath: the profile post (end state). -->
+        <article class="s04-page s04-post" aria-labelledby="s04-hire-reply">
+            <header class="s04-post__meta">
+                <span class="s04-post__avatar" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+                <span class="s04-post__who"><strong>Charles Andrei Galvan</strong><span>Software developer &middot; just now</span></span>
             </header>
-            <h2 class="scene-title s04-hire__q" id="s04-hire-title">Why should we hire you?</h2>
-            <div class="s04-hire__actions" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4z"/></svg>
-            </div>
-            <div class="s04-hire__comment">
-                <span class="s04-hire__avatar s04-hire__avatar--me" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span>
-                <p><strong>Charles Andrei Galvan</strong> <span class="s04-hire__reply">I&rsquo;m glad you asked.</span></p>
-            </div>
+            <p class="s04-post__reply" id="s04-hire-reply">I&rsquo;m glad you asked!</p>
+            <p class="s04-post__sub">Let me show you, with receipts.</p>
         </article>
+        <!-- Front page: the newspaper. Turns away around its left edge. -->
+        <section class="s04-page s04-news" aria-labelledby="s04-hire-title">
+            <header class="s04-news__mast">
+                <span class="s04-news__rule" aria-hidden="true"></span>
+                <span class="s04-news__name">The Hiring Times</span>
+                <span class="s04-news__line"><span>Vol. 26</span><span>Extra edition</span><span>Manila</span></span>
+            </header>
+            <h2 class="scene-title s04-news__head" id="s04-hire-title">Why Should We Hire You?</h2>
+            <div class="s04-news__cols" aria-hidden="true">
+                <p>Recruiters across the city ask the one question every candidate expects. One developer turns the page with an answer.</p>
+                <p class="s04-news__wide">Continued on the next page &rarr;</p>
+            </div>
+            <span class="s04-news__corner" aria-hidden="true"></span>
+        </section>
     </div>
 </div>
