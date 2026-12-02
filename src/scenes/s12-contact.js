@@ -9,6 +9,7 @@
 // No 3D here: the chat window owns the screen and nothing may cover its text.
 // End state: notification read, chat open, all actions visible.
 import './s12-contact.css';
+import { socialItems, linkPreviewHTML, contactCardHTML } from './contact-links.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 export default {
@@ -27,6 +28,14 @@ export default {
         const note = q('.s12-note');
         const chat = q('.s12-chat');
         const typing = q('.s12-chat__typing');
+        // Item 59: socials + contact card as incoming Messenger rows, appended after the email bubble.
+        const thread = q('.s12-chat__thread');
+        if (thread && !thread.querySelector('[data-action="social"]')) {
+            const mini = '<span class="s12-chat__mini" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>';
+            const rows = [...socialItems().map((i) => linkPreviewHTML(i)), contactCardHTML()]
+                .map((b) => `<div class="s12-chat__row s12-chat__msg" data-action="social">${mini}${b}</div>`).join('');
+            q('.s12-chat__toast').insertAdjacentHTML('beforebegin', rows);
+        }
         const msgs = [...stage.querySelectorAll('.s12-chat__msg')];
         const copyBtn = q('.s12-chat__copy');
         const status = q('.s12-chat__toast');

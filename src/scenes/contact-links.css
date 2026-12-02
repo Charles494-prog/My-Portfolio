@@ -1,0 +1,26 @@
+/* Shared Messenger-style social items (item 59). Brand colour only on the brand mark. */
+.cl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cl-preview { display: flex; align-items: center; gap: .7rem; min-height: 56px; width: min(17rem, 82%); padding: .5rem .95rem .5rem .55rem; border-radius: 18px 18px 18px 6px; background: var(--surface-2); color: var(--ink); text-decoration: none; transition: background .2s, transform .2s; }
+.cl-preview:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--ink)); }
+.cl-preview:active { transform: scale(.98); }
+.cl-preview:focus-visible, .cl-act:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cl-preview__ico { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--surface-solid); }
+.cl-preview--linkedin .cl-preview__ico { color: #0a66c2; }
+.cl-preview--github .cl-preview__ico { color: var(--ink); }
+.cl-preview--facebook .cl-preview__ico { color: #0866ff; }
+.cl-preview__text { display: grid; gap: .1rem; min-width: 0; line-height: 1.25; }
+.cl-preview__title { font-weight: 600; overflow-wrap: anywhere; }
+.cl-preview__domain { font-size: .78rem; color: var(--muted); }
+.cl-card { width: min(17rem, 82%); border-radius: 18px 18px 18px 6px; background: var(--surface-2); color: var(--ink); overflow: hidden; }
+.cl-card__who { display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; }
+.cl-card__pic { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+.cl-card__meta { display: grid; line-height: 1.25; min-width: 0; }
+.cl-card__name { font-weight: 600; }
+.cl-card__num { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cl-card__acts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.cl-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 52px; color: var(--ink); text-decoration: none; font-size: .76rem; font-weight: 600; transition: background .2s; }
+.cl-act + .cl-act { border-left: 1px solid var(--line); }
+.cl-act:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--ink)); }
+.cl-act--wa svg { color: #25d366; }
+.cl-act--viber svg { color: #7360f2; }
+@media (prefers-reduced-motion: reduce) { .cl-preview, .cl-act { transition: none; } }
