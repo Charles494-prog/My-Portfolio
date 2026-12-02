@@ -1,7 +1,42 @@
-<!-- s08-credits markup. Owned by the s08-credits scene agent. Inlined into index.html at build time. -->
+<!-- s08-credits markup. Owned by the s08-credits scene agent. Inlined into index.html at build time.
+     Film end credits: role in large serif, organization in italics, dates small. Final state is a plain,
+     readable list (static mode / Skip animation / no JS). -->
 <div class="s08-credits">
-    <span class="eyebrow scene-index">Scene 08</span>
-    <h2 class="scene-title" id="s08-credits-title">Where I have worked</h2>
-    <p class="lead s08-credits__line">Rolling end credits.</p>
-    <p class="s08-credits__todo eyebrow">Stub. Built in a later phase.</p>
+    <div class="s08-credits__curtain" aria-hidden="true"></div>
+    <header class="s08-credits__head">
+        <span class="eyebrow scene-index">Scene 08</span>
+        <h2 class="scene-title s08-credits__title" id="s08-credits-title">Where I have worked</h2>
+    </header>
+    <div class="s08-credits__window">
+        <ol class="s08-credits__roll" aria-label="Work history">
+            <li class="s08-credits__entry">
+                <h3 class="s08-credits__role">Web Content Developer Intern</h3>
+                <p class="s08-credits__org">Nephila Web Technology</p>
+                <p class="s08-credits__dates"><time datetime="2025-12">Dec 2025</time> to <time datetime="2026-04">Apr 2026</time></p>
+            </li>
+            <li class="s08-credits__entry">
+                <h3 class="s08-credits__role">Software Developer <span class="s08-credits__note">(Volunteer)</span></h3>
+                <p class="s08-credits__org">Church Secretariat</p>
+                <p class="s08-credits__dates"><time datetime="2023">2023</time> to present</p>
+            </li>
+            <li class="s08-credits__entry">
+                <h3 class="s08-credits__role">Head of Technical Department</h3>
+                <!-- TODO(open-question): organization name for the Head of Technical Department role is not in the storyboard. -->
+                <p class="s08-credits__org">Technical Department</p>
+                <p class="s08-credits__dates"><time datetime="2020">2020</time> to present</p>
+            </li>
+            <li class="s08-credits__entry">
+                <h3 class="s08-credits__role">Freelance Video Editor</h3>
+                <p class="s08-credits__org">Independent</p>
+                <p class="s08-credits__dates"><time datetime="2019">2019</time> to present</p>
+            </li>
+            <li class="s08-credits__entry">
+                <h3 class="s08-credits__role">Secretariat Staff <span class="s08-credits__note">(Part-time)</span></h3>
+                <!-- TODO(open-question): exact title, office and years of the 2-year part-time secretariat job during college. -->
+                <p class="s08-credits__org">Secretariat, during college</p>
+                <p class="s08-credits__dates">2 years, part-time</p>
+            </li>
+        </ol>
+    </div>
+    <p class="s08-credits__fin" aria-hidden="true">Fin.</p>
 </div>
