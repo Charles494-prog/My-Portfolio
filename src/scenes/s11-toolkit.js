@@ -1,6 +1,6 @@
 // s11-toolkit: Toolkit, the desktop and the skill game (storyboard Scene 11).
 // Beats: the browser shrinks away to a desktop, the cursor double-clicks MyTools, a game-style skill menu opens,
-// stars fill, Software expands to its list, the cursor points at the opt-in Tech Stack button, achievements land.
+// stars fill, Software expands (every group can expand to its own stack) to its list, the cursor points at the opt-in Tech Stack button, achievements land.
 // TODO(open-question): star ratings in s11-toolkit.html are placeholders (only Software = 5 is from the storyboard).
 import './s11-toolkit.css';
 
@@ -38,10 +38,17 @@ export default {
         const setExpanded = (btn, panel, on) => { btn.setAttribute('aria-expanded', String(on)); panel.hidden = !on; };
 
         const onTools = () => app.focus({ preventScroll: false });
-        const onSw = () => setExpanded(swBtn, chips, swBtn.getAttribute('aria-expanded') !== 'true');
+        // Every skill group expands to its own stack. Accordion: one open at a time so the window fits.
+        const groupBtns = $$('button.s11-skill__row');
+        const panelOf = (btn) => stage.querySelector(`#${btn.getAttribute('aria-controls')}`);
+        const onGroup = (e) => {
+            const btn = e.currentTarget;
+            const open = btn.getAttribute('aria-expanded') !== 'true';
+            groupBtns.forEach((b) => setExpanded(b, panelOf(b), b === btn ? open : false));
+        };
         const onNerd = () => setExpanded(nerdBtn, stack, nerdBtn.getAttribute('aria-expanded') !== 'true');
         toolsBtn.addEventListener('click', onTools);
-        swBtn.addEventListener('click', onSw);
+        groupBtns.forEach((b) => b.addEventListener('click', onGroup));
         nerdBtn.addEventListener('click', onNerd);
 
         // ---------- 3D: a low-poly toolbox that opens and launches the app ----------
@@ -94,7 +101,7 @@ export default {
 
         if (!isStatic) {
             // Start state. The fromTo tweens below restore it when scrubbing back to the top.
-            setExpanded(swBtn, chips, false);
+            groupBtns.forEach((b) => setExpanded(b, panelOf(b), false));
             gsap.set(app, { autoAlpha: 0, scale: .15 });
             gsap.set([...icons, ...rows, nerdBtn, achBlock, ...ach], { autoAlpha: 0 });
             gsap.set(starsOn, { scale: 0, transformOrigin: '50% 50%' });
@@ -150,12 +157,12 @@ export default {
                 gsap.set(starsOn, { clearProps: 'transform' });
                 gsap.set(browser, { autoAlpha: 0 });
                 toolsBtn.classList.remove('is-picked');
-                setExpanded(swBtn, chips, true);
+                groupBtns.forEach((b) => setExpanded(b, panelOf(b), b === swBtn));
             },
             dispose() {
                 offFrame(); offTheme();
                 toolsBtn.removeEventListener('click', onTools);
-                swBtn.removeEventListener('click', onSw);
+                groupBtns.forEach((b) => b.removeEventListener('click', onGroup));
                 nerdBtn.removeEventListener('click', onNerd);
                 scene.remove(box);
                 geos.forEach((g) => g.dispose());

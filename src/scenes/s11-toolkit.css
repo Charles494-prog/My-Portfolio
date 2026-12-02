@@ -117,9 +117,9 @@ button.s11-skill__row:focus-visible { outline: 2px solid var(--ring); outline-of
 .s11-stack dd { margin: 0 0 var(--space-2); color: var(--ink-2); }
 
 /* achievements */
-.s11-ach { border-top: var(--hairline); padding-top: var(--space-3); }
+.s11-ach { border-top: var(--hairline); padding-top: var(--space-3); padding-bottom: var(--space-2); }
 .s11-ach__title { margin: 0 0 var(--space-3); font: 600 var(--fs-small)/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.s11-ach__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.s11-ach__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2) var(--space-4); }
 .s11-ach__list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: start; font: 400 var(--fs-small)/1.45 var(--sans); color: var(--ink-2); }
 .s11-ach__list svg { width: 22px; height: 22px; color: var(--machine); }
 .s11-ach__list b { display: block; color: var(--ink); font-weight: 600; }
@@ -135,6 +135,12 @@ button.s11-skill__row:focus-visible { outline: 2px solid var(--ring); outline-of
     .s11-desk { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
     .s11-icons { flex-direction: column; flex-wrap: nowrap; }
     .s11-ach__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* short windows: tighter rows so the achievements stay inside the frame */
+@media (max-height: 820px) {
+    .s11-skill__row { min-height: 48px; padding-block: 4px; font-size: clamp(1rem, 2.2vw, 1.2rem); }
+    .s11-app__body { gap: var(--space-3); padding-block: var(--space-2) var(--space-3); }
+    .s11-ach__list li { line-height: 1.35; }
 }
 @media (max-width: 420px) {
     .s11-skill__row, button.s11-skill__row { grid-template-columns: 44px minmax(0, 1fr) auto; }
