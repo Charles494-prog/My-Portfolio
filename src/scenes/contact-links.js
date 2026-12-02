@@ -5,7 +5,7 @@ import './contact-links.css';
 export const NAME = 'Charles Andrei Galvan';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/charles-andrei';
 export const GITHUB_URL = 'https://github.com/Charles494-prog';
-export const FACEBOOK_URL = '';
+export const FACEBOOK_URL = 'https://www.facebook.com/charles.andrei.galvan.2024';
 export const PHONE_DISPLAY = '+63 927 617 9017';
 export const PHONE_E164 = '+639276179017';
 export const TEL_URL = `tel:${PHONE_E164}`;
