@@ -4,7 +4,7 @@
 .s03-belief__vs { font-style: italic; color: var(--human); }
 .s03-belief__caption { margin-top: var(--space-2); color: var(--ink-2); max-width: var(--measure); }
 
-.s03-belief__pair { display: flex; gap: clamp(var(--space-3), 4vw, var(--space-6)); border-top: var(--hairline); padding-top: clamp(var(--space-3), 3vw, var(--space-5)); min-width: 0; }
+.s03-belief__pair { display: flex; will-change: transform; gap: clamp(var(--space-3), 4vw, var(--space-6)); border-top: var(--hairline); padding-top: clamp(var(--space-3), 3vw, var(--space-5)); min-width: 0; }
 .s03-belief__col { flex: 1 1 0; min-width: 0; display: grid; align-content: start; gap: var(--space-2); }
 .s03-belief__col--machine { --side: var(--machine); --side-soft: var(--machine-soft); }
 .s03-belief__col--human { --side: var(--human); --side-soft: var(--human-soft); }
@@ -16,10 +16,10 @@
     transition: border-color .3s var(--ease-out);
 }
 .s03-belief__photo:hover, .s03-belief__photo[aria-pressed="true"] { border-color: var(--side); }
-.s03-belief__art { width: 100%; height: 100%; stroke-width: 2.2; }
-.s03-belief__glow { fill: var(--side-soft); stroke: none; filter: drop-shadow(0 0 10px var(--side)); }
-.s03-belief__flex { transform-box: view-box; }
-.s03-belief__forearm { transform-origin: 142px 74px; transform-box: view-box; }
+.s03-belief__art { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease-out); }
+.s03-belief__col--machine .s03-belief__art { object-position: 50% 45%; }
+.s03-belief__col--human .s03-belief__art { object-position: 50% 30%; }
+.s03-belief__photo[aria-pressed="true"] .s03-belief__art { transform: scale(1.04); }
 .s03-belief__shimmer {
     position: absolute; inset: 0; opacity: 0; pointer-events: none;
     background: linear-gradient(100deg, var(--surface-2) 30%, var(--bg) 50%, var(--surface-2) 70%) 0 0 / 250% 100%;
