@@ -1,0 +1,3 @@
+/* s01-chat styles. Owned by the s01-chat scene agent. Scope every rule under .s01-chat or #s01-chat. */
+.s01-chat { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s01-chat__todo { color: var(--human); }

@@ -1,0 +1,3 @@
+/* s06-tests styles. Owned by the s06-tests scene agent. Scope every rule under .s06-tests or #s06-tests. */
+.s06-tests { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s06-tests__todo { color: var(--human); }

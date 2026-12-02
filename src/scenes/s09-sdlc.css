@@ -1,0 +1,3 @@
+/* s09-sdlc styles. Owned by the s09-sdlc scene agent. Scope every rule under .s09-sdlc or #s09-sdlc. */
+.s09-sdlc { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s09-sdlc__todo { color: var(--human); }

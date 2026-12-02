@@ -1,0 +1,3 @@
+/* s07-journey styles. Owned by the s07-journey scene agent. Scope every rule under .s07-journey or #s07-journey. */
+.s07-journey { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s07-journey__todo { color: var(--human); }

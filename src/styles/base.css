@@ -1,0 +1,173 @@
+/* Shell base styles. Owned by the shell; scene agents must NOT edit this file. */
+/* ---------- Design tokens (light, dark via media, dark via [data-theme]) ---------- */
+:root {
+    --bg: #f6f3ec;
+    --surface: rgba(255, 255, 255, .78);
+    --surface-solid: #ffffff;
+    --surface-2: #ece7dc;
+    --ink: #17191e;
+    --ink-2: #474c56;
+    --muted: #6d717b;
+    --line: rgba(23, 25, 30, .12);
+    --machine: #0f6b5c;
+    --machine-soft: rgba(15, 107, 92, .12);
+    --human: #b5651d;
+    --human-soft: rgba(181, 101, 29, .13);
+    --accent: var(--machine);
+    --accent-ink: #ffffff;
+    --good: #1f8a5b;
+    --bad: #c2413b;
+    --ring: rgba(15, 107, 92, .35);
+    --shadow: 0 1px 2px rgba(23, 25, 30, .05), 0 18px 40px -22px rgba(23, 25, 30, .3);
+    --radius: 18px;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #0c0e12;
+        --surface: rgba(22, 25, 31, .72);
+        --surface-solid: #16191f;
+        --surface-2: #1d2128;
+        --ink: #efece5;
+        --ink-2: #bcc0c8;
+        --muted: #8e929c;
+        --line: rgba(239, 236, 229, .12);
+        --machine: #5cc8b2;
+        --machine-soft: rgba(92, 200, 178, .13);
+        --human: #f0a85a;
+        --human-soft: rgba(240, 168, 90, .14);
+        --accent-ink: #08130f;
+        --good: #4cc38a;
+        --bad: #f0716b;
+        --ring: rgba(92, 200, 178, .4);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 50px -24px rgba(0, 0, 0, .8);
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #0c0e12;
+    --surface: rgba(22, 25, 31, .72);
+    --surface-solid: #16191f;
+    --surface-2: #1d2128;
+    --ink: #efece5;
+    --ink-2: #bcc0c8;
+    --muted: #8e929c;
+    --line: rgba(239, 236, 229, .12);
+    --machine: #5cc8b2;
+    --machine-soft: rgba(92, 200, 178, .13);
+    --human: #f0a85a;
+    --human-soft: rgba(240, 168, 90, .14);
+    --accent-ink: #08130f;
+    --good: #4cc38a;
+    --bad: #f0716b;
+    --ring: rgba(92, 200, 178, .4);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 50px -24px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+}
+:root {
+    /* Scale tokens used by every scene. */
+    --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem; --space-6: 4rem; --space-7: 6.5rem;
+    --fs-small: .82rem; --fs-body: clamp(1rem, .95rem + .25vw, 1.125rem); --fs-lead: clamp(1.15rem, 1rem + .7vw, 1.5rem);
+    --fs-h2: clamp(2rem, 1.3rem + 3.4vw, 4.25rem); --fs-display: clamp(2.6rem, 1.4rem + 6vw, 7.5rem);
+    --hairline: 1px solid var(--line);
+    --ease-inout: cubic-bezier(.65, 0, .35, 1); --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-in: cubic-bezier(.7, 0, .84, 0);
+    --dock-h: 64px; --gutter: clamp(1.25rem, 4vw, 4rem); --measure: 38rem;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: var(--fs-body); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+h1, h2, h3, .display { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.02; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--machine); outline-offset: 3px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 100; padding: .7rem 1rem; background: var(--ink); color: var(--bg); border-radius: 10px; }
+.skip-link:focus { top: 1rem; }
+
+/* Shared typographic helpers scenes may use (read-only for scene agents). */
+.eyebrow { font: 600 var(--fs-small)/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: var(--fs-lead); color: var(--ink-2); max-width: var(--measure); }
+.rule { border: 0; border-top: var(--hairline); margin: 0; }
+.accent { color: var(--human); }
+
+/* ---------- The one world canvas ---------- */
+#world { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; display: block; pointer-events: none; }
+.is-static #world { display: none; }
+
+/* ---------- Scenes ----------
+   Each scene is a tall <section> (height = length * 100svh, set by the shell)
+   with a sticky full-viewport .scene-stage. In static mode it is plain flow. */
+.story { position: relative; z-index: 1; }
+.scene { position: relative; height: calc(var(--scene-length, 1) * 100svh); }
+.scene-stage {
+    position: sticky; top: 0; height: 100svh; overflow: hidden;
+    display: grid; align-content: center; padding: var(--space-6) var(--gutter) calc(var(--dock-h) + var(--space-5));
+}
+.is-static .scene { height: auto; }
+.is-static .scene-stage { position: relative; height: auto; min-height: 0; overflow: visible; padding-block: var(--space-7); border-top: var(--hairline); }
+.scene-title { font-size: var(--fs-h2); }
+.scene-index { display: block; margin-bottom: var(--space-3); }
+
+/* ---------- Skip animation ---------- */
+.motion-toggle { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 60; }
+.pill {
+    display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem;
+    border: var(--hairline); border-radius: 999px; background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: var(--ink-2); font: 500 .85rem var(--sans); cursor: pointer;
+}
+.pill:hover { color: var(--ink); }
+.pill svg { width: 16px; height: 16px; }
+
+/* ---------- Dock (chapter index) ---------- */
+.dock {
+    position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 50; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 2px; max-width: calc(100% - 16px); padding: 6px;
+    border: var(--hairline); border-radius: 22px; background: color-mix(in srgb, var(--surface-solid) 80%, transparent);
+    backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); box-shadow: var(--shadow);
+}
+.dock-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.dock-links::-webkit-scrollbar { display: none; }
+.dock-progress { position: absolute; left: 16px; right: 16px; top: -1px; height: 2px; border-radius: 2px; overflow: hidden; }
+.dock-progress span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--machine), var(--human)); transform: scaleX(0); transform-origin: left; }
+.dock a, .dock-theme {
+    position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 52px; height: 52px; padding: 0 .35rem; border: 0; border-radius: 16px; background: transparent;
+    color: var(--muted); font: 600 .66rem var(--sans); text-decoration: none; cursor: pointer; transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+.dock svg { width: 20px; height: 20px; }
+.dock a:hover, .dock-theme:hover { color: var(--ink); background: var(--surface-2); transform: translateY(-3px); }
+.dock a[aria-current="true"] { color: var(--ink); background: var(--surface-2); }
+.dock a[aria-current="true"]::after { content: ""; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--human); }
+.dock a[aria-current="true"] span { visibility: hidden; }
+.dock-sep { width: 1px; height: 30px; margin: 0 4px; background: var(--line); flex: none; }
+.dock-theme { min-width: 48px; }
+.i-moon { display: none; }
+:root[data-theme="dark"] .i-sun { display: none; }
+:root[data-theme="dark"] .i-moon { display: block; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .i-sun { display: none; }
+    :root:not([data-theme="light"]) .i-moon { display: block; }
+}
+@media (max-width: 520px) {
+    .dock a span, .dock-theme span { display: none; }
+    .dock a, .dock-theme { min-width: 44px; height: 44px; }
+    .dock a[aria-current="true"]::after { bottom: 3px; }
+    :root { --dock-h: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

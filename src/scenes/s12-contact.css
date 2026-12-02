@@ -1,0 +1,3 @@
+/* s12-contact styles. Owned by the s12-contact scene agent. Scope every rule under .s12-contact or #s12-contact. */
+.s12-contact { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s12-contact__todo { color: var(--human); }

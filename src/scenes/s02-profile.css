@@ -1,0 +1,3 @@
+/* s02-profile styles. Owned by the s02-profile scene agent. Scope every rule under .s02-profile or #s02-profile. */
+.s02-profile { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s02-profile__todo { color: var(--human); }

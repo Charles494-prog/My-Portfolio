@@ -1,0 +1,3 @@
+/* s05-reports styles. Owned by the s05-reports scene agent. Scope every rule under .s05-reports or #s05-reports. */
+.s05-reports { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s05-reports__todo { color: var(--human); }

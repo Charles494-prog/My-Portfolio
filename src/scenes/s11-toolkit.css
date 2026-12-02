@@ -1,0 +1,3 @@
+/* s11-toolkit styles. Owned by the s11-toolkit scene agent. Scope every rule under .s11-toolkit or #s11-toolkit. */
+.s11-toolkit { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s11-toolkit__todo { color: var(--human); }

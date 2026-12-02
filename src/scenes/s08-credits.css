@@ -1,0 +1,3 @@
+/* s08-credits styles. Owned by the s08-credits scene agent. Scope every rule under .s08-credits or #s08-credits. */
+.s08-credits { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s08-credits__todo { color: var(--human); }

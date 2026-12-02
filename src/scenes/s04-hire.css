@@ -1,0 +1,3 @@
+/* s04-hire styles. Owned by the s04-hire scene agent. Scope every rule under .s04-hire or #s04-hire. */
+.s04-hire { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s04-hire__todo { color: var(--human); }

@@ -1,0 +1,3 @@
+/* s10-built styles. Owned by the s10-built scene agent. Scope every rule under .s10-built or #s10-built. */
+.s10-built { display: grid; gap: var(--space-4); max-width: 60rem; }
+.s10-built__todo { color: var(--human); }
