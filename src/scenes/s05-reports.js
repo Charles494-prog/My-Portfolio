@@ -5,6 +5,7 @@
 // whole team works; the cursor clicks Automate; the bar drops to 1-2 hours, one person; then the headline lands.
 // The HTML/CSS default is the end state (static mode, no-JS).
 import './s05-reports.css';
+import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 
 export default {
     id: 's05-reports',
@@ -22,7 +23,7 @@ export default {
         const meter = $('.s05-meter'), mode = $('.s05-meter__mode'), num = $('.s05-meter__num'), unit = $('.s05-meter__unit');
         const fillBar = $('.s05-bar__fill'), who = $('.s05-team__who'), auto = $('.s05-auto');
         const people = stage.querySelectorAll('.s05-person');
-        const io = 'power3.inOut';
+        const io = MOVE; // item 56
 
         // Replica of Part 4's page (`page`) plus its Fig. 1 chart lifted into its own layer (`fig`); `fit` maps the
         // chart onto .s05-meter (FLIP). One proxy drives both, so scrubbing is reversible.
@@ -87,8 +88,8 @@ export default {
             .fromTo([cap, line], { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0);
         // Beat 1: push in on Fig. 1; the page falls away and the inset lifts into the meter, which takes over.
         tl.to(fly, { p: 1, duration: 1.8, ease: 'none', onUpdate: renderFly }, .15)
-            .add(director.to({ position: [0, .2, 11], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: io }), .1)
-            .fromTo(proof, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25, ease: io, immediateRender: false }, 1.7)
+            .add(director.to({ position: [0, .2, 11], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .1)
+            .fromTo(proof, { autoAlpha: 0, scale: .96 }, { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING, immediateRender: false }, 1.7)
             .set(ghost, { autoAlpha: 0 }, 1.95)
             .addLabel('open', 1.95);
         // Beat 2: manual monthly reports, a busy team, days ticking past 30.
@@ -100,12 +101,12 @@ export default {
             .add(cursor.click({ onClick: (fwd) => { st.done = fwd; render(); } }), '>')
             .addLabel('drop')
             .fromTo(st, { drop: 0 }, { drop: 1, duration: .45, ease: io, onUpdate: render, immediateRender: false }, 'drop')
-            .fromTo(num, { scale: 1.25 }, { scale: 1, duration: .5, ease: io, immediateRender: false }, 'drop')
+            .fromTo(num, { scale: 1.25 }, { scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, 'drop')
             .add(cursor.exit({ to: 'right' }), 'drop+=.3')
             // Beat 5: the payoff headline, then one plain sentence.
-            .fromTo(cap, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .6, ease: io, immediateRender: false }, 'drop+=.6')
-            .fromTo(line, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .6, ease: io, immediateRender: false }, 'drop+=1.1')
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1.2, ease: io }), 'drop')
+            .fromTo(cap, { autoAlpha: 0, y: 12, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'drop+=.6')
+            .fromTo(line, { autoAlpha: 0, y: 10, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'drop+=1.1')
+            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'drop')
             .to({}, { duration: .6 });
         render();
 

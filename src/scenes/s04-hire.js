@@ -4,6 +4,7 @@
 // drops over it; the camera pushes in on "Why Should We Hire You?"; the cursor takes the page corner and the
 // front page turns to page 2, Charles's editorial "I'm glad you asked!" (Part 5 begins on that page; item 50).
 import './s04-hire.css';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 export default {
     id: 's04-hire',
@@ -20,7 +21,7 @@ export default {
         const sides = stage.querySelectorAll('.s04-news__side, .s04-news__strip, .s04-news__deck, .s04-news__more, .s04-news__kicker');
         const corner = $('.s04-news__corner');
         const post = $('.s04-article'), reply = $('.s04-article__head'), sub = stage.querySelectorAll('.s04-article__by, .s04-article__cols');
-        const io = 'power3.inOut';
+        const io = MOVE; // item 56: page/3D moves decelerate softly
 
         // Replica layer for Part 3's end state (filled in onEnter, empty on deep links / static).
         const ghost = document.createElement('div');
@@ -51,12 +52,12 @@ export default {
             .fromTo(news, { autoAlpha: 1, yPercent: -105, rotateX: -14, transformPerspective: 1600, transformOrigin: '50% 0%' },
                 { yPercent: 0, rotateX: 0, duration: 1.1, ease: io, immediateRender: false }, .3)
             .set(ghost, { autoAlpha: 0 }, 1.45)
-            .fromTo(mast, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: io }, .7)
-            .fromTo(head, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: .6, ease: io }, 1)
-            .fromTo(sides, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: io }, 1.2)
+            .fromTo(mast, { autoAlpha: 0, y: -10, scale: .97, transformOrigin: '50% 0%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING }, .7)
+            .fromTo(head, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }, 1)
+            .fromTo(sides, { autoAlpha: 0, y: 12, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER }, 1.2)
             // Slow push-in on the headline: the focus of the page.
             .fromTo(head, { scale: 1 }, { scale: 1.05, duration: 2, ease: 'sine.inOut', immediateRender: false }, 1.6)
-            .add(director.to({ position: [0, 0, 10.6], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: io }), .4);
+            .add(director.to({ position: [0, 0, 10.6], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .4);
 
         // Beat 2: the cursor takes the corner and turns the page.
         tl.add(cursor.enter(corner, { from: 'right' }), 2.2)
@@ -64,12 +65,12 @@ export default {
             .addLabel('turn')
             .set(post, { autoAlpha: 1 }, 'turn')
             .to(news, { rotateY: -110, x: '-8%', transformOrigin: 'left center', duration: .9, ease: io }, 'turn')
-            .to(news, { autoAlpha: 0, duration: .3, ease: io }, 'turn+=.6')
+            .to(news, { autoAlpha: 0, duration: DUR.fast, ease: EXIT }, 'turn+=.6')
             .add(cursor.exit({ to: 'right' }), 'turn+=.2')
-            .fromTo(post, { scale: .96, y: 10 }, { scale: 1, y: 0, duration: .8, ease: io, immediateRender: false }, 'turn+=.2')
-            .fromTo(reply, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: io }, 'turn+=.55')
-            .fromTo(sub, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .5, ease: io, stagger: .12 }, 'turn+=.75')
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: 1, ease: io }), 'turn+=.4')
+            .fromTo(post, { scale: .96, y: 10 }, { scale: 1, y: 0, duration: DUR.slow, ease: SPRING_SOFT, immediateRender: false }, 'turn+=.2')
+            .fromTo(reply, { autoAlpha: 0, y: 14, scale: .92, transformOrigin: '0% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP }, 'turn+=.55')
+            .fromTo(sub, { autoAlpha: 0, y: 8, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER * 2 }, 'turn+=.75')
+            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'turn+=.4')
             .to({}, { duration: .4 });
 
         return {

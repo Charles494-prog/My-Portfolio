@@ -6,6 +6,7 @@
 // End state: copy + counter at 500 (static too).
 import './s06-tests.css';
 import { createReplica } from './s06-tests.replica.js';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const COLS = 25;
 const ROWS = 20;
@@ -133,13 +134,13 @@ export default {
         const rep = createReplica(ctx, 's06-replica');
 
         // Beats 1-2: progress climbs; each error stops it and is fixed; the gaps shrink toward the end.
-        tl.add(director.to(close, { duration: .3, ease: 'power3.inOut' }));
+        tl.add(director.to(close, { duration: DUR.fast, ease: MOVE }));
         let prev = 0;
         rows.forEach((row, k) => {
             const at = Number(row.dataset.at);
             tl.add(loadTo(prev, at, Math.max(.2, (at - prev) * .03)), k === 0 ? '<' : '>');
             const lbl = `err${k}`;
-            tl.add(lbl).fromTo(row, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: .25, ease: 'power2.inOut', ...F }, lbl);
+            tl.add(lbl).fromTo(row, { autoAlpha: 0, x: -8, scale: .98, transformOrigin: '0% 50%' }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.micro, ease: SPRING, ...F }, lbl);
             if (k < 3) tl.add(director.shake(.2 + k * .08, .35), lbl);
             if (k < 2) {
                 // Charles fixes the first ones by hand.
@@ -157,26 +158,26 @@ export default {
 
         // Beat 3: camera pulls back to reveal the wall of 500 tiles.
         tl.add('reveal')
-            .fromTo(boot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .96, duration: .55, ease: 'power2.in', ...F }, 'reveal')
-            .fromTo(wall.scale, { x: .001, y: .001, z: .001 }, { x: ws, y: ws, z: ws, duration: .6, ease: 'expo.out', ...F }, 'reveal+=.1')
-            .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: 1.4, ease: 'power3.inOut' }), 'reveal+=.1')
-            .fromTo(heading, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .9, stagger: .08, ease: 'expo.out', ...F }, 'reveal+=.6')
-            .fromTo([count, meter], { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ...F }, 'reveal+=.8');
+            .fromTo(boot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .96, duration: DUR.base, ease: EXIT, ...F }, 'reveal')
+            .fromTo(wall.scale, { x: .001, y: .001, z: .001 }, { x: ws, y: ws, z: ws, duration: DUR.slow, ease: SPRING_POP, ...F }, 'reveal+=.1')
+            .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'reveal+=.1')
+            .fromTo(heading, { autoAlpha: 0, y: 16, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, stagger: STAGGER, ease: SPRING, ...F }, 'reveal+=.6')
+            .fromTo([count, meter], { autoAlpha: 0, y: 10, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, stagger: STAGGER, ease: SPRING, ...F }, 'reveal+=.8');
 
         // Beat 4: the red wall flips to green tile by tile; counter climbs to 500.
         tl.fromTo(sweep, { p: 0 }, { p: 1, duration: 3, ease: 'none', onUpdate: paint, ...F }, 'reveal+=1.2');
 
         // Beat 0 (Round 5 item 40): Part 5's end frame is on screen at progress 0. It shrinks into the test rig:
         // pushed back and turned in 3D as the boot screen rises in front of it, so the report is "run through tests".
-        const MORPH = 1.1;
+        const MORPH = DUR.cameraLong;
         tl.shiftChildren(MORPH, true);
         tl.fromTo(rep.plate, { scale: 1, rotationY: 0, rotationX: 0, z: 0, borderRadius: 0 },
-            { scale: .34, rotationY: -22, rotationX: 8, z: -260, borderRadius: 12, duration: MORPH, ease: 'power2.inOut', ...F }, 0)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: 'power2.inOut', ...F }, MORPH - .4)
-            .fromTo(boot, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: .6, ease: 'power2.inOut', ...F }, MORPH - .5);
+            { scale: .34, rotationY: -22, rotationX: 8, z: -260, borderRadius: 12, duration: MORPH, ease: MOVE, ...F }, 0)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, ...F }, MORPH - .4)
+            .fromTo(boot, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, MORPH - .5);
 
         // Beat 5: the closing line lands.
-        tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'power2.inOut', ...F }, '>-.2')
+        tl.fromTo(line, { autoAlpha: 0, y: 14, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, ...F }, '>-.2')
             .to({}, { duration: .6 });
 
         return {
