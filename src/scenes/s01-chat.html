@@ -1,7 +1,35 @@
 <!-- s01-chat markup. Owned by the s01-chat scene agent. Inlined into index.html at build time. -->
 <div class="s01-chat">
-    <span class="eyebrow scene-index">Scene 01</span>
-    <h2 class="scene-title" id="s01-chat-title">Start: the chat</h2>
-    <p class="lead s01-chat__line">A chat bubble opens and says hello.</p>
-    <p class="s01-chat__todo eyebrow">Stub. Built in a later phase.</p>
+    <button type="button" class="s01-chat__open" aria-controls="s01-chat-window">
+        <span class="s01-sr">Open the chat</span>
+    </button>
+
+    <div class="s01-chat__window" id="s01-chat-window" role="log" aria-labelledby="s01-chat-title">
+        <header class="s01-chat__head">
+            <span class="s01-chat__avatar" aria-hidden="true">CG</span>
+            <span class="s01-chat__who">
+                <span class="s01-chat__name">Charles Andrei Galvan</span>
+                <span class="s01-chat__status"><span class="s01-chat__live" aria-hidden="true"></span>Online</span>
+            </span>
+        </header>
+
+        <div class="s01-chat__thread">
+            <span class="s01-chat__dots" data-dots="1" aria-hidden="true"><i></i><i></i><i></i></span>
+            <h2 class="s01-chat__greet" id="s01-chat-title" data-type>Hello.</h2>
+            <p class="s01-chat__msg" data-type>I'm Charles Andrei Galvan. Thanks for stopping by.</p>
+            <p class="s01-chat__msg" data-type>I teach machines the repetitive parts, so people can do the meaningful ones.</p>
+
+            <p class="s01-chat__msg s01-chat__msg--visitor"><span class="s01-sr">You: </span>Who are you?</p>
+
+            <span class="s01-chat__dots" data-dots="2" aria-hidden="true"><i></i><i></i><i></i></span>
+            <p class="s01-chat__msg s01-chat__msg--reply" data-type>I'm a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air.</p>
+        </div>
+
+        <nav class="s01-chat__chips" aria-label="Ask a question">
+            <a class="s01-chat__chip" href="#s04-hire" data-goto="s04-hire">Why hire you?</a>
+            <a class="s01-chat__chip" href="#s05-reports" data-goto="s05-reports">Show me proof</a>
+            <a class="s01-chat__chip" href="#s10-built" data-goto="s10-built">What have you built?</a>
+            <a class="s01-chat__chip" href="#s12-contact" data-goto="s12-contact">How do I reach you?</a>
+        </nav>
+    </div>
 </div>
