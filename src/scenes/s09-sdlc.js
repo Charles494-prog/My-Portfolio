@@ -5,15 +5,42 @@
 // No WebGL meshes (the old Mobius ribbon was removed: user found it illegible).
 import './s09-sdlc.css';
 
+// Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
+// the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
+function replicaOf(src, host) {
+    const copy = src.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    const a = [src, ...src.querySelectorAll('*')];
+    const b = [copy, ...copy.querySelectorAll('*')];
+    a.forEach((el, i) => {
+        const cs = getComputedStyle(el);
+        const st = b[i].style;
+        for (let k = 0; k < cs.length; k++) st.setProperty(cs[k], cs.getPropertyValue(cs[k]));
+        st.setProperty('transition', 'none');
+        st.setProperty('animation', 'none');
+    });
+    const r = src.getBoundingClientRect();
+    const h = host.getBoundingClientRect();
+    Object.assign(copy.style, {
+        position: 'absolute', margin: '0', left: `${r.left - h.left}px`, top: `${r.top - h.top}px`,
+        width: `${r.width}px`, height: `${r.height}px`, transform: 'none', pointerEvents: 'none',
+    });
+    copy.setAttribute('aria-hidden', 'true');
+    copy.setAttribute('inert', '');
+    return copy;
+}
+
 const HOME = { position: [0, 0, 24], target: [0, 0, 0], fov: 40 };
 
 export default {
     id: 's09-sdlc',
     title: 'How I work: my SDLC',
+    continuesFrom: true, // begins on Part 8's final credits list, then tilts it away into the loop
     camera: { home: HOME, handoff: 'zoomIn' },
 
     mount(ctx) {
-        const { gsap, stage, director } = ctx;
+        const { gsap, stage, director, root: section } = ctx;
         const root = stage.querySelector('.s09-sdlc');
         const $$ = (s) => [...root.querySelectorAll(s)];
         const stages = $$('.s09-sdlc__stage');
@@ -23,6 +50,20 @@ export default {
         const note = root.querySelector('.s09-sdlc__loop');
         const n = stages.length;
         root.classList.add('is-stepped');
+        const head = root.querySelector('.s09-sdlc__head');
+        const ring = root.querySelector('.s09-sdlc__ring');
+
+        // Replica layer: holds Part 8's end UI (the full credits list) for the opening frame.
+        const ghost = document.createElement('div');
+        ghost.className = 's09-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        Object.assign(ghost.style, { position: 'absolute', inset: '0', zIndex: '2', pointerEvents: 'none', perspective: '1100px' });
+        section.appendChild(ghost);
+        const onEnter = ({ from }) => {
+            ghost.replaceChildren();
+            const src = from?.section.querySelector('.s08-credits');
+            if (src) ghost.appendChild(replicaOf(src, section));
+        };
 
         // start state (stage 0 hidden; the timeline end state shows stage 01 + note)
         gsap.set(stages, { autoAlpha: 0 });
@@ -32,6 +73,15 @@ export default {
         gsap.set(marker, { rotation: 0, svgOrigin: '200 200' });
 
         const tl = gsap.timeline();
+        const T0 = 1.1; // hand-over length
+        const E = 'power2.inOut';
+        // Hand-over: the credits list tips back and sinks away like the last frame of a film reel, while the
+        // loop swings forward out of depth and the title rises in its place.
+        tl.fromTo(ghost, { autoAlpha: 1, rotationX: 0, z: 0, yPercent: 0 },
+            { autoAlpha: 0, rotationX: 38, z: -260, yPercent: -12, transformOrigin: '50% 40%', duration: T0, ease: E }, 0)
+            .fromTo(ring, { autoAlpha: 0, scale: .55, rotation: -120, transformPerspective: 1100, rotationY: 50 },
+                { autoAlpha: 1, scale: 1, rotation: 0, rotationY: 0, duration: T0, ease: E }, .2)
+            .fromTo(head, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .8, ease: E }, .45);
         const show = (i, at) => {
             tl.fromTo(stages[i], { autoAlpha: 0, y: 16 },
                 { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.inOut', immediateRender: false }, at);
@@ -44,11 +94,11 @@ export default {
             tl.fromTo(halos[i], { autoAlpha: 1 }, { autoAlpha: 0, duration: .4, immediateRender: false }, at);
         };
 
-        tl.add(director.to(HOME, { duration: .01 }));
+        tl.add(director.to(HOME, { duration: .01 }), 0);
         // Item 32: one stop per stage (01..06); the > button advances stage by stage.
         const steps = [];
         const stop = (i) => { tl.to({}, { duration: .05 }); tl.addLabel(`stop${i}`); steps.push(`stop${i}`); };
-        show(0, .3);
+        show(0, T0 + .2);
         tl.to({}, { duration: .6 });
         stop(0);
         for (let i = 1; i < n; i++) {
@@ -73,8 +123,9 @@ export default {
         return {
             timeline: tl,
             steps,
-            static() { director.set(HOME); },
-            dispose() { root.classList.remove('is-stepped'); },
+            onEnter,
+            static() { director.set(HOME); ghost.replaceChildren(); gsap.set([ring, head], { clearProps: 'all' }); },
+            dispose() { root.classList.remove('is-stepped'); ghost.remove(); },
         };
     },
 };

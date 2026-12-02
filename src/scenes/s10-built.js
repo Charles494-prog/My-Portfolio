@@ -6,17 +6,54 @@
 // on > the cursor clicks the window's close button and the browser closes (lead-in to the macOS desktop, s11).
 import './s10-built.css';
 
+// Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
+// the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
+function replicaOf(src, host) {
+    const copy = src.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    const a = [src, ...src.querySelectorAll('*')];
+    const b = [copy, ...copy.querySelectorAll('*')];
+    a.forEach((el, i) => {
+        const cs = getComputedStyle(el);
+        const st = b[i].style;
+        for (let k = 0; k < cs.length; k++) st.setProperty(cs[k], cs.getPropertyValue(cs[k]));
+        st.setProperty('transition', 'none');
+        st.setProperty('animation', 'none');
+    });
+    const r = src.getBoundingClientRect();
+    const h = host.getBoundingClientRect();
+    Object.assign(copy.style, {
+        position: 'absolute', margin: '0', left: `${r.left - h.left}px`, top: `${r.top - h.top}px`,
+        width: `${r.width}px`, height: `${r.height}px`, transform: 'none', pointerEvents: 'none',
+    });
+    copy.setAttribute('aria-hidden', 'true');
+    copy.setAttribute('inert', '');
+    return copy;
+}
+
 export default {
     id: 's10-built',
     title: 'What I have built',
-    transition: 'flyIn',
+    continuesFrom: true, // begins on Part 9's closed loop, then flies through it into the browser
     camera: {
         home: { position: [0, 0, 14], target: [0, 0, 0], fov: 40 },
         handoff: 'zoomOut',
     },
 
     mount(ctx) {
-        const { gsap, cursor, director, stage, isStatic } = ctx;
+        const { gsap, cursor, director, stage, isStatic, root: section } = ctx;
+        // Replica layer: holds Part 9's end UI (loop + stage 01 + "06 feeds 01") for the opening frame.
+        const ghost = document.createElement('div');
+        ghost.className = 's10-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        Object.assign(ghost.style, { position: 'absolute', inset: '0', zIndex: '2', pointerEvents: 'none', perspective: '1200px' });
+        section.appendChild(ghost);
+        const onEnter = ({ from }) => {
+            ghost.replaceChildren();
+            const src = from?.section.querySelector('.s09-sdlc');
+            if (src) ghost.appendChild(replicaOf(src, section));
+        };
         const $ = (s) => stage.querySelector(s);
         const browser = $('.s10-browser');
         const address = $('.s10-address');
@@ -92,8 +129,13 @@ export default {
         const E = 'power2.inOut';
 
         // Beat 1: the browser window, still on the old address.
-        tl.fromTo(browser, { scale: .96, y: 20, autoAlpha: 0 }, { scale: 1, y: 0, autoAlpha: 1, duration: .6, ease: E, ...io })
-            .fromTo(head, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .5, ease: E, ...io }, '<')
+        // Hand-over from Part 9: the loop swells and swings past the viewer (we fly through it) while the browser
+        // window rises out of depth, tilted back, and settles flat.
+        tl.fromTo(ghost, { autoAlpha: 1, scale: 1, rotationY: 0 },
+            { autoAlpha: 0, scale: 1.5, rotationY: -28, transformOrigin: '60% 50%', duration: 1, ease: E }, 0)
+            .fromTo(browser, { autoAlpha: 0, scale: .78, y: 60, rotationX: 24, transformPerspective: 1200 },
+                { autoAlpha: 1, scale: 1, y: 0, rotationX: 0, duration: 1, ease: E }, .2)
+            .fromTo(head, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .6, ease: E }, .5)
             .fromTo(drive, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01, ...io }, 0)
             .fromTo(skeleton, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01, ...io }, 0);
 
@@ -142,7 +184,9 @@ export default {
         return {
             timeline: tl,
             steps: ['explore'],
+            onEnter,
             static() {
+                ghost.replaceChildren();
                 // Reduced motion / no WebGL: keep the Drive open and browsable instead of the closed window.
                 typed.textContent = NEW;
                 address.classList.remove('is-selected', 'is-focus');
@@ -153,6 +197,7 @@ export default {
             dispose() {
                 content.removeEventListener('click', onClick);
                 content.removeEventListener('keydown', onKey);
+                ghost.remove();
             },
         };
     },
