@@ -2,6 +2,12 @@
 :is(#s01-chat, #s02-profile) .s01-chat { position: relative; display: grid; place-items: center; width: 100%; min-height: min(36rem, calc(100svh - var(--controls-h) - 6rem)); }
 #s01-chat svg, #s02-profile .s02-chat svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Round 5 item 40: intro replica, laid out exactly like the shell's .intro screen. */
+#s01-chat .s01-introrep { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; visibility: hidden;
+    padding: var(--space-6) var(--gutter) calc(var(--controls-h) + var(--space-3)); perspective: 900px; }
+#s01-chat .s01-introrep .intro-inner { transform-origin: 50% 60%; }
+.is-static #s01-chat .s01-introrep { display: none; }
+
 /* a. App icon */
 #s01-chat .s01-app {
     position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3;
@@ -17,7 +23,7 @@
 }
 #s01-chat .s01-app:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 #s01-chat .s01-app.is-floating { animation: s01-float 3.2s ease-in-out infinite; }
-@keyframes s01-float { 50% { transform: translateY(-8px); } }
+@keyframes s01-float { 50% { translate: -50% calc(-50% - 8px); } } /* translate, so GSAP transforms still apply */
 
 /* b. Chat window */
 :is(#s01-chat, #s02-profile) .s01-win {
