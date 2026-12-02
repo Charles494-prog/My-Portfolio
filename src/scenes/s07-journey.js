@@ -31,7 +31,7 @@ export default {
         const keep = (o) => { disposables.push(o); return o; };
 
         // Desktop text sits on the left, so the road runs slightly right of centre.
-        const ox = isMobile ? 0 : 2.5;
+        const ox = isMobile ? 0 : 4;
         const root = new THREE.Group();
         root.position.x = ox;
         scene.add(root);
@@ -119,7 +119,8 @@ export default {
 
         // ---------- the stage ----------
         const stageG = new THREE.Group();
-        stageG.position.z = STAGE_Z;
+        stageG.position.set(isMobile ? 0 : 1.5, 0, STAGE_Z);
+        stageG.scale.setScalar(isMobile ? .7 : .85); // keep the stage and crowd clear of the text column
         root.add(stageG);
         const deckGeo = keep(new THREE.BoxGeometry(12, .6, 5));
         const deck = new THREE.Mesh(deckGeo, inkMat); deck.position.y = .3; stageG.add(deck);
@@ -293,6 +294,8 @@ export default {
 
         return {
             timeline: tl,
+            scrub: true,            // item 31: the visitor scrolls through 2020 to now
+            scrubDistance: 3200,
             static: showEnd,
             dispose() {
                 offFrame(); offTheme();
