@@ -15,7 +15,7 @@
     /* Film black. Hidden by default so static / no-JS visitors see cream; JS raises it before the fade. */
     position: fixed;
     inset: 0;
-    background: #050505;
+    background: #0b1220;
     visibility: hidden;
     opacity: 0;
     pointer-events: none;

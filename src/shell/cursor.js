@@ -23,7 +23,7 @@ function arrowGeometry(size) {
 function shadowTexture() {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 2, 32, 32, 30);
-    r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    r.addColorStop(0, 'rgba(15,30,54,.5)'); r.addColorStop(1, 'rgba(15,30,54,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
 }

@@ -1,24 +1,24 @@
 /* Shell base styles. Owned by the shell; scene agents must NOT edit this file. */
 /* ---------- Design tokens (light, dark via media, dark via [data-theme]) ---------- */
 :root {
-    --bg: #f6f3ec;
-    --surface: rgba(255, 255, 255, .78);
+    --bg: #f5f7fa;
+    --surface: rgba(255, 255, 255, .8);
     --surface-solid: #ffffff;
-    --surface-2: #ece7dc;
-    --ink: #17191e;
-    --ink-2: #474c56;
-    --muted: #6d717b;
-    --line: rgba(23, 25, 30, .12);
-    --machine: #0f6b5c;
-    --machine-soft: rgba(15, 107, 92, .12);
-    --human: #b5651d;
-    --human-soft: rgba(181, 101, 29, .13);
+    --surface-2: #e9eef5;
+    --ink: #0f1e36;
+    --ink-2: #3a4a63;
+    --muted: #5c6a80;
+    --line: rgba(15, 30, 54, .12);
+    --machine: #2f5d9e;
+    --machine-soft: rgba(47, 93, 158, .1);
+    --human: #4a5a78;
+    --human-soft: rgba(74, 90, 120, .1);
     --accent: var(--machine);
     --accent-ink: #ffffff;
-    --good: #1f8a5b;
-    --bad: #c2413b;
-    --ring: rgba(15, 107, 92, .35);
-    --shadow: 0 1px 2px rgba(23, 25, 30, .05), 0 18px 40px -22px rgba(23, 25, 30, .3);
+    --good: #1f7a52;
+    --bad: #b8403a;
+    --ring: rgba(47, 93, 158, .35);
+    --shadow: 0 1px 2px rgba(15, 30, 54, .05), 0 18px 40px -22px rgba(15, 30, 54, .28);
     --radius: 18px;
     --serif: "Fraunces", Georgia, "Times New Roman", serif;
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -26,44 +26,44 @@
 }
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --bg: #0c0e12;
-        --surface: rgba(22, 25, 31, .72);
-        --surface-solid: #16191f;
-        --surface-2: #1d2128;
-        --ink: #efece5;
-        --ink-2: #bcc0c8;
-        --muted: #8e929c;
-        --line: rgba(239, 236, 229, .12);
-        --machine: #5cc8b2;
-        --machine-soft: rgba(92, 200, 178, .13);
-        --human: #f0a85a;
-        --human-soft: rgba(240, 168, 90, .14);
-        --accent-ink: #08130f;
-        --good: #4cc38a;
-        --bad: #f0716b;
-        --ring: rgba(92, 200, 178, .4);
-        --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 50px -24px rgba(0, 0, 0, .8);
+        --bg: #0b1220;
+        --surface: rgba(18, 26, 43, .74);
+        --surface-solid: #121a2b;
+        --surface-2: #1a2436;
+        --ink: #e8edf5;
+        --ink-2: #b4bfd0;
+        --muted: #8592a8;
+        --line: rgba(232, 237, 245, .12);
+        --machine: #7aa7e0;
+        --machine-soft: rgba(122, 167, 224, .13);
+        --human: #a9b6cc;
+        --human-soft: rgba(169, 182, 204, .12);
+        --accent-ink: #0b1220;
+        --good: #4cbf8a;
+        --bad: #f07a72;
+        --ring: rgba(122, 167, 224, .4);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 50px -24px rgba(0, 0, 0, .75);
         color-scheme: dark;
     }
 }
 :root[data-theme="dark"] {
-    --bg: #0c0e12;
-    --surface: rgba(22, 25, 31, .72);
-    --surface-solid: #16191f;
-    --surface-2: #1d2128;
-    --ink: #efece5;
-    --ink-2: #bcc0c8;
-    --muted: #8e929c;
-    --line: rgba(239, 236, 229, .12);
-    --machine: #5cc8b2;
-    --machine-soft: rgba(92, 200, 178, .13);
-    --human: #f0a85a;
-    --human-soft: rgba(240, 168, 90, .14);
-    --accent-ink: #08130f;
-    --good: #4cc38a;
-    --bad: #f0716b;
-    --ring: rgba(92, 200, 178, .4);
-    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 50px -24px rgba(0, 0, 0, .8);
+    --bg: #0b1220;
+    --surface: rgba(18, 26, 43, .74);
+    --surface-solid: #121a2b;
+    --surface-2: #1a2436;
+    --ink: #e8edf5;
+    --ink-2: #b4bfd0;
+    --muted: #8592a8;
+    --line: rgba(232, 237, 245, .12);
+    --machine: #7aa7e0;
+    --machine-soft: rgba(122, 167, 224, .13);
+    --human: #a9b6cc;
+    --human-soft: rgba(169, 182, 204, .12);
+    --accent-ink: #0b1220;
+    --good: #4cbf8a;
+    --bad: #f07a72;
+    --ring: rgba(122, 167, 224, .4);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 50px -24px rgba(0, 0, 0, .75);
     color-scheme: dark;
 }
 :root {

@@ -39,7 +39,7 @@ if (!isStatic) {
 
 const world = new THREE.Scene();
 world.fog = new THREE.Fog(theme.tokens.colors.bg, 40, 140);
-world.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.1));
+world.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(6, 10, 8); world.add(sun);
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
 const applyTheme = (t) => { world.fog.color.copy(t.colors.bg); renderer?.setClearColor(t.colors.bg, 1); };
