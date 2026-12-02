@@ -201,3 +201,43 @@ button.s11-skill__row:focus-visible { outline: 2px solid var(--ring); outline-of
 .s11-ghost > * { position: absolute; inset: 0; }
 #s11-toolkit .scene-stage { position: relative; }
 @media (prefers-reduced-motion: reduce) { .s11-ghost { display: none; } }
+
+/* ---------- item 57: the desktop is explorable once the narration ends ---------- */
+.s11-toolkit .mac-app { min-width: 44px; cursor: pointer; }
+.mac-lights > .s11-close {
+    position: relative; display: grid; place-items: center; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--machine); color: var(--accent-ink); cursor: pointer;
+}
+.mac-lights > .s11-close::before { content: ""; position: absolute; inset: -16px; } /* 44px hit area */
+.s11-close:hover svg, .s11-close:focus-visible svg { opacity: 1; }
+.s11-close:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.s11-vwin {
+    position: absolute; z-index: 4; width: min(34rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem);
+    left: 50%; top: 50%; translate: -50% -50%; transform-origin: 50% 100%;
+}
+.s11-vwin[hidden] { display: none; }
+.s11-vwin:focus { outline: none; }
+.s11-vwin:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.s11-vwin__body { overflow: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-4) var(--space-4); font: 400 .9rem/1.5 var(--sans); color: var(--ink); }
+.s11-path { margin: 0 0 var(--space-2); font: 500 .72rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.s11-projs { list-style: none; margin: 0; padding: 0; }
+.s11-proj { display: grid; grid-template-columns: 1.5rem 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--hairline); }
+.s11-proj > svg { width: 1.3rem; height: 1.3rem; color: var(--machine); margin-top: .15rem; }
+.s11-proj p { margin: 0; }
+.s11-proj__name { font-weight: 600; }
+.s11-proj__desc { color: var(--ink-2); }
+.s11-muted { color: var(--muted); font-size: .85rem; }
+.s11-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--machine); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.s11-link:focus-visible, .s11-run:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.s11-cta { padding: 0 1rem; border-radius: 999px; background: var(--machine); color: var(--accent-ink); text-decoration: none; }
+.s11-msgs, .s11-note { display: grid; gap: var(--space-2); justify-items: start; }
+.s11-note p { margin: 0; }
+.s11-bubble { margin: 0; padding: .6rem .9rem; border-radius: 16px 16px 16px 4px; background: var(--surface-2); }
+.s11-vwin--term .s11-vwin__body { background: var(--ink); color: var(--bg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+.s11-term p { margin: 0 0 .35rem; }
+.s11-prompt { color: color-mix(in srgb, var(--bg) 62%, var(--machine)); }
+.s11-run { display: flex; align-items: center; gap: .5ch; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.s11-run:hover { text-decoration: underline; text-underline-offset: 3px; }
+.s11-caret { display: inline-block; width: .6em; height: 1.1em; background: currentColor; animation: s11-blink 1s steps(1) infinite; }
+@keyframes s11-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .s11-caret { animation: none; } }

@@ -38,7 +38,71 @@ export default {
         const stack = $('#s11-stack');
         const setExpanded = (btn, panel, on) => { btn.setAttribute('aria-expanded', String(on)); panel.hidden = !on; };
 
-        const onTools = () => app.focus({ preventScroll: false });
+        // ---------- Item 57: visitor desktop. Every Dock icon opens a real window that grows out of its icon
+        // (SPRING_POP), stacks/focuses on click and closes with its close light or Escape. ----------
+        let zTop = 10;
+        let cascade = 0;
+        const dockBtns = $$('.s11-dockbtn');
+        const btnFor = (win) => dockBtns.find((b) => b.getAttribute('aria-controls') === win.id);
+        const isOpen = (win) => !win.hidden && (win !== app || Number(getComputedStyle(win).opacity) > .05);
+        const raise = (win) => { win.style.zIndex = String(++zTop); };
+        const fromIcon = (win, btn) => {
+            const w = win.getBoundingClientRect(); const b = btn.getBoundingClientRect();
+            const sx = win === app ? 0 : Number(gsap.getProperty(win, 'x')) || 0;
+            const sy = win === app ? 0 : Number(gsap.getProperty(win, 'y')) || 0;
+            return { x: b.left + b.width / 2 - (w.left + w.width / 2) + sx, y: b.top + b.height / 2 - (w.top + w.height / 2) + sy, scale: .08, autoAlpha: 0 };
+        };
+        const openWin = (win, btn) => {
+            if (isOpen(win)) { raise(win); win.focus({ preventScroll: true }); return; }
+            gsap.killTweensOf(win);
+            win.hidden = false;
+            raise(win);
+            if (win !== app) {
+                const n = cascade++ % 4;
+                win.style.marginLeft = `${(n - 1.5) * 1.5}rem`;
+                win.style.marginTop = `${(n - 1.5) * 1.25}rem`;
+            }
+            btn?.classList.add('is-running');
+            if (reducedMotion) gsap.set(win, { autoAlpha: 1, x: 0, y: 0, scale: 1 });
+            else gsap.fromTo(win, fromIcon(win, btn), { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_POP });
+            win.focus({ preventScroll: true });
+        };
+        const closeWin = (win) => {
+            if (!isOpen(win)) return;
+            const btn = btnFor(win);
+            gsap.killTweensOf(win);
+            const done = () => { win.hidden = true; btn?.classList.remove('is-running'); };
+            if (reducedMotion) { gsap.set(win, { autoAlpha: 0 }); done(); }
+            else gsap.to(win, { ...fromIcon(win, btn), duration: DUR.fast, ease: EXIT, onComplete: done });
+            btn?.focus({ preventScroll: true });
+        };
+        const visitorWins = $$('.s11-vwin');
+        const resetWins = () => {
+            visitorWins.forEach((w) => { gsap.killTweensOf(w); gsap.set(w, { clearProps: 'all' }); w.hidden = true; w.style.zIndex = ''; });
+            dockBtns.forEach((b) => { if (b !== toolsBtn) b.classList.remove('is-running'); });
+            app.hidden = false; app.style.zIndex = ''; cascade = 0;
+        };
+        const onDock = (e) => {
+            const btn = e.currentTarget;
+            openWin(stage.querySelector(`#${btn.getAttribute('aria-controls')}`), btn);
+        };
+        const onCloseBtn = (e) => { e.stopPropagation(); closeWin(stage.querySelector(`#${e.currentTarget.dataset.close}`)); };
+        const closeBtns = $$('.s11-close');
+        const allWins = [app, ...visitorWins];
+        const onWinDown = (e) => { const w = e.currentTarget; if (isOpen(w)) raise(w); };
+        const onWinKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeWin(e.currentTarget); } };
+        const onRun = () => {
+            closeWin($('#s11-w-term'));
+            document.getElementById('nextScene')?.click();
+        };
+        const runBtn = $('.s11-run');
+        dockBtns.filter((b) => b !== toolsBtn).forEach((b) => b.addEventListener('click', onDock));
+        closeBtns.forEach((b) => b.addEventListener('click', onCloseBtn));
+        allWins.forEach((w) => { w.addEventListener('pointerdown', onWinDown); w.addEventListener('keydown', onWinKey); });
+        runBtn?.addEventListener('click', onRun);
+
+        // The narrator never dispatches a click on the toolbox; a visitor's click (re)opens or focuses MyTools.
+        const onTools = () => openWin(app, toolsBtn);
         // Every skill group expands to its own stack. Accordion: one open at a time so the window fits.
         const groupBtns = $$('button.s11-skill__row');
         const panelOf = (btn) => stage.querySelector(`#${btn.getAttribute('aria-controls')}`);
@@ -107,6 +171,7 @@ export default {
             a.forEach((el, i) => { if (b[i]) inlineStyles(el, b[i]); });
         };
         const onEnter = ({ from } = {}) => {
+            resetWins();
             ghost.replaceChildren();
             g.on = false;
             if (isStatic || !from || from.id !== 's10-built') return;
@@ -181,6 +246,7 @@ export default {
             onEnter,
             static() {
                 ghost.replaceChildren();
+                resetWins();
                 gsap.set(ghost, { autoAlpha: 0 });
                 gsap.set(desk, { clearProps: 'opacity,visibility,transform' });
                 gsap.set([app, dock, ...rows, nerdBtn, chips], { clearProps: 'opacity,visibility,transform' });
@@ -194,6 +260,10 @@ export default {
                 offFrame();
                 ghost.remove();
                 toolsBtn.removeEventListener('click', onTools);
+                dockBtns.forEach((b) => b.removeEventListener('click', onDock));
+                closeBtns.forEach((b) => b.removeEventListener('click', onCloseBtn));
+                allWins.forEach((w) => { w.removeEventListener('pointerdown', onWinDown); w.removeEventListener('keydown', onWinKey); });
+                runBtn?.removeEventListener('click', onRun);
                 groupBtns.forEach((b) => b.removeEventListener('click', onGroup));
                 nerdBtn.removeEventListener('click', onNerd);
             },
