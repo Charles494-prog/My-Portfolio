@@ -21,7 +21,8 @@ export default {
         // ---------- 3D: hairline orbit rings + a few drifting "dots", like a cover backdrop ----------
         const group = new THREE.Group();
         group.position.set(isMobile ? 0 : 5, isMobile ? 2.5 : 0.5, -4);
-        scene.add(group);
+        // the orbit rings + dots read as a 'galaxy' over the profile (user): built but not added to the scene
+        group.visible = false;
         const ringMat = new THREE.MeshBasicMaterial({ color: theme.colors.machine, transparent: true, opacity: .55 });
         const ringGeos = [3.2, 4.4, 5.6].map((r) => new THREE.TorusGeometry(r, .018, 6, quality === 'low' ? 96 : 180));
         const rings = ringGeos.map((g, i) => {
