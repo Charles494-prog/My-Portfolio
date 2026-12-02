@@ -4,6 +4,7 @@
 // TODO(open-question): star ratings in s11-toolkit.html are placeholders (only Software = 5 is from the storyboard).
 import './s11-toolkit.css';
 import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
+import { PROJECTS, byId, pathTo, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
@@ -102,6 +103,42 @@ export default {
             document.getElementById('nextScene')?.click();
         };
         const runBtn = $('.s11-run');
+
+        // Item 64: the Files window lists src/scenes/projects.js; nested folders open in place, path crumbs go back.
+        const filesPath = $('#s11-w-files .s11-path');
+        const filesList = $('#s11-w-files .s11-projs');
+        const projRow = (n, inFolder) => {
+            const name = `<p class="s11-proj__name">${esc(n.name)}${n.confidential && n.children ? LOCK.replace('pj-lock', 's11-lock') : ''}</p>`;
+            if (n.nested) {
+                return `<li class="s11-proj">${iconOf(n)}<div>${name}<p class="s11-proj__desc">${esc(n.desc)}</p><button type="button" class="s11-link s11-open" data-folder="${n.id}">Open folder (${n.children.filter((c) => !c.readme).length} items)</button></div></li>`;
+            }
+            if (inFolder) {
+                return `<li class="s11-proj">${iconOf(n)}<div>${name}<p class="s11-proj__desc">${TYPE_LABEL[n.type] || 'File'}</p><span class="s11-muted">${esc(CONFIDENTIAL_NOTE)}</span></div></li>`;
+            }
+            const link = n.children?.find((c) => c.href);
+            const tail = link ? `<a class="s11-link" href="${esc(link.href)}" target="_blank" rel="noopener">Open ${esc(link.meta.replace(/^Opens /, ''))}</a>`
+                : n.confidential ? `<span class="s11-muted">${esc(CONFIDENTIAL_NOTE)}${n.context ? ` ${esc(n.context)}` : ''}</span>`
+                : '<span class="s11-muted">Public link coming soon.</span>';
+            return `<li class="s11-proj">${iconOf(n)}<div>${name}<p class="s11-proj__desc">${esc(n.desc)}</p>${tail}</div></li>`;
+        };
+        const showFiles = (id) => {
+            const folder = id ? byId(id) : null;
+            const chain = id ? pathTo(id) : [];
+            const crumb = (label, key, last) => last ? `<span aria-current="page">${esc(label)}</span>` : `<button type="button" class="s11-crumb" data-folder="${key}">${esc(label)}</button>`;
+            filesPath.innerHTML = [crumb('Projects', '', !chain.length), ...chain.map((n, i) => crumb(n.name, n.id, i === chain.length - 1))].join('<span aria-hidden="true"> / </span>');
+            const items = folder ? folder.children.filter((c) => !c.readme) : PROJECTS;
+            filesList.innerHTML = (folder?.confidential ? `<li class="s11-proj s11-proj--note">${LOCK.replace('pj-lock', 's11-lock')}<div><p class="s11-proj__desc">${esc(CONFIDENTIAL_NOTE)}</p>${folder.context ? `<span class="s11-muted">${esc(folder.context)}</span>` : ''}</div></li>` : '')
+                + items.map((n) => projRow(n, !!folder)).join('');
+            filesList.parentElement.scrollTop = 0;
+        };
+        const onFiles = (e) => {
+            const t = e.target.closest('[data-folder]');
+            if (!t) return;
+            showFiles(t.dataset.folder);
+            filesList.parentElement.querySelector('button, a')?.focus({ preventScroll: true });
+        };
+        showFiles('');
+        $('#s11-w-files').addEventListener('click', onFiles);
         dockBtns.filter((b) => b !== toolsBtn).forEach((b) => b.addEventListener('click', onDock));
         closeBtns.forEach((b) => b.addEventListener('click', onCloseBtn));
         allWins.forEach((w) => { w.addEventListener('pointerdown', onWinDown); w.addEventListener('keydown', onWinKey); });
@@ -263,6 +300,7 @@ export default {
                 groupBtns.forEach((b) => setExpanded(b, panelOf(b), b === swBtn));
             },
             dispose() {
+                $('#s11-w-files').removeEventListener('click', onFiles);
                 offFrame();
                 unbindPopup();
                 ghost.remove();

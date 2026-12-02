@@ -241,3 +241,14 @@ button.s11-skill__row:focus-visible { outline: 2px solid var(--ring); outline-of
 .s11-caret { display: inline-block; width: .6em; height: 1.1em; background: currentColor; animation: s11-blink 1s steps(1) infinite; }
 @keyframes s11-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .s11-caret { animation: none; } }
+
+/* Item 64: Files window path crumbs, folder rows and confidential note (data from src/scenes/projects.js). */
+.s11-files .s11-path { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); text-transform: none; letter-spacing: 0; font-size: .85rem; }
+.s11-crumb { min-height: 44px; padding: 0 var(--space-2); border: 0; border-radius: 999px; background: none; font: inherit; color: var(--machine); cursor: pointer; }
+.s11-crumb:hover { background: var(--surface-2); }
+.s11-crumb:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.s11-open { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.s11-proj > .pj-ico { width: 1.3rem; height: 1.3rem; margin-top: .15rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--machine); }
+.s11-proj > .pj-ico--folder { fill: var(--machine-soft); }
+.s11-lock, .s11-proj--note > .s11-lock { display: inline-block; width: .95rem; height: .95rem; margin-left: .35em; vertical-align: -.1em; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.s11-proj--note > .s11-lock { margin: .2rem 0 0 .2rem; }
