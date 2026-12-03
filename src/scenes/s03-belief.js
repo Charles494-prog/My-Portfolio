@@ -41,6 +41,9 @@ export default {
         const src = document.querySelector('#s02-profile .s02-profile');
         if (src && !host.firstChild) {
             const c = src.cloneNode(true);
+            // Item 95: the phone app chrome stays put while the page scrolls, so it sits beside the copy, not in it.
+            const chromeSrc = c.querySelector('.s02-ios');
+            if (chromeSrc) { [chromeSrc, ...chromeSrc.querySelectorAll('[style]')].forEach((n) => n.removeAttribute('style')); root.append(chromeSrc); }
             c.querySelectorAll('.s02-chat, .s02-skel, h2').forEach((n) => n.remove());
             [c, ...c.querySelectorAll('*')].forEach((n) => { n.removeAttribute('id'); n.removeAttribute('style'); n.removeAttribute('aria-labelledby'); n.removeAttribute('aria-controls'); });
             c.querySelector('.s02-bio')?.classList.add('is-open');
@@ -57,7 +60,13 @@ export default {
         const menu = document.createElement('span');
         menu.className = 's03-belief__menu';
         menu.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>View story</span>';
-        avatar?.append(menu);
+        // Item 95: on a phone the avatar tap raises an iOS action sheet over the bottom of the screen instead.
+        const phone = ctx.device === 'mobile';
+        if (phone) {
+            menu.classList.add('s03-belief__menu--sheet');
+            menu.insertAdjacentHTML('beforeend', '<span>View profile picture</span><span class="s03-belief__cancel">Cancel</span>');
+            root.append(menu);
+        } else avatar?.append(menu);
         const viewItem = menu.firstElementChild;
 
         // Line the copy up pixel-for-pixel with where Part 2 left its profile (no jump on the first frame).
@@ -83,7 +92,10 @@ export default {
             const r = share.getBoundingClientRect();
             const cur = gsap.getProperty(page, 'y') || 0;
             const ctrl = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--controls-h')) || 72;
-            const mid = (window.innerHeight - ctrl) / 2;
+            let mid = (window.innerHeight - ctrl) / 2;
+            // Item 95: in the phone app, centre between the nav bar and the tab bar.
+            const t = phone && q('.s02-ios__top')?.getBoundingClientRect(), b = phone && q('.s02-ios__tabs')?.getBoundingClientRect();
+            if (t?.height && b?.height) mid = (t.bottom + b.top) / 2;
             scrollY = Math.min(0, Math.round(cur - (r.top + r.height / 2 - mid)));
         };
         const press = (on) => share?.classList.toggle('is-pressed', on);
@@ -112,14 +124,15 @@ export default {
             .add(cursor.click())
             .addLabel('menu')
             .add(cursor.signal((f) => avatar?.classList.toggle('is-hover', !f)), 'menu')
-            .fromTo(menu, { autoAlpha: 0, scale: .94, transformOrigin: '0% 0%' }, { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING_POP, ...fr }, 'menu')
+            .fromTo(menu, phone ? { autoAlpha: 0, yPercent: 100 } : { autoAlpha: 0, scale: .94, transformOrigin: '0% 0%' },
+                phone ? { autoAlpha: 1, yPercent: 0, duration: DUR.base, ease: SPRING_SOFT, ...fr } : { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING_POP, ...fr }, 'menu')
             .add(cursor.hover(viewItem, { hold: .3, move: .4 }), 'menu+=.3')
             .add(cursor.signal(hov(viewItem)), '>-.3')
             .add(cursor.click())
             .addLabel('open')
             .call(measure, null, 'open')
             .call(() => ctx.sound?.play('record'), null, 'open')
-            .fromTo(menu, { autoAlpha: 1 }, { autoAlpha: 0, scale: .96, duration: DUR.micro, ease: EXIT, ...fr }, 'open')
+            .fromTo(menu, { autoAlpha: 1 }, phone ? { autoAlpha: 0, yPercent: 100, duration: DUR.fast, ease: EXIT, ...fr } : { autoAlpha: 0, scale: .96, duration: DUR.micro, ease: EXIT, ...fr }, 'open')
             // Beat 2: the viewer grows out of the avatar over the dimmed profile.
             .fromTo(scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUR.base, ease: E, ...fr }, 'open')
             .fromTo(viewer, { autoAlpha: 0, scale: .12, x: () => off.x, y: () => off.y },

@@ -6,6 +6,7 @@
 // from a small context menu, the chat fades out, then the skeleton -> profile sequence runs unchanged.
 import './s02-profile.css';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER, fromOrigin } from '../shell/motion.js';
+import { statusBar } from '../shell/ios.js';
 
 export default {
     id: 's02-profile',
@@ -64,6 +65,15 @@ export default {
         const showTyped = () => { const n = Math.round(type.n); typed.textContent = MSG.slice(0, n); compose.classList.toggle('is-typing', n > 0); };
         const IO = MOVE;
         const F = { immediateRender: false };
+        // Item 95: on a phone the profile lives in the social app's iOS chrome (hidden on desktop by CSS).
+        const phone = ctx.device === 'mobile';
+        const chrome = $('.s02-ios');
+        $('.s02-ios__status').innerHTML = statusBar('9:41');
+        // Bottom edge of the app's top bar and top edge of its tab bar (content must stay between them).
+        const band = () => {
+            const t = $('.s02-ios__top')?.getBoundingClientRect(), b = $('.s02-ios__tabs')?.getBoundingClientRect();
+            return { top: t?.bottom || 16, bottom: b?.top || window.innerHeight - 96 };
+        };
 
         if (!isStatic) {
             gsap.set(chat, { autoAlpha: 1 });
@@ -72,6 +82,7 @@ export default {
             gsap.set([card, intro, share], { autoAlpha: 0 });
             setOpen(false);
             setLoved(false); setPosted(false);
+            if (phone) gsap.set(chrome, { autoAlpha: 0 });
         }
 
         // Round 7 item 47: the menu is a CHILD of Charles's last message row (position:absolute against that row,
@@ -108,6 +119,7 @@ export default {
             .add(cursor.exit({ to: 'right' }), 'chatOut+=.1')
             .fromTo(skel, { autoAlpha: 0, rotationY: 60, z: -200, transformPerspective: 1100, transformOrigin: '0% 50%' },
                 { autoAlpha: 1, rotationY: 0, z: 0, duration: DUR.camera, ease: SPRING_SOFT, ...F }, 'chatOut+=.4');
+        if (phone) tl.fromTo(chrome, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUR.base, ease: SPRING, ...F }, 'chatOut+=.4');
 
         // Beat 1: skeleton holds briefly, then resolves into the profile.
         tl.fromTo(skel, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, ...F }, 'chatOut+=1.7')
@@ -123,9 +135,11 @@ export default {
             .fromTo(intro, { ...fromOrigin({ y: 20, scale: .97 }), transformOrigin: '50% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, 'intro');
 
         // Beat 3: snappy zoom + pan onto the Intro (camera + matching DOM), cursor clicks See more, the rest expands.
-        const zx = isMobile ? 0 : 4, zs = isMobile ? 1.04 : 1.12;
+        const zx = isMobile ? 0 : 4, zs = phone ? 1 : isMobile ? 1.04 : 1.12;
         // Item 69: the post is tall; lift it while zoomed so the action bar and comment box stay above the controls.
         const lift = () => {
+            // Item 95: in the phone app the post simply scrolls up to sit under the nav bar (no zoom).
+            if (phone) return Math.min(0, Math.round(band().top + 8 - intro.getBoundingClientRect().top));
             const r = intro.getBoundingClientRect(), vh = window.innerHeight;
             const bottom = r.top + (r.height + 64) * (.3 + .7 * zs); // +64: stats row appears after the lift
             // Item 93: on a phone the posted comment row must also clear the 64px bottom bar.
@@ -148,8 +162,17 @@ export default {
 
         // Beat 3b (item 69): hover Like -> reaction picker springs up face by face -> click Love.
         const hv = (el) => cursor.signal((f) => el.classList.toggle('is-hover', f));
-        tl.add('react', '+=.9')
-            .add(cursor.moveTo(like, { duration: .6 }), 'react')
+        tl.add('react', '+=.9');
+        // Item 95: after See more the post is taller; on the phone it scrolls on so the action bar and the comment
+        // box sit above the tab bar before the Like beat.
+        if (phone) {
+            tl.to(intro, { y: () => {
+                const cur = gsap.getProperty(intro, 'y') || 0;
+                return Math.round(cur + Math.min(0, band().bottom - 24 - (intro.getBoundingClientRect().bottom + 28)));
+            }, duration: DUR.base, ease: IO, ...F }, 'react');
+            tl.add('react2', '>');
+        }
+        tl.add(cursor.moveTo(like, { duration: .6 }), phone ? 'react2' : 'react')
             .add(hv(like), '>')
             .add('pick', '+=.35')
             .fromTo(picker, { autoAlpha: 0, scale: .6, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.fast, ease: SPRING_POP, ...F }, 'pick')
@@ -194,6 +217,7 @@ export default {
                 typed.textContent = ''; compose.classList.remove('is-typing', 'is-focus');
                 gsap.set(skel, { display: 'none' });
                 gsap.set(chat, { display: 'none' });
+                gsap.set(chrome, { clearProps: 'all' });
             },
             dispose() {},
         };

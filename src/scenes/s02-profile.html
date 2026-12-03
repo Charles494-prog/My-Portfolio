@@ -51,6 +51,31 @@
         </div>
     </div>
 
+    <!-- Item 95 (mobile only, hidden on desktop): the social app's iOS chrome around the profile: status bar,
+         nav bar (back / name / search / chats), tab bar and home indicator. Generic glyphs, no brand marks.
+         Part 3 copies this block next to (not inside) its scrolled profile copy. -->
+    <div class="s02-ios" aria-hidden="true">
+        <div class="s02-ios__top">
+            <div class="s02-ios__status"></div>
+            <div class="s02-ios__nav">
+                <span class="s02-ios__back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></span>
+                <span class="s02-ios__title">Charles Andrei Galvan</span>
+                <span class="s02-ios__acts">
+                    <span class="s02-ios__btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+                    <span class="s02-ios__btn"><svg viewBox="0 0 24 24"><path d="M12 3.5c-4.8 0-8.5 3.5-8.5 8 0 2.4 1 4.5 2.8 6v3l2.8-1.6c1 .3 1.9.5 2.9.5 4.8 0 8.5-3.5 8.5-8s-3.7-7.9-8.5-7.9z"/><path d="M7.5 13.5l3-3.2 2.2 2 3.8-2.6-3 3.2-2.2-2z"/></svg></span>
+                </span>
+            </div>
+        </div>
+        <nav class="s02-ios__tabs">
+            <span class="s02-ios__tab"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>Home</span>
+            <span class="s02-ios__tab"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg>Video</span>
+            <span class="s02-ios__tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="8" r="2.6"/><path d="M15.5 12.8c2.6-.3 4.6 1.3 5 4.4"/></svg>Friends</span>
+            <span class="s02-ios__tab"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Alerts</span>
+            <span class="s02-ios__tab is-on"><img src="/img/charles.jpg" alt="" width="160" height="160">Profile</span>
+        </nav>
+        <div class="s02-ios__home"></div>
+    </div>
+
     <!-- Skeleton loading state (animation only, hidden in static mode). -->
     <div class="s02-skel" aria-hidden="true">
         <span class="s02-skel__cover"></span>

@@ -190,3 +190,60 @@
 :root[data-device="mobile"] .s02-profile .s02-post { padding-inline: var(--space-3); }
 :root[data-device="mobile"] .s02-profile .s02-post__bar > * { min-width: 0; }
 :root[data-device="mobile"] .s02-profile .s02-act { padding: 0 .25rem; gap: .35rem; }
+
+/* Item 95 (mobile only): the profile as the social app's iOS screen. Status bar + nav bar on top, tab bar + home
+   indicator at the bottom (fixed to the phone canvas between the top toggles and the 64px bottom bar), the profile
+   and posts edge to edge in between. Desktop never shows .s02-ios. */
+.s02-ios { display: none; }
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) {
+    --fb-top: calc(max(12px, env(safe-area-inset-top)) + 44px);
+    --fb-head: 68px;
+    --fb-tabs: 62px;
+    --fb-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+    --fb-gap: color-mix(in srgb, var(--ink) 9%, var(--bg));
+}
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .scene-stage {
+    padding: calc(var(--fb-top) + var(--fb-head)) 0 calc(var(--controls-h) + var(--fb-tabs)); align-content: start;
+}
+:root[data-device="mobile"] .s02-ios { display: block; font-family: var(--fb-font); color: var(--ink); }
+:root[data-device="mobile"] .s02-ios svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-device="mobile"] .s02-ios__top { position: fixed; z-index: 5; left: 0; right: 0; top: var(--fb-top); height: var(--fb-head);
+    background: color-mix(in srgb, var(--surface-solid) 90%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-bottom: .5px solid var(--line); }
+:root[data-device="mobile"] .s02-ios__status .ios-status { height: 24px; padding: 0 22px 0 26px; font-size: 14px; }
+:root[data-device="mobile"] .s02-ios__nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; height: 44px; padding: 0 4px 0 6px; }
+:root[data-device="mobile"] .s02-ios__back { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); }
+:root[data-device="mobile"] .s02-ios__title { font-size: 17px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-device="mobile"] .s02-ios__acts { display: flex; }
+:root[data-device="mobile"] .s02-ios__btn { display: grid; place-items: center; width: 40px; height: 44px; }
+:root[data-device="mobile"] .s02-ios__btn svg { width: 22px; height: 22px; padding: 0; }
+:root[data-device="mobile"] .s02-ios__tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: var(--controls-h); height: var(--fb-tabs);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: start; padding-top: 6px;
+    background: color-mix(in srgb, var(--surface-solid) 90%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-top: .5px solid var(--line); }
+:root[data-device="mobile"] .s02-ios__tab { display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 500; letter-spacing: .01em; color: var(--muted); min-height: 44px; }
+:root[data-device="mobile"] .s02-ios__tab.is-on { color: var(--machine); }
+:root[data-device="mobile"] .s02-ios__tab img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--surface-solid), 0 0 0 3.5px var(--machine); }
+:root[data-device="mobile"] .s02-ios__home { position: fixed; z-index: 6; left: 50%; bottom: calc(var(--controls-h) + 5px); width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: .8; }
+
+/* The profile: full-bleed cover, avatar overlapping its lower-left, bold system-font name, pill tabs; posts edge
+   to edge on a grey feed, separated by 8px gaps (no cards, no radius, no shadows). */
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile { font-family: var(--fb-font); gap: 8px; max-width: none; align-content: start; background: var(--fb-gap); }
+:root[data-device="mobile"] .s02-profile .s02-card { background: var(--surface-solid); border-bottom: 0; padding-bottom: 12px; }
+:root[data-device="mobile"] .s02-profile .s02-cover { height: 132px; border-radius: 0; }
+:root[data-device="mobile"] .s02-profile .s02-id { grid-template-columns: 1fr; gap: 6px; padding: 0 16px; }
+:root[data-device="mobile"] .s02-profile .s02-avatar { width: 112px; margin-top: -64px; }
+:root[data-device="mobile"] .s02-profile .s02-id__text { padding-top: 0; }
+:root[data-device="mobile"] .s02-profile .s02-name { font-family: var(--fb-font); font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
+:root[data-device="mobile"] .s02-profile .s02-headline { font-size: 16px; line-height: 1.35; margin-top: 4px; }
+:root[data-device="mobile"] .s02-profile .s02-meta { display: grid; gap: 6px; margin-top: 10px; font-size: 15px; }
+:root[data-device="mobile"] .s02-profile .s02-tabs { gap: 8px; padding: 14px 16px 0; font-size: 15px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+:root[data-device="mobile"] .s02-profile .s02-tabs span { display: inline-grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; }
+:root[data-device="mobile"] .s02-profile .s02-tabs .is-on { box-shadow: none; color: var(--machine); background: color-mix(in srgb, var(--machine) 14%, transparent); }
+:root[data-device="mobile"] .s02-profile :is(.s02-post, .s02-share) { max-width: none; border: 0; border-radius: 0; box-shadow: none; padding: 12px 16px 4px; }
+:root[data-device="mobile"] .s02-profile .s02-share { top: calc(100% + 8px); }
+:root[data-device="mobile"] .s02-profile .s02-bio, :root[data-device="mobile"] .s02-profile .s02-share__note { font-size: 16px; }
+:root[data-device="mobile"] .s02-profile .s02-skel { background: var(--surface-solid); }
+:root[data-device="mobile"] .s02-profile .s02-skel__cover { border-radius: 0 !important; height: 132px; }
+/* Nothing scrolls into view above the app's status bar (the strip behind the top toggles stays page colour). */
+:root[data-device="mobile"] .s02-ios__top::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--fb-top); background: var(--bg); }

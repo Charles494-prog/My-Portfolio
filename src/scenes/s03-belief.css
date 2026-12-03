@@ -74,3 +74,47 @@
 :root[data-device="mobile"] .s03-belief__h { font-size: 1.25rem; }
 :root[data-device="mobile"] .s03-belief__list li { font-size: 1rem; padding: .3em 0; }
 :root[data-device="mobile"] .s03-belief__card { padding: var(--space-3); }
+
+/* Item 95 (mobile only): the phone app. The profile copy keeps the app chrome from Part 2 (the .s02-ios block is
+   moved beside it, so the nav and tab bars stay put while the page scrolls). The avatar tap raises an iOS action
+   sheet; My Day is the full-screen story player: black canvas, edge-to-edge photo, segmented progress bars on top,
+   the caption laid over a dark gradient at the bottom. */
+:root[data-device="mobile"] .s03-belief__profile { max-width: none; align-self: start; }
+:root[data-device="mobile"] .s03-belief { place-items: start stretch; max-width: none; }
+:root[data-device="mobile"] .s03-belief__menu--sheet {
+    position: fixed; z-index: 7; left: 8px; right: 8px; top: auto; bottom: calc(var(--controls-h) + 8px); translate: none;
+    min-width: 0; padding: 0; gap: 8px; background: none; border: 0; box-shadow: none; border-radius: 0; transform-origin: 50% 100%;
+}
+:root[data-device="mobile"] .s03-belief__menu--sheet span,
+:root[data-device="mobile"] .s02-profile .s02-avatar .s03-belief__menu--sheet span {
+    justify-content: center; min-height: 56px; padding: 0 16px; border-radius: 0; font: 400 19px/1 var(--fb-font); color: var(--machine);
+    background: color-mix(in srgb, var(--surface-solid) 94%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+:root[data-device="mobile"] .s03-belief__menu--sheet span:first-child { border-radius: 14px 14px 0 0; border-bottom: .5px solid var(--line); }
+:root[data-device="mobile"] .s03-belief__menu--sheet span:nth-child(2) { border-radius: 0 0 14px 14px; margin-top: -8px; }
+:root[data-device="mobile"] .s03-belief__menu--sheet .s03-belief__cancel { border-radius: 14px; font-weight: 600; }
+:root[data-device="mobile"] .s03-belief__menu--sheet span.is-hover { background: color-mix(in srgb, var(--ink) 10%, var(--surface-solid)); }
+:root[data-device="mobile"] .s03-belief__menu--sheet svg { display: none; }
+:root[data-device="mobile"] .s03-belief__scrim { z-index: 6; background: rgb(0 0 0 / .55); backdrop-filter: none; }
+:root[data-device="mobile"] .s03-belief__viewer {
+    z-index: 8; left: 0; right: 0; top: var(--fb-top); bottom: var(--controls-h); border-radius: 0; border: 0; box-shadow: none; background: #000;
+    font-family: var(--fb-font);
+}
+:root[data-device="mobile"] .s03-belief__bars { inset: 8px 8px auto; gap: 3px; }
+:root[data-device="mobile"] .s03-belief__bars i { height: 2.5px; background: rgb(255 255 255 / .35); }
+:root[data-device="mobile"] .s03-belief__bars b { background: #fff; }
+:root[data-device="mobile"] .s03-belief__who { inset: 20px 8px auto 12px; font-size: 15px; }
+:root[data-device="mobile"] .s03-belief__who img { width: 36px; height: 36px; border-width: 0; box-shadow: 0 0 0 2px var(--machine); }
+:root[data-device="mobile"] .s03-belief__x { width: 44px; height: 44px; place-items: center; }
+:root[data-device="mobile"] .s03-belief__x svg { width: 24px; height: 24px; }
+:root[data-device="mobile"] .s03-belief__story { display: block; }
+:root[data-device="mobile"] .s03-belief__photo { position: absolute; inset: 0; object-fit: cover; }
+:root[data-device="mobile"] .s03-belief__story--machine .s03-belief__photo { object-position: 50% 30%; }
+:root[data-device="mobile"] .s03-belief__card {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 72px 20px 28px; color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / .6) 34%, rgb(0 0 0 / .82));
+}
+:root[data-device="mobile"] .s03-belief__h { font-family: var(--fb-font); font-weight: 700; font-size: 22px; color: #fff; margin-bottom: 6px; }
+:root[data-device="mobile"] .s03-belief__list li { color: #fff; font-size: 17px; border-bottom-color: rgb(255 255 255 / .18); }
+:root[data-device="mobile"] .s03-belief__story--machine .s03-belief__list li::before { background: color-mix(in srgb, var(--machine) 60%, #fff); }
+:root[data-device="mobile"] .s03-belief__story--human .s03-belief__list li::before { background: color-mix(in srgb, var(--human) 60%, #fff); }
