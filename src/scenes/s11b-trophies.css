@@ -12,7 +12,6 @@
     background: var(--ink); border-color: transparent;
 }
 .s11b-term .mac-win__bar { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); border-color: color-mix(in srgb, var(--bg) 14%, transparent); color: color-mix(in srgb, var(--bg) 72%, var(--ink)); }
-.s11b-term .mac-lights > i:not(.mac-close) { background: transparent; border-color: color-mix(in srgb, var(--bg) 30%, transparent); }
 .s11b-term__body {
     overflow: auto; overscroll-behavior: contain; padding: .8rem 1rem 1rem; color: var(--bg);
     font: 400 clamp(.72rem, 1.5vw, .86rem)/1.55 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;

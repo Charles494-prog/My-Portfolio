@@ -264,3 +264,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .intro-phones .ip-wave { transform-box: fill-box; transform-origin: center; }
 @keyframes ip-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-3deg); } 75% { transform: translateY(-2px) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .intro-phones .ip-set, .intro-phones .ip-wave { animation: none; opacity: 1; } }
+
+/* ---------- Item 89: real macOS traffic lights on every mac-style window ---------- */
+:root { --tl-close: #ff5f57; --tl-min: #febc2e; --tl-zoom: #28c840; --tl-glyph: rgb(0 0 0 / .55); }
+.mac-lights > *, .s10-dots > * { position: relative; border: .5px solid rgb(0 0 0 / .14) !important; color: var(--tl-glyph) !important; }
+.mac-lights > :nth-child(1), .s10-dots > :nth-child(1) { background: var(--tl-close) !important; }
+.mac-lights > :nth-child(2), .s10-dots > :nth-child(2) { background: var(--tl-min) !important; }
+.mac-lights > :nth-child(3), .s10-dots > :nth-child(3) { background: var(--tl-zoom) !important; }
+.mac-lights svg, .s10-dots svg { width: 8px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.mac-lights > :nth-child(2)::after, .s10-dots > :nth-child(2)::after { content: ""; width: 6px; height: 1.4px; border-radius: 1px; background: currentColor; }
+.mac-lights > :nth-child(3)::after, .s10-dots > :nth-child(3)::after { content: ""; width: 6px; height: 6px; background: linear-gradient(currentColor, currentColor) center / 100% 1.4px no-repeat, linear-gradient(currentColor, currentColor) center / 1.4px 100% no-repeat; }
+.mac-lights svg, .mac-lights > :nth-child(n+2)::after, .s10-dots > *::after, .s10-dots svg { opacity: 0; transition: opacity .15s ease; }
+.mac-lights:hover svg, .mac-lights:hover > :nth-child(n+2)::after, .s10-dots:hover svg, .s10-dots:hover > *::after,
+.mac-lights:focus-within svg, .mac-lights:focus-within > :nth-child(n+2)::after,
+.mac-lights .is-pressed svg, .s10-dots .is-pressed::after, .s10-dots .is-pressed svg { opacity: 1; }
+.s10-dots > :nth-child(1)::after { content: ""; width: 6px; height: 6px; background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 44% 56%, transparent 56%); }

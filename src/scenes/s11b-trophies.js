@@ -22,18 +22,33 @@ export default {
         // stars, Software expanded), cloned from Part 11's section. Decorative + inert; the cursor closes it.
         const placeholder = $('.s11b-tools');
         const srcApp = ctx.prevSection?.querySelector('.s11-app');
+        let syncTools = () => {};
         if (srcApp && placeholder) {
             const c = srcApp.cloneNode(true);
             c.removeAttribute('id'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label');
             c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
             [c, ...c.querySelectorAll('[style]')].forEach((n) => n.removeAttribute('style'));
-            c.querySelectorAll('.s11-skill__row').forEach((b, i) => {
-                const open = i === 0; // Part 11 ends with Software expanded
-                b.setAttribute('aria-expanded', String(open));
-                const panel = b.nextElementSibling;
-                if (panel) panel.hidden = !open;
-            });
-            c.querySelectorAll('.s11-nerd').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            // Item 91: carry the visitor's ACTUAL accordion state (e.g. Networking open), read from Part 11's live
+            // DOM, so frame 0 matches what was on screen. Narrated default (Software) only without a source row.
+            // Mount runs at page load, so this is re-run in onEnter (forward) to pick up what the visitor changed.
+            syncTools = () => {
+                const srcRows = [...srcApp.querySelectorAll('.s11-skill__row')];
+                c.querySelectorAll('.s11-skill__row').forEach((b, i) => {
+                    const src = srcRows[i];
+                    const open = src ? src.getAttribute('aria-expanded') === 'true' : i === 0;
+                    b.setAttribute('aria-expanded', String(open));
+                    const panel = b.nextElementSibling;
+                    if (panel) panel.hidden = !open;
+                });
+                const srcNerd = [...srcApp.querySelectorAll('.s11-nerd')];
+                c.querySelectorAll('.s11-nerd').forEach((b, i) => {
+                    const open = srcNerd[i]?.getAttribute('aria-expanded') === 'true';
+                    b.setAttribute('aria-expanded', String(open));
+                    const panel = b.nextElementSibling;
+                    if (panel?.classList.contains('s11-stack')) panel.hidden = !open;
+                });
+            };
+            syncTools();
             c.querySelectorAll('button, a, [tabindex]').forEach((n) => n.setAttribute('tabindex', '-1'));
             c.classList.add('s11b-tools');
             c.querySelector('.mac-close')?.classList.add('s11b-tools__close');
@@ -126,6 +141,7 @@ export default {
             .to({}, { duration: .5 });
 
         return {
+            onEnter({ direction }) { if (direction > 0) syncTools(); },
             timeline: tl,
             static() {
                 cmds.forEach((c, i) => { c.textContent = full[i]; });
