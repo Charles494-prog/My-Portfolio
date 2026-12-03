@@ -74,3 +74,9 @@ html.cl-locked { overflow: hidden; }
 .cl-phone__acts { border-top: 0; }
 .cl-pop :focus-visible { outline: 2px solid var(--ring, var(--ink)); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .cl-links, .cl-row { transition: none; } }
+
+/* Item 93 mobile: bubbles use the phone's width so all six marks sit on one row; 16px text. */
+:root[data-device="mobile"] .cl-links, :root[data-device="mobile"] .cl-preview, :root[data-device="mobile"] .cl-card { width: min(19rem, 100%); flex-shrink: 1; min-width: 0; }
+:root[data-device="mobile"] .cl-links__marks { flex-wrap: nowrap; gap: .3rem; }
+:root[data-device="mobile"] .cl-mark { width: auto; height: auto; flex: 1 1 0; min-width: 0; max-width: 32px; aspect-ratio: 1; }
+:root[data-device="mobile"] .cl-links__sub, :root[data-device="mobile"] .cl-row__sub { font-size: .875rem; }

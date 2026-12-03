@@ -101,3 +101,14 @@
 #s10-built .s10-locked .s10-ficon { color: var(--muted); }
 #s10-built .s10-note { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .5); background: var(--surface-2); font-family: var(--sans); }
 #s10-built .s10-note .s10-badge { margin-top: .2em; }
+
+/* Item 93 mobile: tighter window padding, no visible scrollbar, 16px text. */
+:root[data-device="mobile"] #s10-built .s10-window { padding: var(--space-3); max-height: none; scrollbar-width: none; }
+:root[data-device="mobile"] #s10-built .s10-window::-webkit-scrollbar { display: none; }
+:root[data-device="mobile"] #s10-built .s10-browser { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+:root[data-device="mobile"] #s10-built .s10-chrome { padding: var(--space-2); gap: var(--space-2); }
+:root[data-device="mobile"] #s10-built .s10-toolbar { margin-bottom: var(--space-2); }
+:root[data-device="mobile"] #s10-built .s10-hint { flex-basis: 100%; }
+:root[data-device="mobile"] #s10-built .s10-crumbs, :root[data-device="mobile"] #s10-built .s10-folder, :root[data-device="mobile"] #s10-built .s10-file, :root[data-device="mobile"] #s10-built .s10-address { font-size: 1rem; }
+:root[data-device="mobile"] #s10-built .s10-grid { gap: var(--space-2); }
+:root[data-device="mobile"] #s10-built .s10-viewer__text { font-size: .95rem; }

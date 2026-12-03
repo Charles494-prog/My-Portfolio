@@ -248,3 +248,19 @@ button.s11-skill__row:focus-visible { outline: 2px solid var(--ring); outline-of
 .s11-proj > .pj-ico--folder { fill: var(--machine-soft); }
 .s11-lock, .s11-proj--note > .s11-lock { display: inline-block; width: .95rem; height: .95rem; margin-left: .35em; vertical-align: -.1em; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .s11-proj--note > .s11-lock { margin: .2rem 0 0 .2rem; }
+
+/* Item 93 mobile: names on one line with stars beneath, chips as pills (no line-leading dots), no visible scrollbar. */
+:root[data-device="mobile"] .s11-app__body, :root[data-device="mobile"] .s11-vwin__body { scrollbar-width: none; }
+:root[data-device="mobile"] .s11-app__body::-webkit-scrollbar, :root[data-device="mobile"] .s11-vwin__body::-webkit-scrollbar { display: none; }
+:root[data-device="mobile"] .s11-app__body { padding-inline: var(--space-3); }
+:root[data-device="mobile"] .s11-skill__row, :root[data-device="mobile"] button.s11-skill__row { grid-template-columns: 44px minmax(0, 1fr) 20px; row-gap: 2px; column-gap: var(--space-3); font-size: 1.0625rem; }
+:root[data-device="mobile"] .s11-skill__row > :first-child { grid-row: 1 / span 2; }
+:root[data-device="mobile"] .s11-skill__name { grid-column: 2; grid-row: 1; }
+:root[data-device="mobile"] .s11-stars { grid-column: 2; grid-row: 2; }
+:root[data-device="mobile"] .s11-stars svg { width: 13px; height: 13px; }
+:root[data-device="mobile"] .s11-chev { grid-column: 3; grid-row: 1 / span 2; }
+:root[data-device="mobile"] .s11-mini { width: 44px; }
+:root[data-device="mobile"] .s11-chips { padding-left: 0; gap: 6px; font-size: 1rem; }
+:root[data-device="mobile"] .s11-chips li { padding: 0 10px; border: var(--hairline); border-radius: 999px; background: var(--surface-2); }
+:root[data-device="mobile"] .s11-chips li + li::before { content: none; }
+:root[data-device="mobile"] .s11-vwin__body { font-size: 1rem; }

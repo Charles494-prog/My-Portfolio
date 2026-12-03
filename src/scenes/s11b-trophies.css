@@ -58,3 +58,7 @@
 
 /* Terminal stays dark in both themes (dark mode made var(--ink) light). */
 .s11b-term { --ink: #0d1117; --bg: #e6edf3; }
+
+/* Item 93 mobile: no visible scrollbar in the terminal. */
+:root[data-device="mobile"] .s11b-term__body { scrollbar-width: none; padding-inline: .85rem; }
+:root[data-device="mobile"] .s11b-term__body::-webkit-scrollbar { display: none; }

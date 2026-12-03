@@ -120,6 +120,8 @@ export default {
                 .set(typing, { display: 'none' })
                 .set(m, { visibility: 'visible', opacity: 1, ...pop }, '<')
                 .fromTo(m, { scale: .3, y: 8 }, { scale: 1, y: 0, duration: DUR.base, ease: SPRING_POP, onStart: () => ctx.sound?.play?.('receive') }, '<');
+            // Item 93 mobile: the phone thread is short, so keep the newest message in view (Messenger-style).
+            if (ctx.device === 'mobile') tl.call(() => { const th = chat.querySelector('.s12-chat__thread'); if (th) th.scrollTo({ top: th.scrollHeight, behavior: 'smooth' }); });
         });
 
         // 4. Hold. The visitor takes it from here (cursor never clicks the actions).

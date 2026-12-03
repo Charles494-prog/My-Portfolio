@@ -73,3 +73,7 @@
     .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact a.s12-chat__bubble { transition: none; }
     .s12-contact .s12-chat__dots i { animation: none; }
 }
+
+/* Item 93 mobile: no visible scrollbar in the thread. */
+:root[data-device="mobile"] .s12-contact .s12-chat__thread { scrollbar-width: none; padding: .75rem; grid-template-columns: minmax(0, 1fr); }
+:root[data-device="mobile"] .s12-contact .s12-chat__thread::-webkit-scrollbar { display: none; }
