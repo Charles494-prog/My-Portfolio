@@ -127,4 +127,39 @@
             <span class="s02-compose__f"><span class="s02-compose__ph">Write a comment…</span><span class="s02-compose__t"></span><i class="s02-compose__caret"></i></span>
         </div>
     </article>
+    <!-- Item 72: below the bio post, Charles shared a news article (link preview), already Liked by the visitor.
+         Part 3 scrolls to it and clicks it; Part 4 opens that article. Absolutely placed under the profile so it
+         never shifts Part 2's centred layout. -->
+    <article class="s02-share" aria-labelledby="s02-share-by">
+        <header class="s02-post__head">
+            <span class="s02-post__av"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+            <span class="s02-post__who">
+                <span class="s02-post__name"><span id="s02-share-by">Charles Andrei Galvan</span> <span class="s02-share__verb">shared a link.</span></span>
+                <span class="s02-post__time">2h <span aria-hidden="true">&middot;</span> <svg viewBox="0 0 24 24" role="img" aria-label="Public"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg></span>
+            </span>
+        </header>
+        <p class="s02-share__note">Someone asked me this in an interview. Here is my full answer.</p>
+        <a class="s02-share__link" href="#s04-hire" tabindex="-1" data-narrated>
+            <span class="s02-share__thumb" aria-hidden="true">
+                <span class="s02-share__mast">The Hiring Times</span>
+                <span class="s02-share__rule"></span>
+                <span class="s02-share__hl">Why Should We Hire You?</span>
+                <span class="s02-share__cols"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </span>
+            <span class="s02-share__meta">
+                <span class="s02-share__src">THEHIRINGTIMES.NEWS</span>
+                <span class="s02-share__title">Why Should We Hire You?</span>
+                <span class="s02-share__dek">Editorial: a graduate answers the question every interview ends with.</span>
+            </span>
+        </a>
+        <div class="s02-post__stats">
+            <span class="s02-post__count"><span class="s02-rx s02-rx--like s02-rx--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 11v8H5.5v-8zM10 19h6.2a2 2 0 0 0 2-1.6l1-4.6A1.6 1.6 0 0 0 17.6 11H14l.6-3.2a1.5 1.5 0 0 0-2.8-1L10 10.6z"/></svg></span><span>You and 12 others</span></span>
+            <span>3 shares</span>
+        </div>
+        <div class="s02-post__bar" aria-hidden="true">
+            <span class="s02-act s02-act--liked"><svg viewBox="0 0 24 24"><path d="M7 11v8H4v-8zM7 19h9.2a2 2 0 0 0 2-1.6l1.1-5A1.8 1.8 0 0 0 17.5 10H14l.7-3.4a1.6 1.6 0 0 0-3-1L7 11"/></svg>Like</span>
+            <span class="s02-act"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg>Comment</span>
+            <span class="s02-act"><svg viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .6-6 3.6-10 10-11z"/></svg>Share</span>
+        </div>
+    </article>
 </div>

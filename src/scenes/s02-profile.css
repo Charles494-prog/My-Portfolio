@@ -146,3 +146,33 @@
             mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
     transition: background .4s var(--ease-spring); }
 .is-seen .s02-profile .s02-avatar.has-story::before, .s02-profile.is-seen .s02-avatar.has-story::before { background: var(--line); }
+/* Item 72: the shared news post. Absolutely placed under the profile (stage scroll only), so Part 2's centred
+   composition is unchanged; Part 3 brings it into view and presses it (.is-pressed is its end state). */
+.s02-profile .s02-share { position: absolute; left: 0; top: calc(100% + var(--space-5)); width: 100%; max-width: 40rem; padding: var(--space-4) var(--space-4) var(--space-2);
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow); text-align: left; }
+.s02-profile .s02-share__verb { font-weight: 400; color: var(--muted); }
+.s02-profile .s02-share__note { margin: var(--space-3) 0; color: var(--ink); line-height: 1.5; }
+.s02-profile .s02-share__link { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--surface-2); color: inherit; text-decoration: none; transform-origin: 50% 50%; transition: scale .3s var(--ease-spring), box-shadow .3s var(--ease-spring), background-color .2s var(--ease-spring); }
+.s02-profile .s02-share__link.is-hover { box-shadow: 0 0 0 2px var(--machine); }
+.s02-profile .s02-share.is-pressed .s02-share__link { scale: .98; box-shadow: 0 0 0 2px var(--machine); background: color-mix(in srgb, var(--machine) 10%, var(--surface-2)); }
+/* Newspaper thumbnail: real type, paper tone from the palette. */
+.s02-profile .s02-share__thumb { display: grid; align-content: start; gap: .3rem; padding: .6rem .55rem; background: color-mix(in srgb, var(--ink) 4%, var(--bg)); border-right: 1px solid var(--line); min-height: 7.5rem; }
+.s02-profile .s02-share__mast { font: 700 .72rem/1 var(--serif); text-align: center; color: var(--ink); letter-spacing: .02em; }
+.s02-profile .s02-share__rule { height: 3px; border-block: 1px solid var(--ink); opacity: .6; }
+.s02-profile .s02-share__hl { font: 700 .82rem/1.1 var(--serif); color: var(--ink); }
+.s02-profile .s02-share__cols { display: grid; grid-template-columns: 1fr 1fr; gap: .22rem .4rem; }
+.s02-profile .s02-share__cols i { height: 3px; border-radius: 2px; background: var(--muted); opacity: .45; }
+.s02-profile .s02-share__meta { display: grid; align-content: center; gap: .25rem; padding: .7rem .9rem; min-width: 0; }
+.s02-profile .s02-share__src { font-size: .7rem; letter-spacing: .08em; color: var(--muted); }
+.s02-profile .s02-share__title { font: 700 clamp(1rem, 2.4vw, 1.2rem)/1.2 var(--serif); color: var(--ink); }
+.s02-profile .s02-share__dek { font-size: .85rem; color: var(--ink-2); line-height: 1.4; }
+.s02-profile .s02-share .s02-post__stats { margin-top: var(--space-2); }
+.s02-profile .s02-share .s02-post__bar { border-bottom: 0; }
+.s02-profile .s02-act--liked { color: var(--machine); }
+.s02-profile .s02-act--liked svg { fill: currentColor; stroke: none; }
+@media (max-width: 420px) {
+    .s02-profile .s02-share__link { grid-template-columns: 1fr; }
+    .s02-profile .s02-share__thumb { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .s02-profile .s02-share__link { transition: none; } }

@@ -48,3 +48,15 @@
 .s03-belief__list li::before { content: ""; display: inline-block; width: .7em; height: 2px; margin-right: .55em; vertical-align: middle; background: var(--side); }
 
 
+/* Item 72: tap halves (prev / next) over the story, above the photo, below the header. */
+.s03-belief__tap { position: absolute; z-index: 2; top: 3.5rem; bottom: 0; width: 50%; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.s03-belief__tap--prev { left: 0; cursor: w-resize; }
+.s03-belief__tap--next { right: 0; cursor: e-resize; }
+.s03-belief__tap:focus-visible { outline: 2px solid var(--surface-solid); outline-offset: -4px; border-radius: var(--radius); }
+.s03-belief__tap::after { content: ""; position: absolute; top: 50%; width: 2.5rem; height: 2.5rem; translate: 0 -50%; border-radius: 50%; opacity: 0;
+    background: color-mix(in srgb, #000 35%, transparent) center / 1.1rem no-repeat; transition: opacity .2s var(--ease-spring); }
+.s03-belief__tap--prev::after { left: var(--space-2); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
+.s03-belief__tap--next::after { right: var(--space-2); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); }
+.s03-belief__tap:hover::after, .s03-belief__tap:focus-visible::after { opacity: 1; }
+/* End of Part 3: the cursor presses the shared news post (s02's .s02-share; .is-pressed stays for Part 4's copy). */
+.s03-belief__profile .s02-share__link.is-hover { box-shadow: 0 0 0 2px var(--machine); }

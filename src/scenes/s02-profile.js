@@ -39,6 +39,7 @@ export default {
         const fullP = $('.s02-bio__full');
         const sign = $('.s02-sign');
         const post = $('.s02-post');
+        const share = $('.s02-share');
         const like = $('.s02-act--like');
         const picker = $('.s02-react');
         const faces = $$('.s02-rx', picker) ;
@@ -68,7 +69,7 @@ export default {
             gsap.set(chat, { autoAlpha: 1 });
             gsap.set(menu, { autoAlpha: 0 });
             gsap.set(skel, { autoAlpha: 0 });
-            gsap.set([card, intro], { autoAlpha: 0 });
+            gsap.set([card, intro, share], { autoAlpha: 0 });
             setOpen(false);
             setLoved(false); setPosted(false);
         }
@@ -176,13 +177,15 @@ export default {
         tl.add(director.zoomOut({ by: 2 }), '+=1.2')
             .fromTo(card, { autoAlpha: .35 }, { autoAlpha: 1, duration: DUR.camera, ease: IO, ...F }, '<')
             .fromTo(intro, { scale: zs }, { scale: 1, xPercent: 0, y: 0, duration: DUR.camera, ease: IO, ...F }, '<')
+            // Item 72: the shared news post settles in below (it sits under the fold; Part 3 scrolls to it).
+            .fromTo(share, { ...fromOrigin({ y: 16, scale: .98 }), transformOrigin: '50% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, '<+=.3')
             .to({}, { duration: .4 });
 
         return {
             timeline: tl,
             onEnter({ from, direction }) { if (direction > 0) align(from); },
             static() {
-                gsap.set([card, intro, avatar, tabs, sign, fullP, picker, stats, comment, like, ...faces, ...idText], { clearProps: 'all' });
+                gsap.set([card, intro, share, avatar, tabs, sign, fullP, picker, stats, comment, like, ...faces, ...idText], { clearProps: 'all' });
                 gsap.set(cover, { clearProps: 'clipPath' });
                 setOpen(true); setLoved(true); setPosted(true);
                 typed.textContent = ''; compose.classList.remove('is-typing', 'is-focus');
