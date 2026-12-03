@@ -1,4 +1,5 @@
 // s06-tests: Proof B: 500 tests. Owned by the s06-tests scene agent (see docs/SCENE-CONTRACT.md).
+// Round 13 item 75: slides in from Part 5; the console is an install wizard over a source-code background.
 // Beats (Round 6 items 44/45): a build console climbs 0 -> 100%; errors land at 30, 50, 65% and then ever
 // closer together near the end; each red FAIL row is fixed (cursor clicks the first ones; the row turns green
 // with a short fix label) before progress resumes -> camera pulls back to a 3D wall of 500 tiles (one
@@ -114,9 +115,21 @@ export default {
         const loadTo = (from, to, duration) => gsap.fromTo(load, { v: from }, { v: to, duration, ease: 'power1.inOut', onUpdate: showPct, ...F });
         // Fixed state per row, driven by a tween proxy so scrubbing either way restores it exactly.
         const fixed = rows.map(() => ({ f: 0 }));
+        // Round 13 item 75: each error also lights its source line in the background red, then green once fixed.
+        const codeCol = $('.s06-code__col');
+        const codeEl = $('.s06-code');
+        const allLines = [...stage.querySelectorAll('.s06-ln')];
+        const errLines = rows.map((_, k) => stage.querySelector(`.s06-ln[data-err="${k}"]`));
+        const lineIdx = errLines.map((l) => allLines.indexOf(l));
         const showFixed = () => {
             let n = 0;
-            rows.forEach((r, k) => { const on = fixed[k].f >= .5; r.classList.toggle('is-fixed', on); n += on; });
+            rows.forEach((r, k) => {
+                const on = fixed[k].f >= .5;
+                const seen = Number(gsap.getProperty(r, 'autoAlpha')) > .5;
+                r.classList.toggle('is-fixed', on); n += on;
+                errLines[k]?.classList.toggle('is-bad', seen && !on);
+                errLines[k]?.classList.toggle('is-ok', on);
+            });
             fixedEl.textContent = String(n);
         };
 
@@ -140,7 +153,8 @@ export default {
             const at = Number(row.dataset.at);
             tl.add(loadTo(prev, at, Math.max(.2, (at - prev) * .03)), k === 0 ? '<' : '>');
             const lbl = `err${k}`;
-            tl.add(lbl).fromTo(row, { autoAlpha: 0, x: -8, scale: .98, transformOrigin: '0% 50%' }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.micro, ease: SPRING, ...F }, lbl);
+            tl.add(lbl).fromTo(row, { autoAlpha: 0, x: -8, scale: .98, transformOrigin: '0% 50%' }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.micro, ease: SPRING, onUpdate: showFixed, ...F }, lbl)
+                .fromTo(codeCol, { '--row': k ? lineIdx[k - 1] : 0 }, { '--row': lineIdx[k], duration: DUR.base, ease: MOVE, ...F }, lbl);
             if (k < 3) tl.add(director.shake(.2 + k * .08, .35), lbl);
             if (k < 2) {
                 // Charles fixes the first ones by hand.
@@ -158,7 +172,7 @@ export default {
 
         // Beat 3: camera pulls back to reveal the wall of 500 tiles.
         tl.add('reveal')
-            .fromTo(boot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .96, duration: DUR.base, ease: EXIT, ...F }, 'reveal')
+            .fromTo([boot, codeEl], { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .96, duration: DUR.base, ease: EXIT, ...F }, 'reveal')
             .fromTo(wall.scale, { x: .001, y: .001, z: .001 }, { x: ws, y: ws, z: ws, duration: DUR.slow, ease: SPRING_POP, ...F }, 'reveal+=.1')
             .add(director.to({ position: [0, 0, 16], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'reveal+=.1')
             .fromTo(heading, { autoAlpha: 0, y: 16, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, stagger: STAGGER, ease: SPRING, ...F }, 'reveal+=.6')
@@ -167,14 +181,14 @@ export default {
         // Beat 4: the red wall flips to green tile by tile; counter climbs to 500.
         tl.fromTo(sweep, { p: 0 }, { p: 1, duration: 3, ease: 'none', onUpdate: paint, ...F }, 'reveal+=1.2');
 
-        // Beat 0 (Round 5 item 40): Part 5's end frame is on screen at progress 0. It shrinks into the test rig:
-        // pushed back and turned in 3D as the boot screen rises in front of it, so the report is "run through tests".
-        const MORPH = DUR.cameraLong;
+        // Beat 0 (Round 13 item 75): a plain slide. Part 5's end frame slides off to the left while the code
+        // background and the setup wizard slide in from the right.
+        const MORPH = DUR.camera;
         tl.shiftChildren(MORPH, true);
-        tl.fromTo(rep.plate, { scale: 1, rotationY: 0, rotationX: 0, z: 0, borderRadius: 0 },
-            { scale: .34, rotationY: -22, rotationX: 8, z: -260, borderRadius: 12, duration: MORPH, ease: MOVE, ...F }, 0)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, ...F }, MORPH - .4)
-            .fromTo(boot, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, MORPH - .5);
+        tl.fromTo(rep.plate, { xPercent: 0 }, { xPercent: -100, duration: MORPH, ease: MOVE, ...F }, 0)
+            .set(rep.wrap, { autoAlpha: 0 }, MORPH)
+            .fromTo(codeEl, { autoAlpha: 1, xPercent: 100 }, { xPercent: 0, duration: MORPH, ease: MOVE, ...F }, 0)
+            .fromTo(boot, { autoAlpha: 1, xPercent: 100, scale: 1 }, { xPercent: 0, duration: MORPH, ease: SPRING_SOFT, ...F }, .06);
 
         // Beat 5: the closing line lands.
         tl.fromTo(line, { autoAlpha: 0, y: 14, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, ...F }, '>-.2')

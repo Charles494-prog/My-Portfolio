@@ -1,9 +1,42 @@
 <!-- s06-tests markup. Owned by the s06-tests scene agent. Inlined into index.html at build time. -->
 <div class="s06-tests">
+    <div class="s06-code" aria-hidden="true">
+        <pre class="s06-code__col"><code><span class="s06-ln">class ReportService</span>
+<span class="s06-ln">{</span>
+<span class="s06-ln">    public function total(Ledger $ledger): Money</span>
+<span class="s06-ln">    {</span>
+<span class="s06-ln" data-err="0"><span class="s06-ln__bad">        return $this-&gt;cache['total'];</span><span class="s06-ln__good">        return $ledger-&gt;entries()-&gt;sum('amount');</span></span>
+<span class="s06-ln">    }</span>
+<span class="s06-ln"></span>
+<span class="s06-ln">    public function member(?Member $m): array</span>
+<span class="s06-ln">    {</span>
+<span class="s06-ln" data-err="1"><span class="s06-ln__bad">        return ['name' =&gt; $m-&gt;name];</span><span class="s06-ln__good">        return ['name' =&gt; $m?-&gt;name ?? 'Unknown'];</span></span>
+<span class="s06-ln">    }</span>
+<span class="s06-ln"></span>
+<span class="s06-ln">    public function logTime(Attendance $a): void</span>
+<span class="s06-ln">    {</span>
+<span class="s06-ln" data-err="2"><span class="s06-ln__bad">        $a-&gt;at = now();</span><span class="s06-ln__good">        $a-&gt;at = now('Asia/Manila');</span></span>
+<span class="s06-ln">    }</span>
+<span class="s06-ln"></span>
+<span class="s06-ln">    public function receipt(): string</span>
+<span class="s06-ln">    {</span>
+<span class="s06-ln" data-err="3"><span class="s06-ln__bad">        return Receipt::max('no') + 1;</span><span class="s06-ln__good">        return Receipt::lockForUpdate()-&gt;max('no') + 1;</span></span>
+<span class="s06-ln">    }</span>
+<span class="s06-ln"></span>
+<span class="s06-ln" data-err="4"><span class="s06-ln__bad">    $grade = round(round($raw, 2) * $weight, 2);</span><span class="s06-ln__good">    $grade = round($raw * $weight, 2);</span></span>
+<span class="s06-ln" data-err="5"><span class="s06-ln__bad">    if ($session-&gt;expired()) abort(419);</span><span class="s06-ln__good">    if ($session-&gt;expired()) return $this-&gt;keepDraft();</span></span>
+<span class="s06-ln" data-err="6"><span class="s06-ln__bad">    scanner.on('read', mark);</span><span class="s06-ln__good">    scanner.on('read', debounce(mark, 800));</span></span>
+<span class="s06-ln" data-err="7"><span class="s06-ln__bad">    $pdf-&gt;table($rows);</span><span class="s06-ln__good">    $pdf-&gt;table($rows, paginate: true);</span></span>
+<span class="s06-ln">}</span></code></pre>
+    </div>
+
     <div class="s06-boot" aria-hidden="true">
         <div class="s06-boot__frame">
+            <div class="s06-win__bar"><span class="s06-win__title">SmartSchool Setup</span><span class="s06-win__x"></span></div>
+            <div class="s06-win__body">
+            <p class="s06-win__step">Installing SmartSchool. Please wait while Setup checks every part.</p>
             <div class="s06-boot__head">
-                <span class="s06-boot__label">Building SmartSchool</span>
+                <span class="s06-boot__label">Running checks</span>
                 <span class="s06-boot__meta"><span class="s06-boot__pct">0</span>%</span>
             </div>
             <div class="s06-boot__bar"><span class="s06-boot__fill"></span></div>
@@ -50,6 +83,8 @@
                 </li>
             </ol>
             <p class="s06-boot__status"><span class="s06-boot__fixed">0</span> issues found and fixed</p>
+            </div>
+            <div class="s06-win__foot"><span class="s06-win__btn">&lt; Back</span><span class="s06-win__btn s06-win__btn--main">Next &gt;</span><span class="s06-win__btn">Cancel</span></div>
         </div>
     </div>
 

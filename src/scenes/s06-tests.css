@@ -4,7 +4,7 @@
 /* Build console (animated mode only): progress climbs, errors arrive faster near the end, each one is fixed. */
 .s06-tests .s06-boot { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; padding: var(--space-4); }
 .s06-tests .s06-boot__frame {
-    width: min(34rem, 100%); padding: var(--space-5); display: grid; gap: var(--space-3);
+    width: min(34rem, 100%); display: grid; overflow: hidden;
     background: var(--surface-solid); border: var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink);
 }
@@ -51,3 +51,29 @@
 
 /* Round 5 item 40: Part 5's end frame, shrinking into the test rig (see s06-tests.replica.js). */
 .s06-replica .replica__plate { box-shadow: var(--shadow); outline: var(--hairline); }
+
+/* Round 13 item 75: install wizard window over a full-screen source-code background. */
+.s06-tests .s06-win__bar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-3); background: var(--machine); color: var(--surface-solid); font-size: var(--fs-small); font-weight: 600; }
+.s06-tests .s06-win__x { width: .8em; height: .8em; position: relative; }
+.s06-tests .s06-win__x::before, .s06-tests .s06-win__x::after { content: ""; position: absolute; inset: 45% 0 auto; height: 2px; background: currentColor; transform: rotate(45deg); }
+.s06-tests .s06-win__x::after { transform: rotate(-45deg); }
+.s06-tests .s06-win__body { display: grid; gap: var(--space-3); padding: var(--space-4); max-height: 60vh; overflow: hidden; }
+.s06-tests .s06-win__step { margin: 0; font-family: var(--sans, inherit); font-size: var(--fs-small); color: var(--ink-2); }
+.s06-tests .s06-win__foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: var(--hairline); background: var(--surface-2); }
+.s06-tests .s06-win__btn { min-width: 5.5em; text-align: center; padding: .35em .8em; border: var(--hairline); border-radius: calc(var(--radius) / 2); font-size: var(--fs-small); color: var(--muted); background: var(--surface-solid); }
+.s06-tests .s06-win__btn--main { color: var(--ink); outline: 2px solid var(--machine); outline-offset: -2px; }
+.s06-tests .s06-log { max-height: 11.5em; overflow: hidden; align-content: end; }
+
+.s06-tests .s06-code { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.s06-tests .s06-code__col { --row: 0; margin: 0; padding: 0 var(--space-4); font: 500 clamp(.7rem, 1.4vw, .95rem)/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--muted); opacity: .55; white-space: pre; transform: translateY(calc(50vh - .85em - var(--row) * 1.7em)); will-change: transform; }
+.s06-tests .s06-ln { display: block; min-height: 1.7em; padding-inline: .5em; border-left: 3px solid transparent; transition: background-color .3s, border-color .3s, color .3s; }
+.s06-tests .s06-ln__good { display: none; }
+.s06-tests .s06-ln.is-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); border-left-color: var(--bad); }
+.s06-tests .s06-ln.is-ok { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); border-left-color: var(--good); }
+.s06-tests .s06-ln.is-ok .s06-ln__bad { display: none; }
+.s06-tests .s06-ln.is-ok .s06-ln__good { display: inline; }
+.s06-tests .s06-code__col:has(.is-bad, .is-ok) { opacity: .8; }
+.is-static .s06-tests .s06-code { display: none; }
+@media (prefers-reduced-motion: reduce) { .s06-tests .s06-ln { transition: none; } }
