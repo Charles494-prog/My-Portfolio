@@ -1,26 +1,46 @@
 <!-- s05-reports markup. Owned by the s05-reports scene agent. Inlined into index.html at build time.
-     Round 8 (item 50): begins on Part 4's editorial page; the camera pushes into the article's Fig. 1 inset,
-     which lifts off the page and opens into one big before -> after. -->
+     Round 13 (item 74): begins on Part 4's editorial ("Let me show you, with receipts."), then a hand-drawn notebook
+     graph: the pen draws a long "30 days" bar, an eraser rubs most of it out and "1-2 hours" is written in its place.
+     Default markup = end state (short bar, "1-2 hours"). -->
 <div class="s05-reports">
-    <figure class="s05-proof" aria-labelledby="s05-reports-title">
-        <figcaption class="s05-proof__cap">
-            <span class="eyebrow">Receipt 1 &middot; Church secretariat office</span>
-            <h2 class="scene-title s05-title" id="s05-reports-title">Monthly reports: from a month to an afternoon</h2>
+    <figure class="s05-sheet" aria-labelledby="s05-reports-title">
+        <figcaption class="s05-sheet__cap">
+            <span class="eyebrow s05-eyebrow">Receipt 1 &middot; Church secretariat office</span>
+            <h2 class="scene-title s05-title" id="s05-reports-title"><span class="s05-title__ink">Let me show you, with receipts.</span></h2>
         </figcaption>
-        <div class="s05-meter">
-            <div class="s05-meter__top">
-                <p class="s05-meter__label">Monthly reports <span class="s05-meter__mode">(automated)</span></p>
-                <p class="s05-meter__count" aria-live="off"><span class="s05-meter__num">1&ndash;2</span> <span class="s05-meter__unit">hours</span></p>
-            </div>
-            <div class="s05-bar" aria-hidden="true"><span class="s05-bar__fill"></span></div>
-            <div class="s05-meter__foot">
-                <p class="s05-team"><span class="s05-team__people" aria-hidden="true"><span class="s05-person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span> <span class="s05-person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span> <span class="s05-person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span> <span class="s05-person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span> <span class="s05-person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></span><span class="s05-team__who">One person</span></p>
-                <button class="s05-auto" type="button" tabindex="-1" data-narrated aria-hidden="true">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
-                    <span>Automate</span>
-                </button>
-            </div>
-        </div>
-        <p class="s05-proof__line">A whole team used to type every report by hand for over a month. I automated it, so one person now finishes in an afternoon. I have run this records system as a volunteer since 2023.</p>
+        <svg class="s05-graph" viewBox="0 0 640 290" role="img" aria-labelledby="s05-graph-desc">
+            <desc id="s05-graph-desc">Hand-drawn graph, Monthly report: it used to take 30 days, now it takes 1 to 2 hours.</desc>
+            <defs>
+                <pattern id="s05-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+                    <line x1="0" y1="0" x2="0" y2="12" class="s05-hatch-line"/>
+                </pattern>
+                <clipPath id="s05-erase-clip"><rect class="s05-erase-rect" x="0" y="0" width="128" height="290"/></clipPath>
+                <clipPath id="s05-write-clip"><rect class="s05-write-rect" x="0" y="0" width="640" height="290"/></clipPath>
+                <clipPath id="s05-name-clip"><rect class="s05-name-rect" x="0" y="0" width="640" height="290"/></clipPath>
+            </defs>
+            <text class="s05-hand s05-name" x="40" y="54" clip-path="url(#s05-name-clip)">Monthly report</text>
+            <path class="s05-ink s05-axes" pathLength="1" d="M70 82 C69 140 72 200 70 252 C220 250 420 254 612 249"/>
+            <text class="s05-hand s05-axis-note" x="78" y="276">time it takes &rarr;</text>
+            <g clip-path="url(#s05-erase-clip)">
+                <path class="s05-fill" d="M80 142 C200 139 420 145 582 140 C584 160 579 182 583 201 C430 204 230 198 81 202 C78 180 83 160 80 142Z"/>
+                <path class="s05-ink s05-bar" pathLength="1" d="M80 142 C200 139 420 145 582 140 C584 160 579 182 583 201 C430 204 230 198 81 202 C78 180 83 160 80 142"/>
+                <text class="s05-hand s05-old" x="578" y="126" text-anchor="end">30 days</text>
+            </g>
+            <path class="s05-ink s05-cap" pathLength="1" d="M127 141 C129 160 125 182 128 202"/>
+            <text class="s05-hand s05-new" x="146" y="184" clip-path="url(#s05-write-clip)">1&ndash;2 hours</text>
+            <g class="s05-eraser" aria-hidden="true" opacity="0">
+                <g transform="rotate(-24)">
+                    <rect x="-20" y="-46" width="40" height="58" rx="7" class="s05-eraser__body"/>
+                    <rect x="-20" y="-46" width="40" height="24" rx="7" class="s05-eraser__sleeve"/>
+                </g>
+            </g>
+            <g class="s05-pen" aria-hidden="true" opacity="0">
+                <g transform="rotate(32)">
+                    <path d="M0 0 L-5 -14 L5 -14 Z" class="s05-pen__tip"/>
+                    <rect x="-6" y="-80" width="12" height="66" rx="4" class="s05-pen__body"/>
+                </g>
+            </g>
+        </svg>
+        <p class="s05-line">A whole team used to type every monthly report by hand: 30 days. I automated it, so one person now finishes in 1&ndash;2 hours.</p>
     </figure>
 </div>

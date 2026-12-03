@@ -1,39 +1,37 @@
 /* s05-reports styles. Owned by the s05-reports scene agent. Scoped under .s05-reports / #s05-reports. Default = end state. */
-.s05-reports { display: grid; gap: clamp(var(--space-3), 3vh, var(--space-5)); width: 100%; max-width: 60rem; margin-inline: auto; align-content: center; min-width: 0; }
+.s05-reports { --hand: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; display: grid; width: 100%; max-width: 54rem; margin-inline: auto; align-content: center; min-width: 0; }
 .s05-reports svg { flex: none; }
 
-/* Replica of Part 4's end (the editorial page) at the same rect; its Fig. 1 inset lifts off into .s05-meter. */
+/* Replica of Part 4's end at the same rect; it lifts away as the notebook slides in. */
 #s05-reports .s05-ghost { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; overflow: hidden; }
 #s05-reports .s05-ghost > * { position: absolute; margin: 0; }
-#s05-reports .s05-ghost .s05-ghost__fig { transform-origin: 0 0; box-shadow: var(--shadow); }
 
-/* The proof: one big before -> after. */
-.s05-reports .s05-proof { margin: 0; display: grid; gap: clamp(var(--space-3), 2.5vh, var(--space-4)); min-width: 0; transform-origin: 50% 0; }
-.s05-reports .s05-proof__cap { display: grid; gap: var(--space-2); }
-.s05-reports .s05-proof__cap .eyebrow { color: var(--muted); }
-.s05-reports .s05-title { margin: 0; font: 600 clamp(1.6rem, 1.1rem + 2.6vw, 3.2rem)/1.05 var(--serif); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
-/* The meter: one bar, one counter, one team. Default = end state (automated: tiny bar, one person). */
-.s05-reports .s05-meter { display: grid; gap: clamp(var(--space-3), 2.5vh, var(--space-4)); min-width: 0; padding: clamp(1rem, 3.5vw, 2rem);
-    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow); }
-.s05-reports .s05-meter__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); min-width: 0; }
-.s05-reports .s05-meter__label { margin: 0; font: 600 clamp(1.05rem, .95rem + .8vw, 1.5rem)/1.2 var(--sans); color: var(--ink); }
-.s05-reports .s05-meter__mode { font-weight: 400; color: var(--muted); }
-.s05-reports .s05-meter__count { margin: 0; font: 600 clamp(1.1rem, 1rem + 1vw, 1.6rem)/1 var(--serif); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.s05-reports .s05-meter__num { display: inline-block; min-width: 2.2ch; text-align: right; font-size: clamp(2.6rem, 1.8rem + 5vw, 5rem); letter-spacing: -.03em; color: var(--machine); }
-.s05-reports .s05-meter.is-manual .s05-meter__num { color: var(--human); }
-.s05-reports .s05-bar { position: relative; height: clamp(1.25rem, 3vh, 2rem); border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
-.s05-reports .s05-bar__fill { position: absolute; inset: 0; border-radius: inherit; background: var(--machine); transform-origin: 0 50%; transform: scaleX(.05); }
-.s05-reports .s05-meter.is-manual .s05-bar__fill { background: var(--human); }
-.s05-reports .s05-meter__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
-.s05-reports .s05-team { margin: 0; display: flex; align-items: center; gap: var(--space-2); min-width: 0; font: 500 var(--fs-body)/1.2 var(--sans); color: var(--ink-2); }
-.s05-reports .s05-team__people { display: flex; gap: .2rem; }
-.s05-reports .s05-person { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
-.s05-reports .s05-person svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; }
-.s05-reports .s05-person:not(:first-child) { display: none; }
-.s05-reports .s05-meter.is-manual .s05-person { display: grid; }
-.s05-reports .s05-auto { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border-radius: 999px;
-    border: 1px solid var(--machine); background: var(--machine-soft); color: var(--ink); font: 600 var(--fs-body)/1 var(--sans); }
-.s05-reports .s05-auto svg { width: 1.1rem; height: 1.1rem; fill: var(--machine); }
-.s05-reports .s05-meter.is-manual .s05-auto { background: var(--surface-solid); }
-.s05-reports .s05-proof__line { margin: 0; max-width: 44rem; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+/* Notebook sheet: ruled lines + margin rule, drawn from palette tokens. */
+.s05-reports .s05-sheet { position: relative; margin: 0; display: grid; gap: clamp(var(--space-2), 2vh, var(--space-4)); min-width: 0;
+    padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.75rem) clamp(1rem, 3.5vw, 2rem) clamp(1.4rem, 6vw, 4rem);
+    border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--surface-solid); box-shadow: var(--shadow);
+    background-image: linear-gradient(90deg, transparent calc(clamp(1.4rem, 6vw, 4rem) - .9rem), var(--human-soft) 0, var(--human-soft) calc(clamp(1.4rem, 6vw, 4rem) - .75rem), transparent 0),
+        repeating-linear-gradient(180deg, transparent 0 1.95rem, var(--machine-soft) 1.95rem 2rem);
+    transform-origin: 50% 100%; }
+.s05-reports .s05-sheet__cap { display: grid; gap: var(--space-1); min-width: 0; }
+.s05-reports .s05-eyebrow { color: var(--muted); }
+.s05-reports .s05-title { margin: 0; font: 700 clamp(1.9rem, 1.3rem + 3vw, 3.4rem)/1.05 var(--hand); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
+.s05-reports .s05-title__ink { display: inline-block; }
 
+.s05-reports .s05-graph { display: block; width: 100%; height: auto; overflow: visible; }
+.s05-reports .s05-hand { font-family: var(--hand); font-weight: 700; fill: var(--ink); }
+.s05-reports .s05-name { font-size: 36px; }
+.s05-reports .s05-axis-note { font-size: 20px; font-weight: 500; fill: var(--muted); }
+.s05-reports .s05-old { font-size: 38px; fill: var(--human); }
+.s05-reports .s05-new { font-size: 40px; fill: var(--machine); }
+.s05-reports .s05-ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.s05-reports .s05-bar { stroke: var(--human); }
+.s05-reports .s05-cap { stroke: var(--human); }
+.s05-reports .s05-fill { fill: url(#s05-hatch); stroke: none; }
+.s05-reports .s05-hatch-line { stroke: var(--human); stroke-width: 2; opacity: .55; }
+.s05-reports .s05-eraser__body { fill: var(--surface-2, var(--surface-solid)); stroke: var(--ink-2, var(--ink)); stroke-width: 2; }
+.s05-reports .s05-eraser__sleeve { fill: var(--machine); }
+.s05-reports .s05-pen__body { fill: var(--ink); }
+.s05-reports .s05-pen__tip { fill: var(--ink-2, var(--ink)); }
+
+.s05-reports .s05-line { margin: 0; max-width: 42rem; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--ink-2, var(--ink)); text-wrap: pretty; }

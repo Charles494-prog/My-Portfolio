@@ -1,129 +1,136 @@
-// s05-reports: Proof A: 30+ days to 1 to 2 hours. Owned by the s05-reports scene agent (see docs/SCENE-CONTRACT.md).
-// Round 8 (items 40, 50): the part BEGINS on Part 4's end, the editorial page "I'm glad you asked!", replicated at the
-// exact same rect. The camera pushes in on the article's Fig. 1 inset; the page falls away behind it while the inset
-// lifts off and flies (FLIP) into the meter, which takes over: one bar (item 43) fills while days tick past 30 and a
-// whole team works; the cursor clicks Automate; the bar drops to 1-2 hours, one person; then the headline lands.
-// The HTML/CSS default is the end state (static mode, no-JS).
+// s05-reports: Proof A: 30 days to 1-2 hours. Owned by the s05-reports scene agent (see docs/SCENE-CONTRACT.md).
+// Round 13 (item 74): the part BEGINS on Part 4's end (the editorial, "Let me show you, with receipts."), replicated
+// at the same rect. The page lifts away while a notebook sheet slides up; "Let me show you, with receipts." is
+// handwritten, then a pen draws the "Monthly report" graph: a long bar labelled "30 days". Next: an eraser rubs out
+// "30 days" and most of the bar, the pen closes the short bar and writes "1-2 hours". One plain takeaway line ends it.
+// Every beat is derived from tweened proxies, so scrubbing/Back is exact. HTML/CSS default = end state.
 import './s05-reports.css';
-import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
+import { SPRING, SPRING_SOFT, MOVE, EXIT, DUR } from '../shell/motion.js';
+
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
+const BAR_X0 = 80, BAR_X1 = 590, SHORT = 128, NEW_X0 = 146, NEW_X1 = 330, NAME_X0 = 40, NAME_X1 = 290;
 
 export default {
     id: 's05-reports',
-    title: 'Proof A: 30+ days to 1 to 2 hours',
+    title: 'Proof A: 30 days to 1-2 hours',
     continuesFrom: true,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
     },
 
     mount(ctx) {
-        const { gsap, cursor, director, stage, root, isMobile } = ctx;
+        const { gsap, director, stage, root } = ctx;
         const $ = (s) => stage.querySelector(s);
-        const proof = $('.s05-proof');
-        const cap = $('.s05-proof__cap'), line = $('.s05-proof__line');
-        const meter = $('.s05-meter'), mode = $('.s05-meter__mode'), num = $('.s05-meter__num'), unit = $('.s05-meter__unit');
-        const fillBar = $('.s05-bar__fill'), who = $('.s05-team__who'), auto = $('.s05-auto');
-        const people = stage.querySelectorAll('.s05-person');
-        const io = MOVE; // item 56
+        if (!document.querySelector(`link[href="${FONT_HREF}"]`)) {
+            const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FONT_HREF; document.head.appendChild(l);
+        }
+        const sheet = $('.s05-sheet'), eyebrow = $('.s05-eyebrow'), ink = $('.s05-title__ink'), line = $('.s05-line');
+        const axes = $('.s05-axes'), bar = $('.s05-bar'), fillEl = $('.s05-fill'), old = $('.s05-old'), capPath = $('.s05-cap');
+        const note = $('.s05-axis-note');
+        const eraseRect = $('.s05-erase-rect'), writeRect = $('.s05-write-rect'), nameRect = $('.s05-name-rect');
+        const pen = $('.s05-pen'), eraser = $('.s05-eraser');
 
-        // Replica of Part 4's page (`page`) plus its Fig. 1 chart lifted into its own layer (`fig`); `fit` maps the
-        // chart onto .s05-meter (FLIP). One proxy drives both, so scrubbing is reversible.
+        // Replica of Part 4's end (filled in onEnter; empty on deep links / static).
         const ghost = document.createElement('div');
         ghost.className = 's05-ghost';
         ghost.setAttribute('aria-hidden', 'true');
         root.appendChild(ghost);
-        const fit = { x: 0, y: 0, sx: 1, sy: 1, ox: 50, oy: 50 };
-        const fly = { p: 0 };
-        let page = null, fig = null;
-        const renderFly = () => {
-            if (!page) return;
-            const p = fly.p, z = gsap.parseEase(io)(Math.min(1, p / .55));
-            // Push in on the figure, then the page drops back and away (depth, not a plain fade).
-            gsap.set(page, { transformOrigin: `${fit.ox}% ${fit.oy}%`, scale: 1 + .35 * z - .5 * Math.max(0, p - .45), opacity: p < .45 ? 1 : Math.max(0, 1 - (p - .45) / .35) });
-            if (fig) {
-                const q = gsap.parseEase(io)(Math.max(0, (p - .3) / .7));
-                gsap.set(fig, { x: fit.x * q, y: fit.y * q, scaleX: 1 + (fit.sx - 1) * q, scaleY: 1 + (fit.sy - 1) * q, opacity: p < .9 ? 1 : 1 - (p - .9) / .1 });
-            }
-        };
         const fill = (from) => {
-            ghost.replaceChildren(); page = fig = null;
-            const r = from?.rectOf('.s04-article');
+            ghost.replaceChildren();
+            const r = from?.rectOf('.s04-hire');
             const c = r && from.clone('.s04-hire');
             if (!c) return;
             const base = root.getBoundingClientRect();
-            c.querySelector('.s04-news')?.remove();
             Object.assign(c.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px`, maxWidth: 'none' });
-            ghost.appendChild(c); page = c;
-            const chart = c.querySelector('.s04-article__chart');
-            const fr = from.rectOf('.s04-article__chart');
-            if (!chart || !fr || !fr.width) return;
-            // Lift the chart out of the page into its own layer at the same spot (wrapped so its scoped styles hold).
-            const wrap = document.createElement('div');
-            wrap.className = 's04-hire s05-ghost__fig';
-            wrap.appendChild(chart.cloneNode(true));
-            chart.style.visibility = 'hidden';
-            Object.assign(wrap.style, { left: `${fr.left - base.left}px`, top: `${fr.top - base.top}px`, width: `${fr.width}px`, height: `${fr.height}px`, maxWidth: 'none' });
-            ghost.appendChild(wrap); fig = wrap;
-            const t = meter.getBoundingClientRect();
-            fit.sx = t.width / fr.width; fit.sy = t.height / fr.height; fit.x = t.left - fr.left; fit.y = t.top - fr.top;
-            fit.ox = ((fr.left + fr.width / 2 - r.left) / r.width) * 100; fit.oy = ((fr.top + fr.height / 2 - r.top) / r.height) * 100;
+            ghost.appendChild(c);
         };
 
-        // One state, rendered from two proxies (reversible when scrubbed): `run` = days of manual work (0..1),
-        // `drop` = the bar shrinking after Automate (0..1); `done` flips at the click.
-        const st = { run: 1, drop: 1, done: true };
+        // State proxies (0..1). render() derives every attribute from them.
+        const s = { title: 1, name: 1, axes: 1, bar: 1, hatch: 1, old: 1, erase: 1, cap: 1, write: 1, pen: 0, eraser: 0 };
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const penAt = (x, y) => pen.setAttribute('transform', `translate(${x} ${y})`);
+        const along = (path, p) => { const L = path.getTotalLength(); const pt = path.getPointAtLength(L * p); return [pt.x, pt.y]; };
+        let penSrc = 'name'; // which beat the pen follows
         const render = () => {
-            meter.classList.toggle('is-manual', !st.done);
-            auto.classList.toggle('is-pressed', st.done);
-            mode.textContent = st.done ? '(automated)' : '(manual)';
-            who.textContent = st.done ? 'One person' : 'Whole team, by hand';
-            if (st.done) { num.textContent = '1–2'; unit.textContent = 'hours'; }
-            else { const d = Math.round(30 * st.run); num.textContent = st.run >= .999 ? '30+' : String(Math.max(1, d)); unit.textContent = d === 1 ? 'day' : 'days'; }
-            const full = st.run;
-            gsap.set(fillBar, { scaleX: st.done ? full + (.05 - full) * st.drop : full });
+            ink.style.clipPath = `inset(-20% ${(1 - s.title) * 100}% -20% 0)`;
+            nameRect.setAttribute('width', lerp(NAME_X0, NAME_X1, s.name));
+            axes.style.strokeDashoffset = 1 - s.axes;
+            note.style.opacity = s.axes;
+            bar.style.strokeDashoffset = 1 - s.bar;
+            fillEl.style.opacity = s.hatch;
+            old.style.clipPath = `inset(-30% ${(1 - s.old) * 100}% -30% 0)`;
+            // Eraser sweeps right -> left: the clip edge follows it; it scrubs up and down over label and bar.
+            const ex = lerp(BAR_X1 + 8, SHORT, s.erase);
+            eraseRect.setAttribute('width', ex);
+            eraser.setAttribute('opacity', s.eraser);
+            eraser.setAttribute('transform', `translate(${ex} ${165 + Math.sin(s.erase * Math.PI * 22) * 48})`);
+            capPath.style.strokeDashoffset = 1 - s.cap;
+            writeRect.setAttribute('width', lerp(NEW_X0, NEW_X1 + 20, s.write));
+            pen.setAttribute('opacity', s.pen);
+            if (penSrc === 'name') penAt(lerp(NAME_X0, NAME_X1, s.name), 48 + Math.sin(s.name * 40) * 5);
+            else if (penSrc === 'axes') penAt(...along(axes, s.axes));
+            else if (penSrc === 'bar') penAt(...along(bar, s.bar));
+            else if (penSrc === 'old') penAt(lerp(470, 578, s.old), 120 + Math.sin(s.old * 30) * 5);
+            else if (penSrc === 'cap') penAt(...along(capPath, s.cap));
+            else if (penSrc === 'write') penAt(lerp(NEW_X0, NEW_X1, s.write), 178 + Math.sin(s.write * 36) * 5);
         };
+        const zero = () => Object.assign(s, { title: 0, name: 0, axes: 0, bar: 0, hatch: 0, old: 0, erase: 0, cap: 0, write: 0, pen: 0, eraser: 0 });
+        const draw = (key, dur, at, ease = 'sine.inOut') => tl.fromTo(s, { [key]: 0 }, {
+            [key]: 1, duration: dur, ease, immediateRender: false,
+            onStart: () => { penSrc = key; }, onReverseComplete: () => { penSrc = key; },
+            onUpdate: () => { penSrc = key; render(); },
+        }, at);
+        const show = (key, to, dur, at) => tl.to(s, { [key]: to, duration: dur, ease: SPRING, onUpdate: render }, at);
+
         const tl = gsap.timeline();
-        // Progress 0: Part 4's editorial page, exactly. Everything of ours hidden.
+        // Progress 0: Part 4's end, exactly. Notebook hidden.
         tl.set(ghost, { autoAlpha: 1 }, 0)
-            .fromTo(proof, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
-            .fromTo([cap, line], { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0);
-        // Beat 1: push in on Fig. 1; the page falls away and the inset lifts into the meter, which takes over.
-        tl.to(fly, { p: 1, duration: 1.8, ease: 'none', onUpdate: renderFly }, .15)
-            .add(director.to({ position: [0, .2, 11], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .1)
-            .fromTo(proof, { autoAlpha: 0, scale: .96 }, { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING, immediateRender: false }, 1.7)
-            .set(ghost, { autoAlpha: 0 }, 1.95)
-            .addLabel('open', 1.95);
-        // Beat 2: manual monthly reports, a busy team, days ticking past 30.
-        tl.fromTo(st, { run: 0 }, { run: 1, duration: 3.2, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, 'open+=.2')
-            .fromTo(people, { y: 0 }, { y: -4, duration: .2, ease: 'sine.inOut', yoyo: true, repeat: 15, stagger: .07, immediateRender: false }, 'open+=.2')
-            .addLabel('click', 'open+=3.6');
-        // Beat 4: the cursor clicks Automate; the bar drops to a sliver, one person, "1-2 hours".
-        // Item 61: the drop starts on the very frame of the press (cursor.click fires onClick 35% into its .35s),
-        // a fast spring, and the counter snaps to "1-2 hours" at once.
-        tl.add(cursor.enter(auto, { from: isMobile ? 'bottom' : 'right' }), 'click')
-            .addLabel('press')
-            .add(cursor.click({ onClick: (fwd) => { st.done = fwd; if (fwd) st.drop = 0; render(); } }), 'press')
-            .addLabel('drop', 'press+=' + (.35 * .35))
-            .fromTo(st, { drop: 0 }, { drop: 1, duration: .35, ease: SPRING, onUpdate: render, immediateRender: false }, 'drop')
-            .fromTo(num, { scale: 1.25 }, { scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, 'drop')
-            .add(cursor.exit({ to: 'right' }), 'drop+=.3')
-            // Beat 5: the payoff headline, then one plain sentence.
-            .fromTo(cap, { autoAlpha: 0, y: 12, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'drop+=.6')
-            .fromTo(line, { autoAlpha: 0, y: 10, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'drop+=1.1')
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'drop')
-            .to({}, { duration: .6 });
+            .fromTo(sheet, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
+            .fromTo([eyebrow, line], { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0);
+        // Beat 1: the editorial page lifts up and back; the notebook slides up from the desk.
+        tl.to(ghost, { yPercent: -18, scale: .9, autoAlpha: 0, duration: DUR.cameraLong, ease: MOVE }, .15)
+            .fromTo(sheet, { autoAlpha: 0, y: 80, scale: .95, rotate: -1.2 }, { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: DUR.cameraLong, ease: SPRING_SOFT, immediateRender: false }, .3)
+            .add(director.to({ position: [0, .15, 11.4], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .2)
+            .fromTo(eyebrow, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: DUR.base, ease: SPRING, immediateRender: false }, 1);
+        // Beat 2: "Let me show you, with receipts." handwritten.
+        tl.fromTo(s, { title: 0 }, { title: 1, duration: 1.1, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, 1.1);
+        // Beat 3: the pen draws the graph, a long bar, "30 days".
+        show('pen', 1, DUR.fast, 2.1);
+        draw('name', .8, 2.2);
+        draw('axes', .7, 3.05);
+        draw('bar', 1.1, 3.8);
+        tl.fromTo(s, { hatch: 0 }, { hatch: 1, duration: DUR.slow, ease: SPRING, onUpdate: render, immediateRender: false }, 4.6);
+        draw('old', .6, 4.95);
+        show('pen', 0, DUR.fast, 5.6);
+        tl.addLabel('drawn', 6);
+        // Beat 4 (after Next): the eraser rubs out "30 days" and most of the bar.
+        show('eraser', 1, DUR.fast, 'drawn+=.1');
+        tl.fromTo(s, { erase: 0 }, { erase: 1, duration: 1.8, ease: 'power1.inOut', onUpdate: render, immediateRender: false }, 'drawn+=.3');
+        tl.to(s, { eraser: 0, duration: DUR.fast, ease: EXIT, onUpdate: render }, 'drawn+=2.15');
+        // Beat 5: the pen closes the short bar and writes "1-2 hours".
+        show('pen', 1, DUR.fast, 'drawn+=2.2');
+        draw('cap', .35, 'drawn+=2.35');
+        draw('write', 1, 'drawn+=2.75');
+        show('pen', 0, DUR.fast, 'drawn+=3.8');
+        // Beat 6: one plain takeaway.
+        tl.fromTo(line, { autoAlpha: 0, y: 10, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'drawn+=4')
+            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'drawn+=3.9')
+            .to({}, { duration: .8 });
         render();
 
+        const end = () => { Object.assign(s, { title: 1, name: 1, axes: 1, bar: 1, hatch: 1, old: 1, erase: 1, cap: 1, write: 1, pen: 0, eraser: 0 }); render(); };
         return {
             timeline: tl,
+            steps: ['drawn'],
             onEnter({ from, direction }) {
                 fill(direction > 0 ? from : null);
-                if (direction > 0) { fly.p = 0; renderFly(); gsap.set(ghost, { autoAlpha: 1 }); gsap.set([proof, cap, line], { autoAlpha: 0 }); Object.assign(st, { run: 0, drop: 0, done: false }); render(); }
+                if (direction > 0) { zero(); render(); gsap.set(ghost, { autoAlpha: 1, yPercent: 0, scale: 1 }); gsap.set([sheet, eyebrow, line], { autoAlpha: 0 }); }
             },
             dispose() { ghost.remove(); },
             static() {
                 ghost.replaceChildren();
-                Object.assign(st, { run: 1, drop: 1, done: true }); render();
-                gsap.set([proof, cap, line, num, ghost, ...people], { clearProps: 'all' });
+                end();
+                gsap.set([sheet, eyebrow, line, ghost], { clearProps: 'all' });
             },
         };
     },
