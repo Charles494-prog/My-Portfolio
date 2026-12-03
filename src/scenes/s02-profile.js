@@ -125,7 +125,7 @@ export default {
         // Item 69: the post is tall; lift it while zoomed so the action bar and comment box stay above the controls.
         const lift = () => {
             const r = intro.getBoundingClientRect(), vh = window.innerHeight;
-            const bottom = r.top + r.height * (.3 + .7 * zs);
+            const bottom = r.top + (r.height + 64) * (.3 + .7 * zs); // +64: stats row appears after the lift
             return Math.round(Math.max(-(r.top - 16), Math.min(0, vh - 96 - bottom)));
         };
         tl.add('zoom', '+=.2')

@@ -100,7 +100,8 @@
 .s02-profile .s02-heart { width: 1.05em; height: 1.05em; fill: var(--love); }
 .s02-profile .s02-comment.is-raw .s02-lt { display: inline; }
 .s02-profile .s02-comment.is-raw .s02-heart { display: none; }
-.s02-profile .s02-compose { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+.s02-profile .s02-compose { display: none; }
+.s02-profile .s02-post.is-pending .s02-compose { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
 .s02-profile .s02-compose__f { flex: 1; display: flex; align-items: center; min-height: 40px; padding: 0 .9rem; border-radius: 999px; background: var(--surface-2); font-size: .92rem; color: var(--ink); min-width: 0; }
 .s02-profile .s02-compose__ph { color: var(--muted); }
 .s02-profile .s02-compose__t:not(:empty) { white-space: pre; }
