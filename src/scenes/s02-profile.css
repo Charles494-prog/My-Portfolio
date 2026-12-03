@@ -94,6 +94,9 @@
 .s02-profile .s02-post.is-pending .s02-comment { display: none; }
 .s02-profile .s02-comment { display: flex; align-items: flex-start; gap: .5rem; }
 .s02-profile .s02-comment__bub { display: grid; gap: .1rem; padding: .5rem .8rem; border-radius: 18px; background: var(--surface-2); font-size: .92rem; color: var(--ink); }
+.s02-profile .s02-comment__col { display: grid; gap: .25rem; justify-items: start; }
+.s02-profile .s02-comment__meta { display: flex; gap: .9rem; padding-left: .8rem; font-size: .75rem; color: var(--muted); }
+.s02-profile .s02-comment__a { font-weight: 600; }
 .s02-profile .s02-comment__who { font-weight: 600; font-size: .82rem; }
 .s02-profile .s02-comment__t { display: inline-flex; align-items: center; gap: .3rem; }
 .s02-profile .s02-lt { display: none; }
