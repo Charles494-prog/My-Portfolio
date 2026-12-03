@@ -147,7 +147,7 @@ export default {
             .add(cursor.enter(shareLink ?? root, { from: 'right' }), 'scroll+=.5')
             .add(cursor.signal(hov(shareLink)), '>')
             .add(cursor.click({ onClick: (f) => { shareLink?.classList.remove('is-hover'); press(f); } }), '>+=.2')
-            .to({}, { duration: .5 });
+            .add(cursor.exit({ to: 'right', duration: .45 }), '>+=.25'); // Part 4 has no narrator cursor
 
         // Item 72: visitor taps. Next = the shell's > (plays to the next story stop, or skips the one playing).
         // Previous = back to the start of the machine story, then play on (Facebook replays the previous story).

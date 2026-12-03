@@ -144,6 +144,7 @@ export default {
         const close = { position: [isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 5], target: [isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 0], fov: 40 };
         const ws = isMobile ? .5 : .78;
         const tl = gsap.timeline();
+        tl.set([...heading, count, meter, line], { autoAlpha: 0 }, 0); // hidden on every play, even after a static render
         const rep = createReplica(ctx, 's06-replica');
 
         // Beats 1-2: progress climbs; each error stops it and is fixed; the gaps shrink toward the end.
@@ -191,7 +192,7 @@ export default {
             .fromTo(boot, { autoAlpha: 1, xPercent: 100, scale: 1 }, { xPercent: 0, duration: MORPH, ease: SPRING_SOFT, ...F }, .06);
 
         // Beat 5: the closing line lands.
-        tl.fromTo(line, { autoAlpha: 0, y: 14, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, ...F }, '>-.2')
+        tl.fromTo(line, { autoAlpha: 0, y: 14, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, ...F }, '+=0') // after everything else (the '>' anchor pointed at an early tween)
             .to({}, { duration: .6 });
 
         return {
