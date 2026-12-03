@@ -60,3 +60,17 @@
 .s03-belief__tap:hover::after, .s03-belief__tap:focus-visible::after { opacity: 1; }
 /* End of Part 3: the cursor presses the shared news post (s02's .s02-share; .is-pressed stays for Part 4's copy). */
 .s03-belief__profile .s02-share__link.is-hover { box-shadow: 0 0 0 2px var(--machine); }
+
+/* Item 93 (mobile only): My Day opens like the phone app: a full-height story between the top toggles and the
+   bottom bar (not a small 9:16 card under the fold); the profile behind it never shows a page scrollbar. */
+:root[data-device="mobile"] #s03-belief .scene-stage { overflow-y: hidden; scrollbar-width: none; }
+:root[data-device="mobile"] .s03-belief__scrim { position: fixed; inset: 0; border-radius: 0; }
+:root[data-device="mobile"] .s03-belief__viewer {
+    position: fixed; z-index: 3; left: var(--space-3); right: var(--space-3);
+    top: calc(max(12px, env(safe-area-inset-top)) + 56px); bottom: calc(var(--controls-h) + var(--space-2));
+    width: auto; height: auto; max-height: none; aspect-ratio: auto; place-self: stretch; border-radius: calc(var(--radius) * 1.5);
+}
+:root[data-device="mobile"] .s03-belief__who { font-size: 1rem; }
+:root[data-device="mobile"] .s03-belief__h { font-size: 1.25rem; }
+:root[data-device="mobile"] .s03-belief__list li { font-size: 1rem; padding: .3em 0; }
+:root[data-device="mobile"] .s03-belief__card { padding: var(--space-3); }

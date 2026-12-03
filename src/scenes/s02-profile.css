@@ -176,3 +176,17 @@
     .s02-profile .s02-share__thumb { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .s02-profile .s02-share__link { transition: none; } }
+
+/* Item 93 (mobile only): a phone feed never shows a page scrollbar; what sits under the fold is reached by the
+   narrated lift / Part 3's scroll, exactly as on desktop. */
+:root[data-device="mobile"] #s02-profile .scene-stage { overflow-y: hidden; scrollbar-width: none; }
+:root[data-device="mobile"] .s02-profile .s02-post__name { font-size: 1rem; }
+:root[data-device="mobile"] .s02-profile .s02-post__time,
+:root[data-device="mobile"] .s02-profile .s02-post__stats { font-size: .875rem; }
+/* 320px phones: grid children may shrink below their min-content width (no sideways overflow). */
+:root[data-device="mobile"] #s02-profile .scene-stage > *,
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile,
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile > * { min-width: 0; max-width: 100%; }
+:root[data-device="mobile"] .s02-profile .s02-post { padding-inline: var(--space-3); }
+:root[data-device="mobile"] .s02-profile .s02-post__bar > * { min-width: 0; }
+:root[data-device="mobile"] .s02-profile .s02-act { padding: 0 .25rem; gap: .35rem; }

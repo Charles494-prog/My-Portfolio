@@ -127,7 +127,9 @@ export default {
         const lift = () => {
             const r = intro.getBoundingClientRect(), vh = window.innerHeight;
             const bottom = r.top + (r.height + 64) * (.3 + .7 * zs); // +64: stats row appears after the lift
-            return Math.round(Math.max(-(r.top - 16), Math.min(0, vh - 96 - bottom)));
+            // Item 93: on a phone the posted comment row must also clear the 64px bottom bar.
+            const pad = ctx.device === 'mobile' ? 170 : 96;
+            return Math.round(Math.max(-(r.top - 16), Math.min(0, vh - pad - bottom)));
         };
         tl.add('zoom', '+=.2')
             .add(director.zoomIn({ by: 4, fov: 2 }), 'zoom')
