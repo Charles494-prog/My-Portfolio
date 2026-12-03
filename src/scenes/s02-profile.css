@@ -37,22 +37,78 @@
 .s02-profile .s02-tabs span { padding-bottom: var(--space-2); }
 .s02-profile .s02-tabs .is-on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--human); }
 
-/* Intro panel (Facebook-like "Intro"): truncated bio -> See more -> typewritten full bio */
-.s02-profile .s02-intro { padding: var(--space-4) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-solid); max-width: 40rem; width: 100%; transform-origin: 30% 30%; }
-.s02-profile .s02-intro__h { margin: 0 0 var(--space-3); font-size: 1.15rem; font-weight: 600; color: var(--ink); }
-.s02-profile .s02-bio { text-align: center; }
-.s02-profile .s02-bio p { margin: 0; color: var(--ink); font-size: clamp(1rem, 2.2vw, 1.15rem); line-height: 1.55; }
-.s02-profile .s02-bio__preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.s02-profile .s02-more { min-height: 44px; padding: 0 var(--space-2); background: none; border: 0; font: inherit; font-weight: 600; color: var(--machine); cursor: pointer; border-radius: 8px; transition: background-color .2s var(--ease-spring); }
-.s02-profile .s02-more:hover, .s02-profile .s02-more.is-hover { background: var(--surface-2); }
-.s02-profile .s02-more:focus-visible { outline: 2px solid var(--machine); outline-offset: 2px; }
-.s02-profile .s02-bio__full { display: none; overflow: hidden; }
-.s02-profile .s02-sign { display: none; margin-top: var(--space-3) !important; font-family: var(--serif); font-style: italic; color: var(--human) !important; }
+/* Item 69: the bio as a Facebook-style post. End state is the default (s03 copies it with inline styles stripped);
+   .is-cut / .is-pending flags hold the opening state while Part 2 narrates. */
+.s02-profile .s02-post { --love: var(--bad); position: relative; padding: var(--space-4) var(--space-4) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow); max-width: 40rem; width: 100%; transform-origin: 30% 30%; text-align: left; }
+.s02-profile .s02-post__head { display: flex; align-items: center; gap: .7rem; }
+.s02-profile .s02-post__av, .s02-profile .s02-visitor { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+.s02-profile .s02-post__av img { width: 100%; height: 100%; object-fit: cover; }
+.s02-profile .s02-visitor { width: 32px; height: 32px; color: var(--muted); }
+.s02-profile .s02-visitor svg { width: 70%; height: 70%; fill: currentColor; translate: 0 8%; }
+.s02-profile .s02-post__who { display: grid; gap: .15rem; min-width: 0; }
+.s02-profile .s02-post__name { font-weight: 600; color: var(--ink); font-size: .98rem; }
+.s02-profile .s02-post__time { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--muted); }
+.s02-profile .s02-post__time svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.s02-profile .s02-bio { margin-top: var(--space-3); }
+.s02-profile .s02-bio p { margin: 0; color: var(--ink); font-size: clamp(1rem, 2.2vw, 1.12rem); line-height: 1.55; }
+.s02-profile .s02-bio__preview { display: none; }
+.s02-profile .s02-more { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0 .35rem; background: none; border: 0; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; border-radius: 8px; transition: background-color .2s var(--ease-spring); }
+.s02-profile .s02-more:hover, .s02-profile .s02-more.is-hover { background: var(--surface-2); text-decoration: underline; }
+.s02-profile .s02-more:focus-visible, .s02-profile .s02-act:focus-visible { outline: 2px solid var(--machine); outline-offset: 2px; }
+.s02-profile .s02-sign { margin-top: var(--space-2) !important; font-family: var(--serif); font-style: italic; color: var(--human) !important; }
 .s02-profile .s02-sign::before { content: "\2014\00a0"; }
-.s02-profile .is-open .s02-bio__preview, .s02-profile .is-open .s02-more { display: none; }
-.s02-profile .is-open .s02-bio__full, .s02-profile .is-open .s02-sign { display: block; }
-.s02-profile .s02-facts { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-2); font-size: .9rem; color: var(--ink-2); }
-.s02-profile .s02-facts li { display: flex; align-items: center; gap: var(--space-2); }
+.s02-profile .s02-bio:not(.is-open) .s02-bio__preview { display: block; }
+.s02-profile .s02-bio:not(.is-open) .s02-bio__full, .s02-profile .s02-bio:not(.is-open) .s02-sign { display: none; }
+
+.s02-profile .s02-post__stats { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; margin-top: var(--space-3); font-size: .85rem; color: var(--muted); }
+.s02-profile .s02-post__count { display: inline-flex; align-items: center; gap: .35rem; }
+.s02-profile .s02-post.is-unloved .s02-post__count, .s02-profile .s02-post.is-pending .s02-post__ccount { visibility: hidden; }
+.s02-profile .s02-post__bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding-top: .25rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+.s02-profile .s02-post__likewrap { position: relative; display: grid; }
+.s02-profile .s02-act { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: 0 .5rem; border: 0; border-radius: 8px; background: none; font: 600 .9rem/1 var(--sans); color: var(--muted); cursor: pointer; transition: background-color .2s var(--ease-spring), color .2s var(--ease-spring); }
+.s02-profile .s02-act svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.s02-profile .s02-act.is-hover { background: var(--surface-2); }
+.s02-profile .s02-act__heart, .s02-profile .s02-act__l--love { display: none; }
+.s02-profile .s02-post:not(.is-unloved) .s02-act--like { color: var(--love); }
+.s02-profile .s02-post:not(.is-unloved) .s02-act__thumb, .s02-profile .s02-post:not(.is-unloved) .s02-act__l--like { display: none; }
+.s02-profile .s02-post:not(.is-unloved) .s02-act__heart { display: block; fill: currentColor; stroke: none; }
+.s02-profile .s02-post:not(.is-unloved) .s02-act__l--love { display: inline; }
+
+/* Reaction picker: a pill above Like; each face springs up in turn (SPRING_POP, see JS). */
+.s02-profile .s02-react { position: absolute; left: 0; bottom: calc(100% + .35rem); z-index: 3; display: flex; gap: .3rem; padding: .35rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); box-shadow: var(--shadow); visibility: hidden; transform-origin: 1.5rem 100%; }
+.s02-profile .s02-rx { --c: #f5c33b; display: grid; place-items: center; width: clamp(2rem, 8vw, 2.6rem); aspect-ratio: 1; border-radius: 50%; background: var(--c); transition: scale .2s var(--ease-spring-pop, ease); }
+.s02-profile .s02-rx svg { width: 62%; height: 62%; fill: #fff; }
+.s02-profile .s02-rx--like { --c: var(--machine); }
+.s02-profile .s02-rx--love { --c: var(--love, var(--bad)); }
+.s02-profile .s02-rx--angry { --c: #e8793a; }
+.s02-profile .s02-rx--face svg, .s02-profile .s02-rx--angry svg { width: 78%; height: 78%; }
+.s02-profile .s02-rx .m { fill: #4a2f0a; }
+.s02-profile .s02-rx .f { fill: none; stroke: #4a2f0a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.s02-profile .s02-rx--face .m[d] { fill: #4a2f0a; }
+.s02-profile .s02-rx.is-hover { scale: 1.3; translate: 0 -4px; }
+.s02-profile .s02-rx--sm { width: 1.2rem; }
+.s02-profile .s02-rx--sm svg { width: 70%; height: 70%; }
+
+/* Comments */
+.s02-profile .s02-comments { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: .5rem; }
+.s02-profile .s02-post.is-pending .s02-comment { display: none; }
+.s02-profile .s02-comment { display: flex; align-items: flex-start; gap: .5rem; }
+.s02-profile .s02-comment__bub { display: grid; gap: .1rem; padding: .5rem .8rem; border-radius: 18px; background: var(--surface-2); font-size: .92rem; color: var(--ink); }
+.s02-profile .s02-comment__who { font-weight: 600; font-size: .82rem; }
+.s02-profile .s02-comment__t { display: inline-flex; align-items: center; gap: .3rem; }
+.s02-profile .s02-lt { display: none; }
+.s02-profile .s02-heart { width: 1.05em; height: 1.05em; fill: var(--love); }
+.s02-profile .s02-comment.is-raw .s02-lt { display: inline; }
+.s02-profile .s02-comment.is-raw .s02-heart { display: none; }
+.s02-profile .s02-compose { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+.s02-profile .s02-compose__f { flex: 1; display: flex; align-items: center; min-height: 40px; padding: 0 .9rem; border-radius: 999px; background: var(--surface-2); font-size: .92rem; color: var(--ink); min-width: 0; }
+.s02-profile .s02-compose__ph { color: var(--muted); }
+.s02-profile .s02-compose__t:not(:empty) { white-space: pre; }
+.s02-profile .s02-compose.is-typing .s02-compose__ph { display: none; }
+.s02-profile .s02-compose__caret { display: none; width: 1.5px; height: 1.1em; margin-left: 1px; background: var(--ink); }
+.s02-profile .s02-compose.is-typing .s02-compose__caret { display: inline-block; }
+.s02-profile .s02-compose.is-focus .s02-compose__f { box-shadow: inset 0 0 0 1.5px var(--machine); }
+@media (prefers-reduced-motion: reduce) { .s02-profile .s02-rx { transition: none; } }
 
 @media (max-width: 767px) {
     .s02-profile { gap: var(--space-4); }

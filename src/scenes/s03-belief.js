@@ -40,6 +40,9 @@ export default {
             c.querySelectorAll('.s02-chat, .s02-skel, h2').forEach((n) => n.remove());
             [c, ...c.querySelectorAll('*')].forEach((n) => { n.removeAttribute('id'); n.removeAttribute('style'); n.removeAttribute('aria-labelledby'); n.removeAttribute('aria-controls'); });
             c.querySelector('.s02-bio')?.classList.add('is-open');
+            c.querySelector('.s02-post')?.classList.remove('is-unloved', 'is-pending');
+            c.querySelectorAll('.s02-comment, .s02-compose, .s02-act').forEach((n) => n.classList.remove('is-raw', 'is-typing', 'is-focus', 'is-hover'));
+            c.querySelectorAll('.s02-compose__t').forEach((n) => { n.textContent = ''; });
             host.append(c);
         }
         const avatar = host.querySelector('.s02-avatar');

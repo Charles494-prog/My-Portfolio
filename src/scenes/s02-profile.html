@@ -77,17 +77,52 @@
         <div class="s02-tabs" aria-hidden="true"><span class="is-on">About</span><span>Posts</span><span>Work</span></div>
     </article>
 
-    <section class="s02-intro" aria-labelledby="s02-intro-h">
-        <h3 class="s02-intro__h" id="s02-intro-h">Bio</h3>
+    <!-- Item 69: the bio is a Facebook-style post on the profile (See more -> Love reaction -> comment). -->
+    <article class="s02-intro s02-post" aria-labelledby="s02-post-by">
+        <header class="s02-post__head">
+            <span class="s02-post__av"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
+            <span class="s02-post__who">
+                <span class="s02-post__name" id="s02-post-by">Charles Andrei Galvan</span>
+                <span class="s02-post__time">Just now <span aria-hidden="true">&middot;</span> <svg viewBox="0 0 24 24" role="img" aria-label="Public"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg></span>
+            </span>
+        </header>
         <div class="s02-bio">
-            <p class="s02-bio__preview" aria-hidden="true">I don’t believe machines will replace people. I believe they are the most reliable…</p>
-            <button type="button" class="s02-more" tabindex="-1" data-narrated aria-expanded="false" aria-controls="s02-bio-full">See more…</button>
+            <p class="s02-bio__preview" aria-hidden="true">I don’t believe machines will replace people. I believe they are the most reliable… <button type="button" class="s02-more" tabindex="-1" data-narrated aria-expanded="false" aria-controls="s02-bio-full">See more</button></p>
             <p class="s02-bio__full" id="s02-bio-full"><span class="s02-bio__text">I don’t believe machines will replace people. I believe they are the most reliable tools we have ever had. So I give them the repetitive work, the counting and checking and copying, and give people their time back for the work that really matters.</span></p>
             <p class="s02-sign">Charles</p>
         </div>
-        <ul class="s02-facts">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>Software, networks and live broadcast</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>Studied BS Information Technology</li>
-        </ul>
-    </section>
+        <div class="s02-post__stats">
+            <span class="s02-post__count"><span class="s02-rx s02-rx--love s02-rx--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/></svg></span><span class="s02-post__n">1</span><span class="sr-only"> Love reaction</span></span>
+            <span class="s02-post__ccount">1 comment</span>
+        </div>
+        <div class="s02-post__bar">
+            <span class="s02-post__likewrap">
+                <span class="s02-react" aria-hidden="true">
+                    <span class="s02-rx s02-rx--like" title="Like"><svg viewBox="0 0 24 24"><path d="M8 11v8H5.5v-8zM10 19h6.2a2 2 0 0 0 2-1.6l1-4.6A1.6 1.6 0 0 0 17.6 11H14l.6-3.2a1.5 1.5 0 0 0-2.8-1L10 10.6z"/></svg></span>
+                    <span class="s02-rx s02-rx--love" title="Love"><svg viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/></svg></span>
+                    <span class="s02-rx s02-rx--face" title="Haha"><svg viewBox="0 0 24 24"><path class="f" d="M8 9.5l2 1-2 1M16 9.5l-2 1 2 1"/><path class="m" d="M7.5 14h9a4.5 4.5 0 0 1-9 0z"/></svg></span>
+                    <span class="s02-rx s02-rx--face" title="Wow"><svg viewBox="0 0 24 24"><circle class="m" cx="9" cy="10" r="1.2"/><circle class="m" cx="15" cy="10" r="1.2"/><ellipse class="m" cx="12" cy="15.5" rx="2" ry="2.6"/></svg></span>
+                    <span class="s02-rx s02-rx--face" title="Sad"><svg viewBox="0 0 24 24"><circle class="m" cx="9" cy="10.5" r="1.2"/><circle class="m" cx="15" cy="10.5" r="1.2"/><path class="f" d="M9 16.5c1.8-1.6 4.2-1.6 6 0"/></svg></span>
+                    <span class="s02-rx s02-rx--angry" title="Angry"><svg viewBox="0 0 24 24"><path class="f" d="M7.5 8.5l3 1.5M16.5 8.5l-3 1.5"/><circle class="m" cx="9.5" cy="11.5" r="1.1"/><circle class="m" cx="14.5" cy="11.5" r="1.1"/><path class="f" d="M9.5 16.5c1.6-1 3.4-1 5 0"/></svg></span>
+                </span>
+                <button type="button" class="s02-act s02-act--like" tabindex="-1" data-narrated aria-pressed="false">
+                    <svg class="s02-act__thumb" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v8H4v-8zM7 19h9.2a2 2 0 0 0 2-1.6l1.1-5A1.8 1.8 0 0 0 17.5 10H14l.7-3.4a1.6 1.6 0 0 0-3-1L7 11"/></svg>
+                    <svg class="s02-act__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/></svg>
+                    <span class="s02-act__l s02-act__l--like">Like</span><span class="s02-act__l s02-act__l--love">Love</span>
+                </button>
+            </span>
+            <button type="button" class="s02-act s02-act--comment" tabindex="-1" data-narrated><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg>Comment</button>
+            <span class="s02-act" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .6-6 3.6-10 10-11z"/></svg>Share</span>
+        </div>
+        <ol class="s02-comments">
+            <li class="s02-comment">
+                <span class="s02-visitor" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0z"/></svg></span>
+                <span class="s02-comment__bub"><span class="s02-comment__who">You</span><span class="s02-comment__t">Awesome! <span class="s02-lt">&lt;3</span><svg class="s02-heart" viewBox="0 0 24 24" role="img" aria-label="heart"><path d="M12 20s-8-4.8-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/></svg></span></span>
+            </li>
+        </ol>
+        <div class="s02-compose" aria-hidden="true">
+            <span class="s02-visitor"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0z"/></svg></span>
+            <span class="s02-compose__f"><span class="s02-compose__ph">Write a comment…</span><span class="s02-compose__t"></span><i class="s02-compose__caret"></i></span>
+        </div>
+    </article>
 </div>

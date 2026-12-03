@@ -20,7 +20,7 @@ export default {
     mount(ctx) {
         const { gsap, director, cursor, stage, isMobile, isStatic } = ctx;
         const $ = (s) => stage.querySelector(s);
-        const $$ = (s) => [...stage.querySelectorAll(s)];
+        const $$ = (s, root = stage) => [...root.querySelectorAll(s)];
 
         const chat = $('.s02-chat');
         const chatWin = $('.s02-chat__win');
@@ -38,12 +38,29 @@ export default {
         const more = $('.s02-more');
         const fullP = $('.s02-bio__full');
         const sign = $('.s02-sign');
+        const post = $('.s02-post');
+        const like = $('.s02-act--like');
+        const picker = $('.s02-react');
+        const faces = $$('.s02-rx', picker) ;
+        const love = $('.s02-react .s02-rx--love');
+        const stats = $('.s02-post__count');
+        const commentBtn = $('.s02-act--comment');
+        const compose = $('.s02-compose');
+        const field = $('.s02-compose__f');
+        const typed = $('.s02-compose__t');
+        const comment = $('.s02-comment');
+        const MSG = 'Awesome! <3';
         // Item 23: the opening chat copy matches Part 1's end exactly (same greeting + timestamp text).
         const h = new Date().getHours();
         $('.s02-chat .s01-greet').textContent = h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
         $('.s02-chat .s01-time__t').textContent = `Today ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
         // Item 27: bio stays truncated (no signature) until See more is clicked; then the rest simply expands.
         const setOpen = (on) => { bio.classList.toggle('is-open', on); more.setAttribute('aria-expanded', String(on)); };
+        // Item 69: Love reaction + posted comment are flags on the post; the CSS default is the end state.
+        const setLoved = (on) => { post.classList.toggle('is-unloved', !on); like.setAttribute('aria-pressed', String(on)); };
+        const setPosted = (on) => { post.classList.toggle('is-pending', !on); };
+        const type = { n: 0 };
+        const showTyped = () => { const n = Math.round(type.n); typed.textContent = MSG.slice(0, n); compose.classList.toggle('is-typing', n > 0); };
         const IO = MOVE;
         const F = { immediateRender: false };
 
@@ -53,6 +70,7 @@ export default {
             gsap.set(skel, { autoAlpha: 0 });
             gsap.set([card, intro], { autoAlpha: 0 });
             setOpen(false);
+            setLoved(false); setPosted(false);
         }
 
         // Round 7 item 47: the menu is a CHILD of Charles's last message row (position:absolute against that row,
@@ -104,10 +122,16 @@ export default {
 
         // Beat 3: snappy zoom + pan onto the Intro (camera + matching DOM), cursor clicks See more, the rest expands.
         const zx = isMobile ? 0 : 4, zs = isMobile ? 1.04 : 1.12;
+        // Item 69: the post is tall; lift it while zoomed so the action bar and comment box stay above the controls.
+        const lift = () => {
+            const r = intro.getBoundingClientRect(), vh = window.innerHeight;
+            const bottom = r.top + r.height * (.3 + .7 * zs);
+            return Math.round(Math.max(-(r.top - 16), Math.min(0, vh - 96 - bottom)));
+        };
         tl.add('zoom', '+=.2')
             .add(director.zoomIn({ by: 4, fov: 2 }), 'zoom')
             .fromTo(card, { autoAlpha: 1, y: 0 }, { autoAlpha: .35, y: isMobile ? -10 : -20, duration: DUR.camera, ease: IO, ...F }, 'zoom')
-            .fromTo(intro, { scale: 1, xPercent: 0 }, { scale: zs, xPercent: zx, duration: DUR.camera, ease: IO, ...F }, 'zoom')
+            .fromTo(intro, { scale: 1, xPercent: 0, y: 0 }, { scale: zs, xPercent: zx, y: lift, duration: DUR.camera, ease: IO, ...F }, 'zoom')
             .add(director.panRight({ by: 2.5, duration: DUR.camera }), 'zoom+=.6')
             .fromTo(intro, { xPercent: zx }, { xPercent: zx - (isMobile ? 0 : 6), duration: DUR.camera, ease: IO, ...F }, 'zoom+=.6')
             .add(cursor.enter(more, { from: 'right' }), 'zoom+=.8')
@@ -116,21 +140,52 @@ export default {
             .add(cursor.click({ onClick: (f) => { more.classList.remove('is-hover'); setOpen(f); } }))
             .add('expand')
             .fromTo([fullP, sign], { ...fromOrigin({ y: 8, scale: .98 }), transformOrigin: '0% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, stagger: .1, ease: SPRING, ...F }, 'expand')
-            .add(cursor.exit({ to: 'right' }), 'expand+=.2');
+            .add(cursor.hover({ hold: .1 }), 'expand+=.1');
+
+        // Beat 3b (item 69): hover Like -> reaction picker springs up face by face -> click Love.
+        const hv = (el) => cursor.signal((f) => el.classList.toggle('is-hover', f));
+        tl.add('react', '+=.9')
+            .add(cursor.moveTo(like, { duration: .6 }), 'react')
+            .add(hv(like), '>')
+            .add('pick', '+=.35')
+            .fromTo(picker, { autoAlpha: 0, scale: .6, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.fast, ease: SPRING_POP, ...F }, 'pick')
+            .fromTo(faces, { autoAlpha: 0, scale: .3, y: 10 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.base, stagger: STAGGER, ease: SPRING_POP, ...F }, 'pick+=.05')
+            .add(cursor.signal((f) => like.classList.toggle('is-hover', !f)), 'pick+=.5')
+            .add(cursor.moveTo(love, { duration: .45 }), 'pick+=.5')
+            .add(hv(love), '>')
+            .add(cursor.click({ onClick: (f) => { setLoved(f); love.classList.toggle('is-hover', !f); } }), '>+=.25')
+            .add('loved')
+            .fromTo(picker, { autoAlpha: 1 }, { autoAlpha: 0, scale: .8, y: 6, duration: DUR.micro, ease: EXIT, ...F }, 'loved')
+            .fromTo(like, { scale: 1 }, { scale: 1.12, duration: DUR.micro, yoyo: true, repeat: 1, ease: SPRING_POP, ...F }, 'loved')
+            .fromTo(stats, { autoAlpha: 0, scale: .6 }, { autoAlpha: 1, scale: 1, duration: DUR.base, ease: SPRING_POP, ...F }, 'loved+=.1');
+
+        // Beat 3c: click Comment -> "Awesome! <3" types in -> posts; the "<3" turns into a heart, Messenger-style.
+        tl.add(cursor.moveTo(commentBtn, { duration: .5 }), '+=.4')
+            .add(hv(commentBtn), '>')
+            .add(cursor.click({ onClick: (f) => { commentBtn.classList.remove('is-hover'); compose.classList.toggle('is-focus', f); } }), '>+=.15')
+            .add(cursor.moveTo(field, { duration: .4 }))
+            .add('type')
+            .fromTo(type, { n: 0 }, { n: MSG.length, duration: MSG.length * .07, ease: 'none', onUpdate: showTyped, ...F }, 'type')
+            .add(cursor.signal((f) => { setPosted(f); comment.classList.toggle('is-raw', f); compose.classList.toggle('is-focus', !f); typed.textContent = f ? '' : MSG; compose.classList.toggle('is-typing', !f); }), '+=.35')
+            .add('posted')
+            .fromTo(comment, { autoAlpha: 0, y: 8, scale: .96, transformOrigin: '0% 0%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, ...F }, 'posted')
+            .add(cursor.signal((f) => comment.classList.toggle('is-raw', !f)), 'posted+=.6')
+            .add(cursor.exit({ to: 'right' }), 'posted+=.3');
 
         // Beat 4: hold to read, then zoom back out.
-        tl.add(director.zoomOut({ by: 2 }), '+=1.6')
+        tl.add(director.zoomOut({ by: 2 }), '+=1.2')
             .fromTo(card, { autoAlpha: .35 }, { autoAlpha: 1, duration: DUR.camera, ease: IO, ...F }, '<')
-            .fromTo(intro, { scale: zs }, { scale: 1, xPercent: 0, duration: DUR.camera, ease: IO, ...F }, '<')
+            .fromTo(intro, { scale: zs }, { scale: 1, xPercent: 0, y: 0, duration: DUR.camera, ease: IO, ...F }, '<')
             .to({}, { duration: .4 });
 
         return {
             timeline: tl,
             onEnter({ from, direction }) { if (direction > 0) align(from); },
             static() {
-                gsap.set([card, intro, avatar, tabs, sign, fullP, ...idText], { clearProps: 'all' });
+                gsap.set([card, intro, avatar, tabs, sign, fullP, picker, stats, comment, like, ...faces, ...idText], { clearProps: 'all' });
                 gsap.set(cover, { clearProps: 'clipPath' });
-                setOpen(true);
+                setOpen(true); setLoved(true); setPosted(true);
+                typed.textContent = ''; compose.classList.remove('is-typing', 'is-focus');
                 gsap.set(skel, { display: 'none' });
                 gsap.set(chat, { display: 'none' });
             },
