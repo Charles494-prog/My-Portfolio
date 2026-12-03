@@ -56,3 +56,6 @@
 .is-static .s11b-term__body { overflow: visible; }
 /* wide screens: terminal sits left so the banner lands beside it, not on its text */
 @media (min-width: 1100px) { .s11b-term { justify-self: start; margin-left: 4%; } }
+
+/* Terminal stays dark in both themes (dark mode made var(--ink) light). */
+.s11b-term { --ink: #0d1117; --bg: #e6edf3; }
