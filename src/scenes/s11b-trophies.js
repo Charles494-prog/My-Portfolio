@@ -51,6 +51,8 @@ export default {
         const banner = $('.s11b-banner');
         const cmds = $$('.s11b-cmd');
         const full = cmds.map((c) => c.textContent);
+        // Gag (user): sudo asks for a password and it is typed in plain sight.
+        const pw = $('.s11b-pw'); const pwFull = pw?.textContent ?? ''; const pwLine = pw?.closest('.s11b-ln');
         const lines = $$('.s11b-term__body > *');
         const barFill = $('.s11b-bar__track b');
         const fr = { immediateRender: false };
@@ -60,6 +62,7 @@ export default {
 
         if (!isStatic) {
             cmds.forEach((c) => { c.textContent = ''; });
+            if (pw) pw.textContent = '';
             gsap.set(term, { autoAlpha: 0, scale: .9, y: 40 });
             gsap.set(lines, { autoAlpha: 0 });
             gsap.set(banner, { autoAlpha: 0, x: 40 });
@@ -80,7 +83,8 @@ export default {
         const lineOf = (el) => el.closest('.s11b-ln');
         const [ssh, pac, run] = cmds.map(lineOf);
         const afterSsh = lines.slice(lines.indexOf(ssh) + 1, lines.indexOf(pac));
-        const afterPac = lines.slice(lines.indexOf(pac) + 1, lines.indexOf(run));
+        const afterPac = lines.slice(lines.indexOf(pac) + 1, lines.indexOf(run)).filter((l) => l !== pwLine);
+        const typePw = () => { const p = { n: 0 }; return gsap.fromTo(p, { n: 0 }, { n: pwFull.length, duration: .9, ease: 'none', ...fr, onUpdate: () => { if (pw) pw.textContent = pwFull.slice(0, Math.round(p.n)); toBottom(); } }); };
         const afterRun = lines.slice(lines.indexOf(run) + 1);
 
         const tl = gsap.timeline({ defaults: { ease: io } });
@@ -103,7 +107,9 @@ export default {
 
         // 3. ssh, install, run.
         tl.add(show(ssh, 0)).add(type(0, .7)).add(show(afterSsh), '+=.2')
-            .add(show(pac, 0), '+=.25').add(type(1, 1)).add(show(afterPac.slice(0, -1), .18), '+=.15')
+            .add(show(pac, 0), '+=.25').add(type(1, 1))
+            .add(show(pwLine ? [pwLine] : [], 0), '+=.15').add(typePw(), '+=.25')
+            .add(show(afterPac.slice(0, -1), .18), '+=.3')
             .add(show(afterPac.slice(-1), 0))
             .fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: .7, ease: SPRING_SOFT, ...fr })
             .add(show(run, 0), '+=.25').add(type(2, .5))
@@ -123,6 +129,7 @@ export default {
             timeline: tl,
             static() {
                 cmds.forEach((c, i) => { c.textContent = full[i]; });
+                if (pw) pw.textContent = pwFull;
                 gsap.set([term, ...lines, banner, barFill, ...afterRun[0].children], { clearProps: 'opacity,visibility,transform' });
                 gsap.set(tools, { autoAlpha: 0 });
                 menuApp.textContent = 'Terminal';

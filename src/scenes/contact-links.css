@@ -31,7 +31,7 @@
 .cl-links:active { transform: scale(.98); }
 .cl-links:focus-visible { outline: 2px solid var(--ring, var(--ink)); outline-offset: 2px; }
 .cl-links__top { display: flex; align-items: center; gap: .65rem; min-width: 0; }
-.cl-links__pic { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.cl-links .cl-links__pic { width: 40px !important; height: 40px !important; max-width: none; border-radius: 50%; object-fit: cover; flex: none; }
 .cl-links__text { display: grid; gap: .1rem; min-width: 0; line-height: 1.25; }
 .cl-links__title { font-weight: 600; }
 .cl-links__sub { font-size: .78rem; color: var(--muted); }
