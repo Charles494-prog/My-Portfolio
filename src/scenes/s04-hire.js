@@ -29,6 +29,11 @@ export default {
         const parts = $$('.s04-news__mast, .s04-news__kicker, .s04-news__deck, .s04-news__more, .s04-news__side, .s04-ink');
         const typed = $$('.s04-type');
         const fr = { immediateRender: false };
+        // Item 77: visitor buttons. "Read the answer" = > at the headline stop; "with receipts" = > to Part 5.
+        const more = $('.s04-news__more'), receipts = $('.s04-ed__last');
+        const go = () => ctx.next?.();
+        more.addEventListener('click', go);
+        receipts.addEventListener('click', go);
 
         // ---- Typewriter: the real DOM text is the source; JS only shows a prefix of it while typing. ----
         const full = typed.map((el) => el.textContent);
@@ -159,7 +164,7 @@ export default {
             },
             onActive(on) { if (!on) soundOff(); },
             onLeave() { soundOff(); },
-            dispose() { soundOff(); ghost.remove(); },
+            dispose() { soundOff(); ghost.remove(); more.removeEventListener('click', go); receipts.removeEventListener('click', go); },
             static() {
                 soundOff();
                 ghost.replaceChildren();

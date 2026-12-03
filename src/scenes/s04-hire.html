@@ -35,7 +35,7 @@
                             <h2 class="scene-title s04-news__head" id="s04-hire-title"><span class="s04-mark">Why Should We Hire You?</span></h2>
                             <svg class="s04-ink" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 15c60-7 130-9 200-6s120 4 188-3" pathLength="1"/><path d="M40 20c80-5 170-6 300-2" pathLength="1"/></svg>
                             <p class="s04-news__deck">Recruiters ask the one question every candidate expects. One developer answers it on the Opinion page.</p>
-                            <p class="s04-news__more">Read the answer in Opinion &darr;</p>
+                            <button type="button" class="s04-news__more" data-visitor>Read the answer in Opinion <span aria-hidden="true">&darr;</span></button>
                         </article>
                         <div class="s04-news__side s04-news__side--r" aria-hidden="true">
                             <div class="s04-news__ad"><b>Now hiring</b><span>Ask the right question</span></div>
@@ -47,13 +47,38 @@
                 </section>
                 <!-- Opinion page: the editorial starts blank; Charles's answer is typed in (end state = full text). -->
                 <article class="s04-page s04-article" aria-labelledby="s04-hire-reply">
-                    <header class="s04-article__folio"><span>The Hiring Times</span><span>Opinion &middot; Editorial</span></header>
-                    <p class="s04-article__ask"><span>Reader question</span> Why should we hire you?</p>
-                    <div class="s04-ed">
-                        <p class="s04-ed__by s04-type">Charles Andrei Galvan responded:</p>
-                        <h3 class="s04-article__head s04-type" id="s04-hire-reply">I’m glad you asked...</h3>
-                        <p class="s04-ed__body s04-type">Every candidate says they work hard. I would rather show you the work, one receipt at a time, starting with a records office that used to lose a month to paperwork.</p>
-                        <p class="s04-ed__last s04-type">Let me show you, with receipts.</p>
+                    <header class="s04-article__folio"><span>The Hiring Times</span><span>Opinion &middot; Editorial</span><span>Page A14</span></header>
+                    <div class="s04-op">
+                        <div class="s04-op__col s04-op__col--l" aria-hidden="true">
+                            <article><h4>Letters: the commute</h4><p>Sir, the 6:40 train has been late four mornings this week. Some of us have shifts to keep. &mdash; R. Santos, Pasig</p></article>
+                            <article><h4>On résumés</h4><p>A list of duties tells me what you were assigned, not what you changed. Show me the before and after.</p></article>
+                            <span class="s04-news__photo"></span>
+                            <p class="s04-op__cap">Applicants queue outside a job fair in Quezon City.</p>
+                            <article><h4>Rain and the road</h4><p>Every year the same street floods, and every year the same promise is made. Drainage is not a slogan.</p></article>
+                            <article><h4>Small shops, big rent</h4><p>The sari-sari store on the corner pays more for its space than ever. Who is the city for?</p></article>
+                        </div>
+                        <div class="s04-op__main">
+                            <p class="s04-article__ask"><span>Reader question</span> Why should we hire you?</p>
+                            <div class="s04-ed">
+                                <p class="s04-ed__by s04-type">Charles Andrei Galvan responded:</p>
+                                <h3 class="s04-article__head s04-type" id="s04-hire-reply">I’m glad you asked...</h3>
+                                <p class="s04-ed__body s04-type">Every candidate says they work hard. I would rather show you the work, one receipt at a time, starting with a records office that used to lose a month to paperwork.</p>
+                                <button type="button" class="s04-ed__last s04-type" data-visitor>Let me show you, with receipts.</button>
+                            </div>
+                        </div>
+                        <div class="s04-op__col s04-op__col--r" aria-hidden="true">
+                            <div class="s04-news__ad"><b>Typewriters</b><span>Repaired while you wait. Ribbons in stock.</span></div>
+                            <article><h4>Column: the interview</h4><p>Ten minutes, three questions, one decision. We ask candidates to be honest; are we?</p></article>
+                            <article><h4>Cartoon of the day</h4><p>&ldquo;We need five years of experience in a tool released last year.&rdquo;</p></article>
+                            <span class="s04-news__photo s04-news__photo--sm"></span>
+                            <div class="s04-news__ad s04-news__ad--class"><b>Classifieds</b><span>Wanted: bookkeeper, Binondo. Lost: umbrella, blue, LRT-2. For sale: bicycle, barely used.</span></div>
+                            <article><h4>Weather</h4><p>Clear in the morning, thunderstorms by four. Bring the umbrella you lost.</p></article>
+                        </div>
+                        <div class="s04-op__foot" aria-hidden="true">
+                            <span><b>Obituary.</b> The fax machine, 1987&ndash;2026, survived by three printers.</span>
+                            <span><b>Corrections.</b> Yesterday's crossword had two answers for 14-down.</span>
+                            <span><b>Tides.</b> High 9:12 AM, low 3:40 PM.</span>
+                        </div>
                     </div>
                 </article>
             </div>

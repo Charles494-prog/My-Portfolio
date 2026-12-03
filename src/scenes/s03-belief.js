@@ -165,6 +165,7 @@ export default {
         return {
             timeline: tl,
             steps: ['human', 'humanEnd'],
+            autoNext: true, // item 76: the cursor clicks the shared post -> Part 4 opens by itself
             onEnter({ from, direction } = {}) { if (direction > 0) align(from); },
             static() {
                 seen(true); press(true);

@@ -119,6 +119,8 @@ SCENES.forEach((mod, i) => {
         isMobile, reducedMotion, isStatic,
         quality: isMobile ? 'low' : 'high',
         onFrame(fn) { hooks.add(fn); return () => hooks.delete(fn); },
+        /** Same as pressing > (for visitor buttons inside a scene, e.g. s04 "Read the answer"). */
+        next: () => next(),
         /** Previous part's end state while entering forward (null otherwise). See SCENE-CONTRACT "Continuity". */
         get handoff() { return lastFrom && mounted[current]?.mod.id === mod.id ? handoffInfo(lastFrom) : null; },
         /** The part before this one in story order (its <section>), for replicas built at mount time. */
@@ -280,6 +282,19 @@ function updateControls() {
 
 function finished() { busy = false; updateControls(); }
 
+// Item 76: a scene returning `autoNext: true` moves on by itself once it has PLAYED (forward) to its end.
+let autoTimer = null;
+function reachedEnd(m) {
+    finished();
+    if (!m.result.autoNext || isScrub(m)) return;
+    autoTimer?.kill();
+    autoTimer = gsap.delayedCall(AUTO_NEXT_BEAT, () => {
+        autoTimer = null;
+        if (mounted[current] === m && !busy && m.timeline.progress() >= 1) next();
+    });
+}
+const AUTO_NEXT_BEAT = .35;
+
 /** Play the current scene from where it is to its next stop (a step or the end). */
 function playSegment() {
     const m = mounted[current];
@@ -296,7 +311,7 @@ function playSegment() {
         gsap.ticker.add(check);
         m.stopCheck = check;
     } else {
-        tl.eventCallback('onComplete', finished).play();
+        tl.eventCallback('onComplete', () => reachedEnd(m)).play();
     }
 }
 function clearStopCheck(m) { if (m?.stopCheck) { gsap.ticker.remove(m.stopCheck); m.stopCheck = null; } }
@@ -310,7 +325,7 @@ function finishNow() {
     clearStopCheck(m);
     const at = stepIdx > 0 && stepIdx <= stops.length && m.timeline.time() < stops[stepIdx - 1] ? stops[stepIdx - 1] : null;
     if (at != null) { m.timeline.removePause(at); m.timeline.pause(at); }
-    else m.timeline.progress(1).pause();
+    else { m.timeline.progress(1).pause(); reachedEnd(m); return; }
     finished();
 }
 
@@ -333,6 +348,7 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     if (current < 0) hideIntro();
 
     if (handoff) { handoff.kill(); handoff = null; }
+    autoTimer?.kill(); autoTimer = null;
     if (scrubTween) { scrubTween.kill(); scrubTween = null; }
     clearStopCheck(from);
     if (from) {
