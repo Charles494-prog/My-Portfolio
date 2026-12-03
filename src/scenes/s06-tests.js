@@ -30,8 +30,14 @@ export default {
 
         // ---------- 3D: the wall of 500 tiles ----------
         const wall = new THREE.Group();
-        wall.position.set(isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 0);
-        wall.scale.setScalar(isMobile ? .5 : .78);
+        // Item 93 (mobile device): fit the wall inside the band between the top toggles and the copy, portrait-wide.
+        const phone = ctx.device === 'mobile';
+        const visH = 2 * 16 * Math.tan((40 / 2) * Math.PI / 180);
+        const visW = visH * (innerWidth / Math.max(1, innerHeight));
+        const wallS = phone ? Math.min(.36, (visW * .78) / (COLS * STEP)) : (isMobile ? .5 : .78);
+        const wallY = phone ? visH * .235 : (isMobile ? 2.6 : 0);
+        wall.position.set(isMobile ? 0 : 3.6, wallY, 0);
+        wall.scale.setScalar(wallS);
         scene.add(wall);
 
         const tileGeo = new THREE.BoxGeometry(STEP * .82, STEP * .82, .12);
@@ -150,8 +156,8 @@ export default {
         gsap.set(wall.scale, { x: .001, y: .001, z: .001 });
         showPct();
 
-        const close = { position: [isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 5], target: [isMobile ? 0 : 3.6, isMobile ? 2.6 : 0, 0], fov: 40 };
-        const ws = isMobile ? .5 : .78;
+        const close = { position: [isMobile ? 0 : 3.6, wallY, 5], target: [isMobile ? 0 : 3.6, wallY, 0], fov: 40 };
+        const ws = wallS;
         const tl = gsap.timeline();
         tl.set([...heading, count, meter, line], { autoAlpha: 0 }, 0); // hidden on every play, even after a static render
         const rep = createReplica(ctx, 's06-replica');

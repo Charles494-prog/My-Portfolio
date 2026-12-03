@@ -117,7 +117,7 @@ export default {
             const y = b.height ? (h.top + b.bottom) / 2 : h.top + h.height / 2;
             return `${((h.left + h.width / 2 - n.left) / n.width) * 100}% ${((y - n.top) / n.height) * 100}%`;
         };
-        const Z = isMobile ? 1.12 : 1.38;
+        const Z = ctx.device === 'mobile' ? 1.04 : (isMobile ? 1.12 : 1.38); // item 93: phone zoom stays inside the column
 
         const tl = gsap.timeline();
         // Beat 0 (progress 0): Part 3's end, exactly. The browser is closed, the site on its front page, nothing typed.

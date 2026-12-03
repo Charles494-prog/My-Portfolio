@@ -144,3 +144,10 @@
 /* item 89: real traffic lights before the tabs */
 .s04-hire .s04-lights { position: static; translate: none; align-self: center; display: flex; gap: 7px; flex: none; margin: 0 .5rem .35rem .15rem; }
 .s04-hire .s04-lights > i { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; }
+
+/* Item 93: phone layout (device = mobile only). The tab clears the top toggles and sits on the bottom bar;
+   no mid-edge arrows on phones, so the editorial column takes the full width. */
+:root[data-device="mobile"] .s04-hire .s04-browser { inset: 3.5rem .5rem calc(var(--controls-h) + .5rem); }
+:root[data-device="mobile"] .s04-hire .s04-ed { padding-inline: 1.25rem; }
+:root[data-device="mobile"] .s04-hire .s04-ed__body { font-size: 1.0625rem; }
+:root[data-device="mobile"] .s04-hire .s04-tab { flex-basis: 9rem; }

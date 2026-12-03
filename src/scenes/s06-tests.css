@@ -151,3 +151,13 @@
 .s06-tests .s06-done__sub { margin: 0; font-family: var(--sans, inherit); font-size: var(--fs-small); color: var(--ink-2); }
 .s06-tests .s06-win__finish, .s06-tests .s06-boot.is-done .s06-win__next, .s06-tests .s06-boot.is-done .s06-win__cancel { display: none; }
 .s06-tests .s06-boot.is-done .s06-win__finish { display: inline-block; }
+
+/* Item 93: phone layout (device = mobile only). Wizard clears the 64px bottom bar; copy sits under the 3D wall. */
+:root[data-device="mobile"] .s06-tests .s06-boot { position: fixed; align-items: end; padding: var(--space-3) var(--space-3) calc(var(--controls-h) + var(--space-3)); }
+:root[data-device="mobile"] .s06-tests .s06-win__bar,
+:root[data-device="mobile"] .s06-tests .s06-boot__label,
+:root[data-device="mobile"] .s06-tests .s06-boot__status { font-size: 1rem; }
+:root[data-device="mobile"] .s06-tests .s06-log__row { font-size: .9375rem; }
+:root[data-device="mobile"] .s06-tests .s06-copy { align-self: end; padding-bottom: var(--space-3); }
+:root[data-device="mobile"] .s06-tests .s06-copy p { font-size: max(1rem, var(--fs-body, 1rem)); }
+:root[data-device="mobile"] .s06-tests { min-height: calc(100svh - var(--controls-h) - 4.5rem); align-items: end; }
