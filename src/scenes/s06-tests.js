@@ -121,15 +121,23 @@ export default {
         const allLines = [...stage.querySelectorAll('.s06-ln')];
         const errLines = rows.map((_, k) => stage.querySelector(`.s06-ln[data-err="${k}"]`));
         const lineIdx = errLines.map((l) => allLines.indexOf(l));
+        // Round 13 item 79: after the green fix, the line settles back to normal text.
+        const settled = rows.map(() => ({ s: 0 }));
+        const KEEP = 3; // wizard log shows only the latest rows, so none is ever clipped
         const showFixed = () => {
             let n = 0;
+            const seenRows = [];
             rows.forEach((r, k) => {
                 const on = fixed[k].f >= .5;
-                const seen = Number(gsap.getProperty(r, 'autoAlpha')) > .5;
+                const done = settled[k].s >= .5;
+                const seen = Number(gsap.getProperty(r, 'autoAlpha')) > .01;
+                if (seen) seenRows.push(r);
                 r.classList.toggle('is-fixed', on); n += on;
                 errLines[k]?.classList.toggle('is-bad', seen && !on);
-                errLines[k]?.classList.toggle('is-ok', on);
+                errLines[k]?.classList.toggle('is-ok', on && !done);
+                errLines[k]?.classList.toggle('is-done', done);
             });
+            rows.forEach((r) => { const i = seenRows.indexOf(r); r.classList.toggle('is-old', i < 0 || i < seenRows.length - KEEP); });
             fixedEl.textContent = String(n);
         };
 
@@ -152,7 +160,7 @@ export default {
         let prev = 0;
         rows.forEach((row, k) => {
             const at = Number(row.dataset.at);
-            tl.add(loadTo(prev, at, Math.max(.2, (at - prev) * .03)), k === 0 ? '<' : '>');
+            tl.add(loadTo(prev, at, Math.max(.2, (at - prev) * .03)), k === 0 ? '<' : `fix${k - 1}+=.05`);
             const lbl = `err${k}`;
             tl.add(lbl).fromTo(row, { autoAlpha: 0, x: -8, scale: .98, transformOrigin: '0% 50%' }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.micro, ease: SPRING, onUpdate: showFixed, ...F }, lbl)
                 .fromTo(codeCol, { '--row': k ? lineIdx[k - 1] : 0 }, { '--row': lineIdx[k], duration: DUR.base, ease: MOVE, ...F }, lbl);
@@ -165,11 +173,12 @@ export default {
             } else {
                 tl.to({}, { duration: Math.max(.12, .45 - k * .05) });
             }
-            tl.fromTo(fixed[k], { f: 0 }, { f: 1, duration: .05, ease: 'none', onUpdate: showFixed, ...F });
-            if (k === 1) tl.add(cursor.exit({ to: 'bottom' }));
+            tl.add(`fix${k}`).fromTo(fixed[k], { f: 0 }, { f: 1, duration: .05, ease: 'none', onUpdate: showFixed, ...F }, `fix${k}`)
+                .fromTo(settled[k], { s: 0 }, { s: 1, duration: .05, ease: 'none', onUpdate: showFixed, ...F }, `fix${k}+=${Math.max(.35, .9 - k * .08)}`);
+            if (k === 1) tl.add(cursor.exit({ to: 'bottom' }), 'fix1+=.05');
             prev = at;
         });
-        tl.add(loadTo(prev, 100, .35)).to({}, { duration: .35 });
+        tl.add(loadTo(prev, 100, .35), `fix${rows.length - 1}+=.05`).to({}, { duration: .5 });
 
         // Beat 3: camera pulls back to reveal the wall of 500 tiles.
         tl.add('reveal')
