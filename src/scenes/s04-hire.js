@@ -57,7 +57,17 @@ export default {
         };
         // Sound: on while characters are actually advancing; off on a jump, a pause, Back or leaving.
         let quiet = 0;
-        const soundOff = () => { clearTimeout(quiet); ctx.sound?.typing(false); };
+        // Item 86: pencil sound while the highlight / underline are being drawn (silent on jumps).
+        let quietPen = 0;
+        const penOff = () => { clearTimeout(quietPen); ctx.sound?.drawing?.(false); };
+        function penTick() {
+            const p = this.progress();
+            if (p <= 0 || p >= 1) { penOff(); return; }
+            ctx.sound?.drawing?.(true);
+            clearTimeout(quietPen);
+            quietPen = setTimeout(penOff, 140);
+        }
+        const soundOff = () => { clearTimeout(quiet); ctx.sound?.typing(false); penOff(); };
         const soundTick = () => {
             const n = ty.n;
             if (n <= 0 || n >= total) { soundOff(); return; }
@@ -134,8 +144,8 @@ export default {
         tl.addLabel('zoom', 1.7)
             .fromTo(news, { scale: 1 }, { scale: Z, transformOrigin: focus, duration: DUR.camera + .25, ease: MOVE, ...fr }, 'zoom')
             .add(director.to({ position: [0, 0, 10.4], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera + .25, ease: MOVE }), 'zoom')
-            .fromTo(mark, { '--hl': '0%' }, { '--hl': '100%', duration: .6, ease: 'power2.out', ...fr }, 'zoom+=.75')
-            .fromTo(ink, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .45, ease: 'power1.inOut', stagger: .22, ...fr }, 'zoom+=1.2')
+            .fromTo(mark, { '--hl': '0%' }, { '--hl': '100%', duration: .6, ease: 'power2.out', onUpdate: penTick, ...fr }, 'zoom+=.75')
+            .fromTo(ink, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .45, ease: 'power1.inOut', stagger: .22, onUpdate: penTick, ...fr }, 'zoom+=1.2')
             .fromTo(head, { scale: 1 }, { scale: 1.035, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1, ...fr }, 'zoom+=1.6')
             .addLabel('headline', 'zoom+=3.6');
 
