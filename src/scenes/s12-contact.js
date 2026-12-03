@@ -51,6 +51,7 @@ export default {
             if (menuName) menuName.textContent = 'Terminal';
             desk.querySelector('.s11b-dock-tools')?.classList.remove('is-running');
             desk.querySelector('.s11b-dock-term')?.classList.add('is-running');
+            if (ctx.device === 'mobile') desk.classList.add('is-dark-app'); // item 95: terminal app is up, light status bar
             const deskTerm = desk.querySelector('.s11b-term');
             deskTerm?.classList.add('s12-desk-term');
             [deskTerm, desk.querySelector('.mac-menubar'), desk.querySelector('.mac-dock')].forEach((el) => {
@@ -70,6 +71,7 @@ export default {
 
         const setOpen = (on) => {
             wrap.classList.toggle('is-open', on);
+            if (ctx.device === 'mobile') wrap.querySelector('.ios-desk')?.classList.toggle('is-dark-app', !on);
             note.setAttribute('aria-expanded', String(on));
         };
         const onNote = () => {

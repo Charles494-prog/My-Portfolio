@@ -6,6 +6,7 @@
 // on > the cursor clicks the window's close button and the browser closes (lead-in to the macOS desktop, s11).
 import './s10-built.css';
 import { PROJECTS, byId, pathTo, infoOf, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
+import { phoneDesk } from './ios-desk.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 // Item 64: every folder view is rendered from the shared project list (src/scenes/projects.js).
@@ -89,6 +90,7 @@ export default {
             if (src) ghost.appendChild(replicaOf(src, section));
         };
         const $ = (s) => stage.querySelector(s);
+        phoneDesk($('.s10-desk'), ctx, { home: false }); // item 95: iPhone screen on mobile
         renderViews($('.s10-views'));
         $('.s10-count').textContent = `${PROJECTS.length} projects`;
         const trail = $('.s10-trail');

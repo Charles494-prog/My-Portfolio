@@ -5,6 +5,8 @@
 import './s11-toolkit.css';
 import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
 import { PROJECTS, byId, pathTo, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
+import { phoneDesk, originAt } from './ios-desk.js';
+import { statusBar } from '../shell/ios.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
@@ -23,6 +25,7 @@ export default {
         const { gsap, cursor, stage, isStatic, reducedMotion } = ctx;
         const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
+        const mobile = phoneDesk($('.s11-desk'), ctx); // item 95: iPhone home screen on mobile
 
         // Item 60: Messages window gets the same "links & contact" bubble as Part 13; it opens the shared popup.
         const msgBox = $('#s11-w-chat .s11-msgs');
@@ -233,6 +236,7 @@ export default {
             const inner = srcEl.querySelector('.s10-content, .s10-window');
             const innerCopy = inner && copy.querySelector(inner.classList.contains('s10-content') ? '.s10-content' : '.s10-window');
             if (innerCopy) requestAnimationFrame(() => { innerCopy.scrollTop = inner.scrollTop; });
+            if (mobile) copy.insertAdjacentHTML('afterbegin', statusBar());
             ghost.append(copy);
             // Placement: the section is laid out (only hidden) when onEnter runs, so both rects are measurable.
             const sr = stage.getBoundingClientRect();
@@ -252,8 +256,8 @@ export default {
             .add(cursor.moveTo(closeTarget, { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => closeTarget.el.classList.toggle('is-pressed', fwd) }))
             .addLabel('closeWin')
-            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0), scale: 1, y: 0, transformOrigin: '50% 50%' }, { autoAlpha: 0, scale: .9, y: 24, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
-            .fromTo(browser, { autoAlpha: () => (g.on ? 0 : 1), scale: 1 }, { autoAlpha: 0, scale: .92, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
+            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0), scale: 1, y: 0, transformOrigin: '50% 50%' }, { autoAlpha: 0, scale: mobile ? .3 : .9, y: mobile ? 0 : 24, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
+            .fromTo(browser, { autoAlpha: () => (g.on ? 0 : 1), scale: 1 }, { autoAlpha: 0, scale: mobile ? .3 : .92, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
             .call(setMenu('Finder'), null, '<')
             .fromTo(dock, { yPercent: 160 }, { yPercent: 0, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, '<.15');
 
@@ -263,7 +267,8 @@ export default {
             .addLabel('open')
             .to(toolsBtn, { y: -14, duration: DUR.micro, yoyo: true, repeat: 1, ease: 'power2.out' }, 'open')
             .call(setMenu('MyTools'), null, 'open+=.2')
-            .fromTo(app, { autoAlpha: 0, scale: .2, y: 80 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: SPRING_POP, ...fr }, 'open+=.3');
+            .fromTo(app, mobile ? { autoAlpha: 0, scale: .1, y: 0, transformOrigin: originAt(app, toolsBtn) } : { autoAlpha: 0, scale: .2, y: 80 },
+                { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: mobile ? SPRING_SOFT : SPRING_POP, ...fr }, mobile ? 'open+=.1' : 'open+=.3');
 
         // 3. The skill menu fills in; stars pop.
         tl.fromTo(rows, { autoAlpha: 0, x: -12, scale: .97 }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.base, stagger: STAGGER, ...fr }, 'open+=.75')

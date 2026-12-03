@@ -4,6 +4,7 @@
 // terminal is still up, a macOS-style banner slides in ("You have 1 new message"); s12-contact starts on that
 // exact banner (transition 'seamless') and the cursor clicks it there. All text is real DOM; no 3D.
 import './s11b-trophies.css';
+import { phoneDesk, originAt, KEYBAR } from './ios-desk.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
@@ -18,6 +19,11 @@ export default {
         const { gsap, cursor, stage, isStatic } = ctx;
         const $ = (s) => stage.querySelector(s);
         const $$ = (s) => [...stage.querySelectorAll(s)];
+        // Item 95: on phones the desktop is an iPhone home screen and Terminal a full-screen app with a key bar.
+        const desk = $('.mac-desk');
+        const mobile = phoneDesk(desk, ctx);
+        if (mobile) $('.s11b-term__body')?.insertAdjacentHTML('afterend', KEYBAR);
+        const darkApp = (on) => { if (mobile) desk.classList.toggle('is-dark-app', on); };
         // Round 5 item 40: the MyTools window at frame 0 is a faithful replica of Part 11's END (real skill menu,
         // stars, Software expanded), cloned from Part 11's section. Decorative + inert; the cursor closes it.
         const placeholder = $('.s11b-tools');
@@ -72,7 +78,16 @@ export default {
         const barFill = $('.s11b-bar__track b');
         const fr = { immediateRender: false };
         const io = SPRING;
-        const toBottom = () => { body.scrollTop = body.scrollHeight; };
+        // Item 94: on phones the short terminal overflows, and lines not yet printed (visibility:hidden) still take
+        // space, so scrolling to scrollHeight showed an empty screen and the trophy case all at once. Scroll to the
+        // last line actually shown instead. Desktop keeps scrollHeight (unchanged).
+        const toBottom = mobile ? () => {
+            let last = null;
+            for (const el of body.querySelectorAll('.s11b-ln, .s11b-case > *')) { if (getComputedStyle(el).visibility !== 'hidden' && el.offsetHeight) last = el; }
+            if (!last) { body.scrollTop = 0; return; }
+            const b = body.getBoundingClientRect(); const r = last.getBoundingClientRect();
+            body.scrollTop = Math.max(0, body.scrollTop + r.bottom - b.bottom + 12);
+        } : () => { body.scrollTop = body.scrollHeight; };
         const menu = (name) => () => { menuApp.textContent = name; };
 
         if (!isStatic) {
@@ -108,15 +123,17 @@ export default {
         tl.add(cursor.enter({ x: .6, y: .8 }, { from: 'bottom', duration: .6 }), .15)
             .add(cursor.moveTo(toolsClose, { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => { toolsClose.classList.toggle('is-pressed', fwd); dockTools.classList.toggle('is-running', !fwd); } }))
-            .fromTo(tools, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .9, y: 60, duration: DUR.base, ease: EXIT, ...fr })
+            .fromTo(tools, mobile ? { autoAlpha: 1, scale: 1, y: 0, transformOrigin: originAt(tools, dockTools) } : { autoAlpha: 1, scale: 1 },
+                { autoAlpha: 0, scale: mobile ? .08 : .9, y: mobile ? 0 : 60, duration: DUR.base, ease: EXIT, ...fr })
             .call(menu('Finder'), null, '<');
 
         // 2. Open Terminal from the Dock.
         tl.add(cursor.hover(dockTerm, { move: .7, hold: .2 }))
-            .add(cursor.click({ onClick: (fwd) => { dockTerm.classList.toggle('is-running', fwd); dockTerm.classList.toggle('is-hover', fwd); } }))
+            .add(cursor.click({ onClick: (fwd) => { dockTerm.classList.toggle('is-running', fwd); dockTerm.classList.toggle('is-hover', fwd); darkApp(fwd); } }))
             .to(dockTerm, { y: -12, duration: DUR.micro, yoyo: true, repeat: 1, ease: 'power2.out' })
             .call(menu('Terminal'), null, '<.2')
-            .fromTo(term, { autoAlpha: 0, scale: .9, y: 40 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: SPRING_POP, ...fr }, '<.1')
+            .fromTo(term, mobile ? { autoAlpha: 0, scale: .08, y: 0, transformOrigin: originAt(term, dockTerm) } : { autoAlpha: 0, scale: .9, y: 40 },
+                { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: mobile ? SPRING_SOFT : SPRING_POP, ...fr }, '<.1')
             .add(cursor.exit({ to: 'right', duration: .5 }), '<')
             .call(() => dockTerm.classList.remove('is-hover'));
 
@@ -149,6 +166,7 @@ export default {
                 gsap.set([term, ...lines, banner, barFill, ...afterRun[0].children], { clearProps: 'opacity,visibility,transform' });
                 gsap.set(tools, { autoAlpha: 0 });
                 menuApp.textContent = 'Terminal';
+                darkApp(true);
             },
             dispose() { cmds.forEach((c, i) => { c.textContent = full[i]; }); },
         };

@@ -1,0 +1,249 @@
+/* Item 95: Parts 10-13 on phones. The shared .mac-desk becomes an iPhone screen (status bar, home screen, dock,
+   home indicator); windows become full-screen iOS apps. EVERY rule is scoped under :root[data-device="mobile"]
+   and .ios-desk (added by ios-desk.js on mobile only), so desktop is untouched. Tokens only; generic glyphs. */
+
+/* ---------- the phone screen ---------- */
+:root[data-device="mobile"] .mac-desk.ios-desk,
+:root[data-device="mobile"] #s10-built .s10-desk.ios-desk {
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+    min-height: 0; border-radius: 34px; color: var(--ink); font-size: 17px;
+    background:
+        radial-gradient(110% 70% at 10% 0%, var(--machine-soft), transparent 64%),
+        radial-gradient(90% 60% at 100% 100%, var(--human-soft), transparent 66%),
+        linear-gradient(170deg, var(--surface-2), var(--bg));
+}
+:root[data-device="mobile"] .ios-desk > .mac-menubar { display: none; }
+:root[data-device="mobile"] .ios-desk__status {
+    position: absolute; z-index: 40; inset: 0 0 auto; height: 44px; padding: 0 22px 0 28px;
+    color: var(--ink); pointer-events: none; transition: color .3s var(--ease-out);
+}
+:root[data-device="mobile"] .ios-desk.is-dark-app .ios-desk__status { color: #f5f7fa; }
+:root[data-device="mobile"] .ios-desk > .mac-area { grid-row: 1 / -1; grid-column: 1; padding: 0; }
+:root[data-device="mobile"] .ios-desk__ind { z-index: 1; bottom: 8px; background: var(--ink); opacity: .7; }
+
+/* Home screen behind the apps: a date widget + generic app icons */
+:root[data-device="mobile"] .ios-desk__home { z-index: 0; align-self: stretch; padding: 52px 8px 0; pointer-events: none; }
+:root[data-device="mobile"] .ios-desk .ios-grid { padding: 8px 0; gap: 18px 0; grid-template-rows: auto auto; }
+:root[data-device="mobile"] .ios-desk .ios-app { width: auto; min-width: 0; font-size: 12px; color: var(--ink); }
+:root[data-device="mobile"] .ios-desk .ios-app__name { text-shadow: none; }
+:root[data-device="mobile"] .ios-desk .ios-app__icon {
+    width: clamp(48px, 15vw, 58px); height: clamp(48px, 15vw, 58px); background: var(--surface-solid); color: var(--machine);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 0 0 .5px var(--line);
+}
+:root[data-device="mobile"] .ios-desk .ios-app__icon svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 1.7; }
+:root[data-device="mobile"] .ios-desk__widget {
+    grid-column: span 2; grid-row: span 2; align-self: stretch; justify-self: stretch; margin: 0 8px;
+    display: grid; align-content: start; padding: 14px 16px; border-radius: 22px; background: var(--surface-solid);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent); font-size: 13px; line-height: 1.25; color: var(--muted);
+}
+:root[data-device="mobile"] .ios-desk__widget > :first-child { color: var(--human); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+:root[data-device="mobile"] .ios-desk__widget b { font-size: 40px; font-weight: 300; line-height: 1.1; color: var(--ink); }
+
+/* Dock: frosted rounded slab, icons only (no running dots, no hover tips) */
+:root[data-device="mobile"] .ios-desk .mac-dock {
+    grid-row: 2; grid-column: 1; z-index: 1; justify-self: stretch; justify-content: space-around; gap: 0;
+    margin: 0 8px 24px; padding: 10px 8px; border: 0; border-radius: 28px; box-shadow: none;
+    background: color-mix(in srgb, var(--surface-solid) 52%, transparent);
+}
+:root[data-device="mobile"] .ios-desk .mac-app { width: clamp(46px, 14vw, 56px); min-width: 44px; border-radius: 22.5%; }
+:root[data-device="mobile"] .ios-desk .mac-app::after, :root[data-device="mobile"] .ios-desk .mac-tip { display: none; }
+
+/* ---------- apps: every window is full screen under the status bar ---------- */
+:root[data-device="mobile"] .ios-desk .mac-win,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-browser {
+    position: relative; z-index: 2; align-self: stretch; justify-self: stretch; width: auto; max-width: none; max-height: none;
+    margin: 0 !important; padding-top: 44px; border: 0; border-radius: 0; box-shadow: none; background: var(--bg);
+}
+:root[data-device="mobile"] .ios-desk .s11-vwin { position: absolute; inset: 0; translate: none; }
+:root[data-device="mobile"] .ios-desk .mac-win__bar {
+    position: static; min-height: 44px; padding: 0 16px; border-bottom: .5px solid var(--line); background: var(--surface);
+    font: 600 17px/1.2 var(--ios-font); color: var(--ink);
+}
+/* The red close light becomes the home indicator: tapping (swiping) it goes home. */
+:root[data-device="mobile"] .ios-desk .mac-lights,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-dots {
+    position: absolute; z-index: 8; left: 50%; top: auto; bottom: 8px; translate: -50% 0; display: block;
+}
+:root[data-device="mobile"] .ios-desk .mac-lights > :nth-child(n+2),
+:root[data-device="mobile"] #s10-built .ios-desk .s10-dots > :nth-child(n+2) { display: none !important; }
+:root[data-device="mobile"] .ios-desk .mac-lights > :first-child,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-dots > :first-child {
+    display: block; width: 134px !important; height: 5px !important; border: 0 !important; border-radius: 3px;
+    background: var(--ink) !important; opacity: .85;
+}
+:root[data-device="mobile"] .ios-desk .mac-lights > :first-child::before { inset: -20px -8px; }
+:root[data-device="mobile"] .ios-desk .mac-lights svg, :root[data-device="mobile"] #s10-built .ios-desk .s10-dots svg,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-dots > *::after { display: none; }
+:root[data-device="mobile"] .ios-desk .mac-close.is-pressed,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-dot--close.is-pressed { box-shadow: 0 0 0 6px var(--ring); }
+
+/* ---------- Part 10: a browser app, the page laid out like a Files app ---------- */
+:root[data-device="mobile"] #s10-built .ios-desk .s10-browser { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-chrome { padding: 4px 12px 8px; border-bottom: .5px solid var(--line); background: var(--surface); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-address {
+    justify-content: center; min-height: 44px; border: 0; border-radius: 12px; background: var(--surface-2);
+    font: 400 17px/1.2 var(--ios-font);
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-window { position: static; padding: 0 0 40px; background: var(--bg); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-skeleton { inset: 120px 16px auto; grid-template-columns: 1fr; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-skeleton i { height: 44px; border-radius: 10px; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-toolbar {
+    top: 0; margin: 0 0 6px; padding: 4px 16px 2px; border: 0; background: var(--bg); display: block;
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-crumbs { display: flex; flex-wrap: wrap; overflow: visible; white-space: normal; font: 400 17px/1.2 var(--ios-font); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-crumbs > button:first-child,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-sep,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-crumbs:has(.s10-here) button.s10-crumb { display: none; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-trail { display: contents; }
+/* back chevron = the parent folder */
+:root[data-device="mobile"] #s10-built .ios-desk .s10-crumbs:has(.s10-here):not(:has(.s10-trail button)) > button:nth-of-type(2),
+:root[data-device="mobile"] #s10-built .ios-desk .s10-trail button:last-of-type {
+    display: inline-flex; gap: 4px; margin-left: -8px; padding: 0 8px; color: var(--machine); background: none;
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-crumbs:has(.s10-here):not(:has(.s10-trail button)) > button:nth-of-type(2)::before,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-trail button:last-of-type::before {
+    content: ""; width: 12px; height: 20px; background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* large title = the folder you are in */
+:root[data-device="mobile"] #s10-built .ios-desk .s10-here,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-crumbs:not(:has(.s10-here)) > button:nth-of-type(2) {
+    flex-basis: 100%; justify-content: flex-start; min-height: 44px; padding: 0; border-radius: 0;
+    font: 700 30px/1.15 var(--ios-font); letter-spacing: .01em; color: var(--ink); background: none; overflow-wrap: anywhere;
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-hint { margin: 10px 0 0; font: 400 13px/1.2 var(--ios-font); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-content, :root[data-device="mobile"] #s10-built .ios-desk .s10-view { position: static; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-grid {
+    display: block; margin: 0 16px; border-radius: 10px; overflow: hidden; background: var(--surface-solid);
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-grid > li { position: relative; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-grid > li + li::before {
+    content: ""; position: absolute; z-index: 1; top: 0; right: 0; left: 56px; border-top: .5px solid var(--line);
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-folder,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-file {
+    height: auto; min-height: 52px; padding: 8px 16px; gap: 12px; border: 0; border-radius: 0; background: none;
+    font: 400 17px/1.25 var(--ios-font); color: var(--ink);
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-file { min-height: 62px; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-folder:hover, :root[data-device="mobile"] #s10-built .ios-desk .s10-file:hover,
+:root[data-device="mobile"] #s10-built .ios-desk .s10-folder:active, :root[data-device="mobile"] #s10-built .ios-desk .s10-file:active { background: var(--surface-2); transform: none; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-folder::after {
+    content: ""; width: 8px; height: 13px; flex: none; background: var(--muted); opacity: .7;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='m1.5 1.5 5 5-5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-ficon { width: 28px; height: 28px; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-fmeta { padding-left: 40px; font-size: 13px; }
+/* README = an iOS sheet sliding over the list (the browser frame is its containing block) */
+:root[data-device="mobile"] #s10-built .ios-desk .s10-viewer {
+    position: absolute; z-index: 6; inset: auto 0 0; max-height: 72%; margin: 0; overflow: auto; padding: 14px 0 40px;
+    border: 0; border-radius: 14px 14px 0 0; background: var(--surface-solid); transform-origin: 50% 100%;
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ink) 28%, transparent), 0 -8px 30px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+:root[data-device="mobile"] #s10-built .ios-desk .s10-viewer::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--line); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-viewer__bar { padding: 0 8px 0 16px; border: 0; font: 600 17px/1.2 var(--ios-font); color: var(--ink); }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-viewer__close svg { width: 30px; height: 30px; padding: 8px; border-radius: 50%; background: var(--surface-2); stroke-width: 2.4; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-viewer__text { padding: 4px 16px; font: 400 16px/1.5 var(--ios-font); }
+
+/* ---------- Part 11: MyTools as a Settings-style grouped list ---------- */
+:root[data-device="mobile"] .ios-desk .s11-app__bar { justify-content: flex-start; min-height: 52px; padding: 0 16px; border: 0; background: var(--bg); }
+:root[data-device="mobile"] .ios-desk .s11-app__name { font: 700 30px/1.15 var(--ios-font); letter-spacing: .01em; }
+:root[data-device="mobile"] .ios-desk .s11-app__mode { display: none; }
+:root[data-device="mobile"] .ios-desk .s11-app__body { display: block; padding: 6px 16px 44px; }
+:root[data-device="mobile"] .ios-desk .s11-app__body > * + * { margin-top: 24px; }
+:root[data-device="mobile"] .ios-desk .s11-nerd { display: flex; width: 100%; }
+/* Part 10's browser replica flying into Part 11 (it sits outside .ios-desk) */
+:root[data-device="mobile"] .s11-ghost > * { border-radius: 34px !important; overflow: hidden !important; }
+:root[data-device="mobile"] .s11-ghost .s10-dots > :nth-child(n+2) { display: none !important; }
+:root[data-device="mobile"] .s11-ghost .s10-dots > :first-child { background: var(--ink) !important; }
+:root[data-device="mobile"] .s11-ghost .ios-status { position: absolute; z-index: 3; inset: 0 0 auto; color: var(--ink); font-family: var(--ios-font, system-ui); }
+:root[data-device="mobile"] .ios-desk .s11-skills { border-radius: 10px; overflow: hidden; background: var(--surface-solid); }
+:root[data-device="mobile"] .ios-desk .s11-skill { position: relative; border: 0; }
+:root[data-device="mobile"] .ios-desk .s11-skill + .s11-skill::before { content: ""; position: absolute; top: 0; right: 0; left: 70px; border-top: .5px solid var(--line); }
+:root[data-device="mobile"] .ios-desk button.s11-skill__row {
+    grid-template-columns: 42px minmax(0, 1fr) 16px; column-gap: 12px; min-height: 56px; padding: 8px 14px;
+    font: 400 17px/1.25 var(--ios-font);
+}
+:root[data-device="mobile"] .ios-desk .s11-mini { width: 42px; height: 30px; border-radius: 8px; background: var(--surface-2); border-color: transparent; }
+:root[data-device="mobile"] .ios-desk .s11-mini--ssh { background: var(--ink); }
+:root[data-device="mobile"] .ios-desk .s11-mini--bsod { background: var(--machine); }
+:root[data-device="mobile"] .ios-desk .s11-chev { width: 16px; height: 16px; color: var(--muted); }
+:root[data-device="mobile"] .ios-desk [aria-expanded="false"] > .s11-chev { transform: rotate(-90deg); }
+:root[data-device="mobile"] .ios-desk .s11-chips { padding: 0 14px 14px; }
+:root[data-device="mobile"] .ios-desk .s11-chips li { background: var(--bg); }
+:root[data-device="mobile"] .ios-desk .s11-nerd {
+    justify-self: stretch; min-height: 48px; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--surface-solid);
+    font: 400 17px/1.25 var(--ios-font); color: var(--machine);
+}
+:root[data-device="mobile"] .ios-desk .s11-nerd small { display: block; font-size: 13px; }
+:root[data-device="mobile"] .ios-desk .s11-stack { padding: 12px 16px; border-radius: 10px; background: var(--surface-solid); }
+:root[data-device="mobile"] .ios-desk .s11-vwin__body { padding: 12px 16px 44px; font: 400 17px/1.4 var(--ios-font); }
+:root[data-device="mobile"] .ios-desk .s11-vwin--term .s11-vwin__body { font: 400 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+:root[data-device="mobile"] .ios-desk .s11-browser__body { grid-template-columns: 1fr; }
+
+/* ---------- Part 12: a full-screen terminal app with a keyboard accessory bar ---------- */
+:root[data-device="mobile"] .ios-desk .s11b-term { grid-template-rows: auto minmax(0, 1fr) auto; padding-bottom: 26px; background: var(--ink); }
+:root[data-device="mobile"] .ios-desk .s11b-term .mac-win__bar { min-height: 40px; border-color: color-mix(in srgb, var(--bg) 12%, transparent); background: var(--ink); color: color-mix(in srgb, var(--bg) 80%, var(--ink)); font: 600 15px/1.2 ui-monospace, "SF Mono", Menlo, monospace; }
+:root[data-device="mobile"] .ios-desk .s11b-term .mac-lights > :first-child { background: var(--bg) !important; }
+:root[data-device="mobile"] .ios-desk .s11b-term__body { font-size: 14px; line-height: 1.5; padding: 10px 14px 12px; }
+:root[data-device="mobile"] .ios-desk .s11b-sec { letter-spacing: .06em; }
+.s11b-kbar { display: none; }
+:root[data-device="mobile"] .ios-desk .s11b-kbar {
+    display: flex; gap: 6px; padding: 6px 8px; overflow: hidden; border-top: .5px solid color-mix(in srgb, var(--bg) 14%, transparent);
+    background: color-mix(in srgb, var(--ink) 86%, var(--bg)); font: 500 14px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--bg);
+}
+:root[data-device="mobile"] .ios-desk .s11b-kbar > span {
+    flex: 1 1 0; display: grid; place-items: center; min-width: 0; height: 36px; padding: 0 2px; border-radius: 6px;
+    background: color-mix(in srgb, var(--bg) 12%, transparent);
+}
+:root[data-device="mobile"] .ios-desk .s11b-kbar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* Notification banner (Part 12 end = Part 13 start): iOS style, across the top of the screen */
+:root[data-device="mobile"] .ios-desk .mac-banner {
+    z-index: 30; align-self: start; justify-self: stretch; width: auto; margin: 48px 8px 0; min-height: 68px; padding: 10px 14px;
+    border: 0; border-radius: 22px; background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+    box-shadow: 0 10px 30px color-mix(in srgb, #000 22%, transparent); font-family: var(--ios-font);
+}
+:root[data-device="mobile"] .ios-desk .mac-banner__ico { width: 38px; height: 38px; }
+:root[data-device="mobile"] .ios-desk .mac-banner__top { font-size: 13px; letter-spacing: 0; text-transform: none; }
+:root[data-device="mobile"] .ios-desk .mac-banner__title { font-size: 15px; }
+:root[data-device="mobile"] .ios-desk .mac-banner__body { font-size: 15px; color: var(--ink); }
+
+/* ---------- Part 13: Messages, full screen ---------- */
+:root[data-device="mobile"] .s12-contact.has-desk .ios-desk .s12-chat {
+    position: relative; z-index: 6; align-self: stretch; justify-self: stretch; width: auto; max-height: none;
+    padding-top: 44px; border: 0; border-radius: 0; box-shadow: none; background: var(--surface-solid); font-family: var(--ios-font);
+}
+:root[data-device="mobile"] .s12-contact.has-desk .ios-desk .s12-chat::after {
+    content: ""; position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: .85;
+}
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__head {
+    position: relative; flex-direction: column; justify-content: center; gap: 4px; padding: 2px 56px 8px;
+    border-bottom: .5px solid var(--line); background: var(--surface);
+}
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__head::before {
+    content: ""; position: absolute; left: 14px; top: 16px; width: 12px; height: 20px; background: var(--machine);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__avatar { width: 48px; height: 48px; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__who { justify-items: center; text-align: center; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__name { font-size: 13px; font-weight: 500; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__status { font-size: 11px; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__thread { background: var(--surface-solid); }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__bubble { font-size: 17px; line-height: 1.3; border-radius: 18px 18px 18px 5px; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__composer { gap: 8px; padding: 8px 12px 30px; border-top: 0; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__composer::before {
+    content: ""; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--surface-2);
+    -webkit-mask: none; box-shadow: inset 0 0 0 0 transparent;
+    background-image: linear-gradient(var(--ink-2), var(--ink-2)), linear-gradient(var(--ink-2), var(--ink-2));
+    background-size: 14px 2px, 2px 14px; background-position: center; background-repeat: no-repeat;
+}
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__field { padding: 8px 14px; border: .5px solid var(--line); background: none; font-size: 17px; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__send { width: 32px; height: 32px; border-radius: 50%; background: var(--machine); color: var(--accent-ink); }
+:root[data-device="mobile"] .s12-contact.has-desk.is-open .ios-desk .s12-desk-term { filter: none; opacity: 1; }
+/* tapping the banner opens Messages: the banner goes up with it */
+:root[data-device="mobile"] .s12-contact.is-open .ios-desk .s12-note { opacity: 0; visibility: hidden; translate: 0 -24px; transition: opacity .25s var(--ease-out), translate .25s var(--ease-out), visibility 0s .25s; }
+@media (max-width: 360px) {
+    :root[data-device="mobile"] .ios-desk .s11b-kbar { gap: 4px; font-size: 12px; }
+    :root[data-device="mobile"] .ios-desk .s11b-kbar > :nth-child(5), :root[data-device="mobile"] .ios-desk .s11b-kbar > :nth-child(6) { display: none; }
+}
