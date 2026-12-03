@@ -556,6 +556,15 @@ document.getElementById('themeToggle').addEventListener('click', () => theme.tog
 
 document.getElementById('introStart')?.addEventListener('click', () => { sound.unlock(); setTimeout(() => sound.play('click'), 0); next(); });
 
+// A link to another part while the site is open (e.g. clicking /#s07-journey, or editing the address bar)
+// jumps straight there in its finished state, like a fresh deep link. replaceState never fires this.
+addEventListener('hashchange', () => {
+    const i = mounted.findIndex((m) => `#${m.mod.id}` === location.hash);
+    if (i < 0 || i === current) return;
+    if (current < 0) intro.hidden = true;
+    enter(i, { direction: -1, immediate: true });
+});
+
 // Start: the intro, or a deep-linked scene shown in its finished state (e.g. /#s10-built).
 const startAt = mounted.findIndex((m) => `#${m.mod.id}` === location.hash);
 if (startAt >= 0) { intro.hidden = true; enter(startAt, { direction: -1, immediate: true }); }
