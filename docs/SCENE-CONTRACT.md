@@ -1,5 +1,24 @@
 # Scene contract (step model)
 
+## iOS UI kit (mobile scenes)
+
+`src/styles/ios.css` (imported globally) + `src/shell/ios.js`. Opt-in `.ios-*` classes only; use them inside
+mobile-only markup (`ctx.device === 'mobile'` / `:root[data-device="mobile"]`). Light/dark follow the theme.
+Generic glyphs only, never brand logos.
+
+- Screen: `<div class="ios">` (flex column; system font) > status bar, nav, `.ios-body` (scrolls), tab bar,
+  `.ios-home-ind`. Add `.ios--on-dark` for white status text.
+- JS markup: `statusBar('9:41')`, `homeIndicator()`, `navBar({ back, title, large, action })`.
+- Nav: `.ios-nav > .ios-nav__row` (`.ios-nav__back` with chevron, `.ios-nav__title`, `.ios-nav__action`) + `.ios-nav__large`.
+- Lists: `.ios-section` (`__header`/`__footer`) > `ul.ios-list > li.ios-row` (44px; `--chevron`, `--icon` with
+  `.ios-row__icon`, `.ios-row__label`/`__sub`, `.ios-row__value`, `.is-pressed` for tap beats).
+- Tab bar: `.ios-tabbar > .ios-tab(.is-active)` (svg + label).
+- Sheet: `.ios-scrim` + `.ios-sheet > .ios-sheet__grabber, .ios-sheet__title`. Alert: `.ios-alert > .ios-alert__body
+  (__title, __msg) + .ios-alert__actions > .ios-alert__btn(--bold|--danger)`.
+- Home screen: `.ios.ios-homescreen > statusBar, .ios-grid > .ios-app (.ios-app__icon svg, .ios-app__name), .ios-dock`.
+- App open: put the app in `.ios-appview` (hidden) inside the same `.ios`, then
+  `tl.add(openFromIcon(iconEl, appEl))` / `closeToIcon(iconEl, appEl)` (GSAP, motion.js eases).
+
 ## Mobile contract (items 92-93; read first)
 
 - **Device choice**: the first screen asks "How are you viewing?" (Desktop / Mobile). The choice lives in

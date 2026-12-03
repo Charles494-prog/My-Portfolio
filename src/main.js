@@ -4,6 +4,7 @@
 // timeline in real time, then waits on the finished state until the visitor presses Next.
 // Scene agents must NOT edit this file; see docs/SCENE-CONTRACT.md.
 import './styles/base.css';
+import './styles/ios.css';
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { SCENES } from './scenes/index.js';
