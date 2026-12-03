@@ -118,3 +118,36 @@
 .is-static .s06-tests .s06-code { display: none; }
 @media (prefers-reduced-motion: reduce) { .s06-tests .s06-ln { transition: none; } }
 .s06-tests .s06-win__btn { min-width: 4.5em; }
+
+/* Round 18 item 88: centered wizard, enlarged tilted code page, red-only line highlights, installed finish screen. */
+.s06-tests .s06-boot { justify-items: center; padding-right: var(--space-4); }
+.s06-tests .s06-code { --focus: 14vh; perspective: 1100px; perspective-origin: 50% 0;
+    font-size: clamp(.9rem, 1.55vw, 1.3rem); }
+.s06-tests .s06-code__col { padding: .6em 1em 0 1.5em; transform-origin: 50% 0;
+    transform: rotateX(16deg) scale(1.04) translateY(min(0px, calc(var(--focus) - var(--row) * var(--lh)))); }
+.s06-tests .s06-code::after { content: ""; position: absolute; inset: 40% 0 0; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--surface-2) 85%); }
+/* red is the only highlight: a fixed line simply returns to normal code */
+.s06-tests .s06-ln.is-ok { --tone: transparent; background: transparent; color: var(--ink-2); }
+.s06-tests .s06-ln.is-ok::before { color: var(--muted); opacity: .7; font-weight: 400; }
+.s06-tests .s06-ln.is-ok::after, .s06-tests .s06-ln.is-bad .s06-ln__bad[data-msg]::after { display: none; content: none; }
+.s06-tests .s06-ln.is-bad .s06-ln__bad { text-decoration: none; }
+@media (min-width: 900px) {
+    .s06-tests .s06-boot { justify-items: center; padding-right: var(--space-4); }
+    .s06-tests .s06-boot__frame { width: min(30rem, 92vw); }
+    .s06-tests .s06-code__col { padding-right: 1em; }
+}
+@media (max-width: 899px) {
+    .s06-tests .s06-code { --focus: 10vh; font-size: .82rem; }
+}
+/* finish screen */
+.s06-tests .s06-done { display: none; justify-items: center; text-align: center; gap: var(--space-2); padding: var(--space-5, 2.5rem) var(--space-4); }
+.s06-tests .s06-boot.is-done .s06-done { display: grid; }
+.s06-tests .s06-boot.is-done .s06-win__body { display: none; }
+.s06-tests .s06-done__mark { width: 3rem; height: 3rem; border-radius: 50%; border: 2px solid var(--good); position: relative; }
+.s06-tests .s06-done__mark::after { content: ""; position: absolute; left: 50%; top: 45%; width: .7rem; height: 1.3rem;
+    border: solid var(--good); border-width: 0 2px 2px 0; translate: -50% -50%; rotate: 45deg; }
+.s06-tests .s06-done__title { margin: 0; font-family: var(--serif); font-size: var(--fs-lead); color: var(--ink); }
+.s06-tests .s06-done__sub { margin: 0; font-family: var(--sans, inherit); font-size: var(--fs-small); color: var(--ink-2); }
+.s06-tests .s06-win__finish, .s06-tests .s06-boot.is-done .s06-win__next, .s06-tests .s06-boot.is-done .s06-win__cancel { display: none; }
+.s06-tests .s06-boot.is-done .s06-win__finish { display: inline-block; }

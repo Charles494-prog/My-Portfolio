@@ -143,6 +143,7 @@ export default {
 
         // Pre-roll state (progress 0).
         gsap.set(boot, { autoAlpha: 1 });
+        boot.classList.remove('is-done');
         gsap.set(rows, { autoAlpha: 0 });
         showFixed();
         gsap.set([...heading, count, meter, line], { autoAlpha: 0 });
@@ -178,7 +179,16 @@ export default {
             if (k === 1) tl.add(cursor.exit({ to: 'bottom' }), 'fix1+=.05');
             prev = at;
         });
-        tl.add(loadTo(prev, 100, .35), `fix${rows.length - 1}+=.05`).to({}, { duration: .5 });
+        tl.add(loadTo(prev, 100, .35), `fix${rows.length - 1}+=.05`).to({}, { duration: .3 });
+        // Round 18 item 88: the wizard shows an "installed" finish screen; Charles clicks Finish before the wall.
+        const done = { d: 0 };
+        const showDone = () => boot.classList.toggle('is-done', done.d >= .5);
+        tl.add('installed').fromTo(done, { d: 0 }, { d: 1, duration: .05, ease: 'none', onUpdate: showDone, ...F }, 'installed')
+            .fromTo($('.s06-done'), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: DUR.base, ease: SPRING, ...F }, 'installed+=.05')
+            .add(cursor.enter($('.s06-win__finish'), { from: 'bottom' }), 'installed+=.6')
+            .add(cursor.click())
+            .add(cursor.exit({ to: 'bottom' }))
+            .to({}, { duration: .2 });
 
         // Beat 3: camera pulls back to reveal the wall of 500 tiles.
         tl.add('reveal')
