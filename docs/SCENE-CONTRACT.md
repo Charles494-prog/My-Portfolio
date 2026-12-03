@@ -22,6 +22,14 @@
   `power2.inOut`) and a "Scroll to continue" pill with a mouse icon replaces `>` (hidden; `<` stays) until the end (item 63).
   At progress 1 `>` returns and the next separate gesture moves on; at 0 a reverse gesture goes back.
   Keyboard Enter/ArrowRight still glides to the end, then moves on.
+- **Own gestures / interactive end state (item 70)**: a scene may hand real controls to the visitor once its
+  scrub reaches progress 1 (s07: AV desk faders, Cam 1/2/3, drag-to-orbit the venue). Toggle `data-visitor` on
+  those elements only while interactive (and give them `tabIndex = 0`; the shell sets narrated controls to -1).
+  Mark drag surfaces `data-own-gestures` so the shell ignores their touch drags (no swipe between parts). The
+  plain wheel always stays part navigation; zoom only on ctrl+wheel / pinch (the shell ignores ctrl+wheel). While
+  interactive the scene may drive the camera with `director.set(shot)` each frame; on leaving the state it must
+  `director.set()` its authored end shot so scrubbing back is exact. Music stems: `ctx.sound.music.setMix({ voice,
+  band, out })` (0..1.5, 1 = as recorded); reset to 1s when the state ends.
 - **Entry transitions (item 30)**: set `transition` on the module (`export default { transition: 'turnRight', ... }`):
   `'fade'` (default: fade-scale-blur), `'turnRight'` / `'turnLeft'` (page turn: the old page swings away around
   its edge), `'flyAway'` (old layer recedes into depth, new one arrives from the side; the camera handoff lifts

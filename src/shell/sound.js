@@ -82,10 +82,18 @@ export function createSound({ button } = {}) {
     // keeping the position), and music.stop() when it leaves. Silent when muted or before the first interaction.
     const VOICE_LAG = 22;
     const STEMS = { band: '/sounds/multo/instrumental.mp3', voice: '/sounds/multo/voice.mp3' };
-    const mu = { bufs: null, loading: null, gain: null, srcs: [], startedAt: 0, pos: 0, level: 0, pauseT: 0 };
+    const mu = { bufs: null, loading: null, gain: null, stems: null, mix: { voice: 1, band: 1, out: 1 }, srcs: [], startedAt: 0, pos: 0, level: 0, pauseT: 0 };
     const musicGain = () => {
         if (!mu.gain) { mu.gain = ac.createGain(); mu.gain.gain.value = 0; mu.gain.connect(master); }
         return mu.gain;
+    };
+    // Item 70: one gain per stem (the AV desk's MIC and BAND faders) feeding the music gain (level x STREAM).
+    const stemGain = (name) => {
+        if (!mu.stems) {
+            mu.stems = {};
+            for (const k of ['band', 'voice']) { const g = ac.createGain(); g.gain.value = mu.mix[k]; g.connect(musicGain()); mu.stems[k] = g; }
+        }
+        return mu.stems[name];
     };
     const playing = () => mu.srcs.length > 0;
     const halt = () => {
@@ -99,12 +107,11 @@ export function createSound({ button } = {}) {
         const { band, voice } = mu.bufs;
         if (mu.pos >= band.duration) mu.pos = 0;
         const t0 = ac.currentTime + .05;
-        const out = musicGain();
-        const b = ac.createBufferSource(); b.buffer = band; b.connect(out); b.start(t0, mu.pos);
+        const b = ac.createBufferSource(); b.buffer = band; b.connect(stemGain('band')); b.start(t0, mu.pos);
         mu.srcs = [b];
         const vOff = mu.pos - VOICE_LAG; // where the vocal stem is at instrumental time mu.pos
         if (vOff < voice.duration) {
-            const v = ac.createBufferSource(); v.buffer = voice; v.connect(out);
+            const v = ac.createBufferSource(); v.buffer = voice; v.connect(stemGain('voice'));
             if (vOff >= 0) v.start(t0, vOff); else v.start(t0 - vOff, 0);
             mu.srcs.push(v);
         }
@@ -118,7 +125,7 @@ export function createSound({ button } = {}) {
         if (audible) {
             if (ac.state === 'suspended') ac.resume();
             begin();
-            musicGain().gain.setTargetAtTime(mu.level * .9, ac.currentTime, .25);
+            musicGain().gain.setTargetAtTime(mu.level * .9 * mu.mix.out, ac.currentTime, .25);
         } else if (mu.gain) {
             mu.gain.gain.setTargetAtTime(0, ac.currentTime, .12);
             mu.pauseT = setTimeout(halt, 600); // fade out, then pause and keep the position
@@ -139,6 +146,15 @@ export function createSound({ button } = {}) {
             applyMusic();
         },
         stop() { mu.level = 0; applyMusic(); },
+        /** Item 70: live mix, each 0..1.5 (1 = as recorded). { voice, band } set the stems, `out` the overall output. */
+        setMix(mix = {}) {
+            for (const k of ['voice', 'band', 'out']) {
+                if (mix[k] == null) continue;
+                mu.mix[k] = Math.max(0, Math.min(1.5, Number(mix[k]) || 0));
+                if (k !== 'out' && ac && mu.stems) mu.stems[k].gain.setTargetAtTime(mu.mix[k], ac.currentTime, .08);
+            }
+            if (mix.out != null && ac && mu.gain && mu.level > 0 && mu.srcs.length) mu.gain.gain.setTargetAtTime(mu.level * .9 * mu.mix.out, ac.currentTime, .08);
+        },
         get level() { return mu.level; },
         get ready() { return !!mu.bufs; },
     };

@@ -527,7 +527,12 @@ addEventListener('wheel', (e) => {
 }, { passive: false });
 
 let touch = null, lastSwipe = 0;
-addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY }; }, { passive: true });
+// A scene element marked [data-own-gestures] (e.g. Part 7's orbitable venue in its end state) keeps its touch drags:
+// they never become swipes between parts. See SCENE-CONTRACT "Own gestures".
+addEventListener('touchstart', (e) => {
+    if (e.target.closest?.('[data-own-gestures]')) { touch = null; return; }
+    const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY };
+}, { passive: true });
 addEventListener('touchend', (e) => {
     if (!touch) return;
     const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y; touch = null;

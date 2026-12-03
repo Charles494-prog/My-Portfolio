@@ -26,6 +26,10 @@
         <span class="s07-np__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </aside>
 
+    <!-- Item 70: in the end state the visitor can drag here to look around the venue (pointer-events only then). -->
+    <div class="s07-orbit" aria-hidden="true"></div>
+    <p class="s07-hint" aria-hidden="true">Drag to look around</p>
+
     <aside class="s07-desk" aria-label="Live production desk">
         <div class="s07-desk__bar">
             <span class="s07-tally" aria-hidden="true"></span>
@@ -33,15 +37,15 @@
             <span class="s07-timecode" aria-label="Timecode">00:00:00:00</span>
         </div>
         <ol class="s07-angles" aria-label="Camera angles">
-            <li class="s07-angle" data-angle="1">Cam 1 <span>Wide</span></li>
-            <li class="s07-angle" data-angle="2">Cam 2 <span>Stage</span></li>
-            <li class="s07-angle" data-angle="3">Cam 3 <span>Crowd</span></li>
+            <li><button type="button" class="s07-angle" data-angle="1" aria-pressed="false">Cam 1 <span>Wide</span></button></li>
+            <li><button type="button" class="s07-angle" data-angle="2" aria-pressed="false">Cam 2 <span>Stage</span></button></li>
+            <li><button type="button" class="s07-angle" data-angle="3" aria-pressed="false">Cam 3 <span>Crowd</span></button></li>
         </ol>
-        <div class="s07-mixer" aria-hidden="true">
-            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Mic</span></div>
-            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Band</span></div>
-            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Video</span></div>
-            <div class="s07-fader"><span class="s07-fader__track"><span class="s07-fader__knob"></span></span><span class="s07-fader__label">Stream</span></div>
+        <div class="s07-mixer" aria-label="Mixer">
+            <div class="s07-fader"><span class="s07-fader__track" role="slider" aria-label="Mic: vocal volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"><span class="s07-fader__knob"></span></span><span class="s07-fader__label" aria-hidden="true">Mic</span></div>
+            <div class="s07-fader"><span class="s07-fader__track" role="slider" aria-label="Band: instrumental volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"><span class="s07-fader__knob"></span></span><span class="s07-fader__label" aria-hidden="true">Band</span></div>
+            <div class="s07-fader"><span class="s07-fader__track" role="slider" aria-label="Video: venue visibility" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"><span class="s07-fader__knob"></span></span><span class="s07-fader__label" aria-hidden="true">Video</span></div>
+            <div class="s07-fader"><span class="s07-fader__track" role="slider" aria-label="Stream: overall output volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"><span class="s07-fader__knob"></span></span><span class="s07-fader__label" aria-hidden="true">Stream</span></div>
         </div>
     </aside>
 </div>

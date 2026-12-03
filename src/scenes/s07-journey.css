@@ -57,6 +57,7 @@
 
 .s07-journey .s07-angles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); }
 .s07-journey .s07-angle {
+    width: 100%; background: none; cursor: default; padding: var(--space-1);
     min-height: 2.75rem; display: grid; place-content: center; text-align: center; gap: 2px;
     border: var(--hairline); border-radius: calc(var(--radius) * .6);
     font: 600 var(--fs-small)/1.1 var(--sans); color: var(--ink-2);
@@ -73,7 +74,30 @@
 }
 .s07-journey .s07-fader__label { font: 500 .7rem/1 var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 
+/* Item 70: the interactive end state. The desk's controls become the visitor's; the 3D view takes drags. */
+.s07-journey .s07-orbit { position: absolute; inset: 0; z-index: 0; touch-action: none; }
+.s07-journey.is-interactive .s07-orbit { pointer-events: auto; cursor: grab; }
+.s07-journey.is-interactive .s07-orbit.is-dragging { cursor: grabbing; }
+.s07-journey.is-interactive .s07-angle { cursor: pointer; transition: border-color .2s, color .2s; }
+.s07-journey.is-interactive .s07-angle:hover { border-color: var(--ink-2); color: var(--ink); }
+.s07-journey .s07-angle:focus-visible,
+.s07-journey .s07-fader__track:focus-visible { outline: 2px solid var(--accent, var(--ink)); outline-offset: 3px; }
+.s07-journey.is-interactive .s07-fader__track { cursor: ns-resize; touch-action: none; }
+/* a 44px-wide hit area around the 2px rail */
+.s07-journey .s07-fader__track::before { content: ""; position: absolute; inset: -.5rem -1.25rem; }
+.s07-journey.is-interactive .s07-fader__knob { transition: box-shadow .2s; }
+.s07-journey.is-interactive .s07-fader__track:hover .s07-fader__knob,
+.s07-journey .s07-fader__track.is-dragging .s07-fader__knob { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 18%, transparent); }
+.s07-journey .s07-hint {
+    position: absolute; left: 50%; bottom: var(--space-3); z-index: 1; translate: -50% 0; margin: 0;
+    padding: var(--space-1) var(--space-3); border: var(--hairline); border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-solid) 90%, transparent); color: var(--ink-2);
+    font: 500 var(--fs-small)/1.4 var(--sans); opacity: 0; transition: opacity .4s; pointer-events: none;
+}
+.s07-journey .s07-hint.is-on { opacity: 1; }
+
 @media (max-width: 767px) {
+    .s07-journey .s07-hint { top: 8rem; bottom: auto; }
     .s07-journey .s07-np { top: 4.25rem; right: auto; left: 0; } /* under the title on narrow screens */
     .s07-journey .s07-desk { left: 0; right: 0; bottom: 4.25rem; margin-inline: auto; padding: var(--space-2); } /* clear the scroll hint */
     .s07-journey .s07-fader__track { height: 2.75rem; }

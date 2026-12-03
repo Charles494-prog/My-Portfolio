@@ -274,7 +274,7 @@ export default {
         const knobFrom = ['8%', '5%', '12%', '6%'];
         const knobTo = ['78%', '62%', '70%', '85%'];
 
-        const setProgram = (n) => { angles.forEach((a) => a.classList.toggle('is-program', Number(a.dataset.angle) === n)); };
+        const setProgram = (n) => { angles.forEach((a) => { const on = Number(a.dataset.angle) === n; a.classList.toggle('is-program', on); a.setAttribute('aria-pressed', String(on)); }); };
         const setLive = (on) => desk.classList.toggle('is-live', on);
         const fps = 30;
         const tc = { f: 0 };
@@ -425,17 +425,176 @@ export default {
             tc.f = fps * 94 + 17; drawTimecode();
         };
 
+        // ---------- Item 70: the desk becomes the visitor's at the end of the part ----------
+        // Faders: MIC = vocal stem, BAND = instrumental stem, VIDEO = how visible the venue is, STREAM = overall
+        // output. Cam 1/2/3 cut the camera. Dragging the 3D view orbits the shot; ctrl+wheel / pinch zooms (a plain
+        // wheel stays the part navigation). Everything returns to the authored end frame when the visitor scrubs back.
+        const section = $('.s07-journey');
+        const orbitEl = $('.s07-orbit');
+        const hint = $('.s07-hint');
+        const tracks = knobs.map((k) => k.parentElement);
+        const base = knobTo.map((v) => parseFloat(v) / 100); // the authored end positions = "as recorded"
+        const mix = base.slice();
+        const cams = { 1: cam1, 2: cam2, 3: cam3 };
+        const V3 = THREE.Vector3;
+        const orbit = { t: new V3(), r: 20, th: 0, ph: 1, gTh: 0, gPh: 1, gR: 20, fov: 46 };
+        const R_MIN = 6, R_MAX = 42, PH_MIN = .25, PH_MAX = 1.45; // never under the floor, never lost in the fog
+        let interactive = false, left = false, hinted = false, venueA = 1, faded = null;
+
+        const fromShot = (sh) => { // world-relative shot -> orbit state (scene-local)
+            const p = new V3(sh.position[0] - ox, sh.position[1], sh.position[2]);
+            orbit.t.set(sh.target[0] - ox, sh.target[1], sh.target[2]);
+            const d = p.sub(orbit.t);
+            orbit.r = orbit.gR = d.length();
+            orbit.th = orbit.gTh = Math.atan2(d.x, d.z);
+            orbit.ph = orbit.gPh = Math.acos(THREE.MathUtils.clamp(d.y / orbit.r, -1, 1));
+            orbit.fov = sh.fov;
+        };
+        const applyOrbit = () => {
+            const { t, r, th, ph } = orbit;
+            const sp = Math.sin(ph);
+            const y = Math.max(.4, t.y + r * Math.cos(ph));
+            director.set({ position: [ox + t.x + r * sp * Math.sin(th), y, t.z + r * sp * Math.cos(th)], target: [ox + t.x, t.y, t.z], fov: orbit.fov });
+        };
+
+        // VIDEO: fade every material in the part; at 0 the venue is gone and only the page shows
+        const setVenue = (a) => {
+            venueA = a;
+            if (!faded) {
+                faded = new Map();
+                scene.traverse((o) => { const ms = o.material ? [].concat(o.material) : []; ms.forEach((m) => { if (!faded.has(m)) faded.set(m, { o: m.opacity, t: m.transparent, d: m.depthWrite }); }); });
+            }
+            faded.forEach((b, m) => {
+                const full = a >= .999;
+                if (m.transparent !== (full ? b.t : true)) { m.transparent = full ? b.t : true; m.needsUpdate = true; }
+                m.opacity = b.o * a; m.depthWrite = full ? b.d : false;
+            });
+            root.visible = a > .005;
+        };
+        const restoreVenue = () => { if (faded) { setVenue(1); faded = null; } root.visible = true; };
+
+        const applyMix = () => {
+            const rel = (i) => Math.min(1.5, mix[i] / base[i]);
+            ctx.sound?.music?.setMix?.({ voice: rel(0), band: rel(1), out: rel(3) });
+            setVenue(Math.min(1, mix[2] / base[2]));
+        };
+        const setFader = (i, v) => {
+            mix[i] = THREE.MathUtils.clamp(v, 0, 1);
+            knobs[i].style.bottom = `${(mix[i] * 100).toFixed(1)}%`;
+            tracks[i].setAttribute('aria-valuenow', String(Math.round(mix[i] * 100)));
+            tracks[i].setAttribute('aria-valuetext', `${Math.round(mix[i] * 100)} percent`);
+            applyMix();
+        };
+
+        const pickCam = (n) => {
+            if (!interactive || !cams[n]) return;
+            setProgram(n);
+            fromShot(cams[n]); applyOrbit(); // a hard cut, like the switcher's
+            ctx.sound?.play('click');
+        };
+        angles.forEach((a) => a.addEventListener('click', (e) => { if (e.isTrusted) pickCam(Number(a.dataset.angle)); }));
+
+        // fader drag + keyboard
+        tracks.forEach((tr, i) => {
+            const valueAt = (y) => { const r = tr.getBoundingClientRect(); return 1 - (y - r.top) / r.height; };
+            tr.addEventListener('pointerdown', (e) => {
+                if (!interactive) return;
+                e.preventDefault();
+                tr.setPointerCapture(e.pointerId); tr.classList.add('is-dragging');
+                setFader(i, valueAt(e.clientY));
+            });
+            tr.addEventListener('pointermove', (e) => { if (tr.hasPointerCapture(e.pointerId)) setFader(i, valueAt(e.clientY)); });
+            const end = (e) => { if (tr.hasPointerCapture?.(e.pointerId)) tr.releasePointerCapture(e.pointerId); tr.classList.remove('is-dragging'); };
+            tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
+            tr.addEventListener('keydown', (e) => {
+                if (!interactive) return;
+                const step = { ArrowUp: .05, ArrowRight: .05, ArrowDown: -.05, ArrowLeft: -.05, PageUp: .2, PageDown: -.2 }[e.key];
+                if (step != null) setFader(i, mix[i] + step);
+                else if (e.key === 'Home') setFader(i, 0);
+                else if (e.key === 'End') setFader(i, 1);
+                else return;
+                e.preventDefault(); e.stopPropagation(); // arrows here move the fader, not the story
+            });
+        });
+
+        // orbit: drag to look around, two-finger pinch / ctrl+wheel to zoom
+        const ptrs = new Map();
+        let pinch = 0;
+        const hideHint = () => hint.classList.remove('is-on');
+        orbitEl.addEventListener('pointerdown', (e) => {
+            if (!interactive) return;
+            orbitEl.setPointerCapture(e.pointerId);
+            ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            orbitEl.classList.add('is-dragging'); hideHint();
+            if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+        });
+        orbitEl.addEventListener('pointermove', (e) => {
+            const prev = ptrs.get(e.pointerId);
+            if (!prev || !interactive) return;
+            const cur = { x: e.clientX, y: e.clientY };
+            ptrs.set(e.pointerId, cur);
+            if (ptrs.size >= 2) {
+                const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinch) orbit.gR = THREE.MathUtils.clamp(orbit.gR * pinch / d, R_MIN, R_MAX);
+                pinch = d; return;
+            }
+            const k = 2.4 / Math.max(320, innerHeight);
+            orbit.gTh -= (cur.x - prev.x) * k;
+            orbit.gPh = THREE.MathUtils.clamp(orbit.gPh - (cur.y - prev.y) * k, PH_MIN, PH_MAX);
+        });
+        const release = (e) => {
+            ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
+            if (!ptrs.size) orbitEl.classList.remove('is-dragging');
+        };
+        orbitEl.addEventListener('pointerup', release); orbitEl.addEventListener('pointercancel', release);
+        orbitEl.addEventListener('wheel', (e) => {
+            if (!interactive || !e.ctrlKey) return; // plain wheel: the shell's part navigation
+            e.preventDefault();
+            orbit.gR = THREE.MathUtils.clamp(orbit.gR * Math.exp(e.deltaY * .004), R_MIN, R_MAX);
+        }, { passive: false });
+
+        const setInteractive = (on) => {
+            if (on === interactive) return;
+            interactive = on;
+            section.classList.toggle('is-interactive', on);
+            desk.toggleAttribute('data-visitor', on);
+            orbitEl.toggleAttribute('data-visitor', on);
+            [orbitEl, ...tracks].forEach((el) => el.toggleAttribute('data-own-gestures', on));
+            [...angles, ...tracks].forEach((el) => { el.tabIndex = on ? 0 : -1; });
+            if (on) {
+                base.forEach((v, i) => setFader(i, v));
+                const n = angles.findIndex((a) => a.classList.contains('is-program')) + 1 || 1;
+                fromShot(cams[n] ?? cam1);
+                if (!hinted) { hinted = true; hint.classList.add('is-on'); setTimeout(hideHint, 4200); }
+            } else {
+                ptrs.clear(); orbitEl.classList.remove('is-dragging'); hideHint();
+                mix.splice(0, 4, ...base);
+                ctx.sound?.music?.setMix?.({ voice: 1, band: 1, out: 1 });
+                restoreVenue();
+                director.set(cam1); // the authored end frame; the timeline takes over from here as it scrubs back
+            }
+        };
+        const offOrbit = ctx.onFrame((dt) => {
+            setInteractive(!left && tl.progress() >= 1 && ctx.root.classList.contains('is-current'));
+            if (!interactive) return;
+            const k = 1 - Math.exp(-dt * 10); // damped
+            orbit.th += (orbit.gTh - orbit.th) * k;
+            orbit.ph += (orbit.gPh - orbit.ph) * k;
+            orbit.r += (orbit.gR - orbit.r) * k;
+            applyOrbit();
+        });
+
         return {
             timeline: tl,
             scrub: true,            // item 31: the visitor scrolls through 2020 to now
             scrubDistance: 3200,
             static() { showEnd(); gsap.set(rep.wrap, { autoAlpha: 0 }); },
-            onEnter({ from }) { rep.build(from); ctx.sound?.music?.load(); }, // decode the stems while we drive
-            onLeave() { ctx.sound?.music?.stop(); np?.classList.remove('is-playing'); },
+            onEnter({ from }) { left = false; rep.build(from); ctx.sound?.music?.load(); }, // decode the stems while we drive
+            onLeave() { left = true; setInteractive(false); ctx.sound?.music?.stop(); np?.classList.remove('is-playing'); },
             dispose() {
                 ctx.sound?.music?.stop();
                 rep.dispose();
-                offFrame(); offTheme();
+                offFrame(); offTheme(); offOrbit();
                 tl.kill();
                 scene.remove(root);
                 lamps.dispose(); ports.dispose(); heads.dispose(); bodies.dispose(); dashes.dispose();
