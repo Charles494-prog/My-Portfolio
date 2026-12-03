@@ -101,8 +101,9 @@
     .s07-journey .s07-np { top: 4.25rem; right: auto; left: 0; } /* under the title on narrow screens */
     .s07-journey .s07-desk { left: 0; right: 0; bottom: 4.25rem; margin-inline: auto; padding: var(--space-2); } /* clear the scroll hint */
     .s07-journey .s07-fader__track { height: 2.75rem; }
-    .s07-journey .s07-mixer { display: none; }
+    .s07-journey .s07-mixer { gap: var(--space-2); } /* faders stay on phones too (user: no sound mixing on mobile) */
 }
 
 /* Item 93 (mobile): the hint stays on one line at 320. */
 :root[data-device="mobile"] .s07-journey .s07-hint { white-space: nowrap; font-size: 1rem; }
+.s07-journey .s07-fader__track { touch-action: none; } /* finger drags move the fader, not the page */
