@@ -204,6 +204,7 @@ export default {
         ghost.inert = true;
         stage.append(ghost);
         const g = { on: false, x: 0, y: 0, sx: 1, sy: 1 };
+        const closeTarget = { el: closeBtn }; // resolved per frame by the cursor: Part 10's close light when handed over
         const inlineStyles = (src, dst) => {
             const cs = getComputedStyle(src);
             if (cs.display === 'none' || src.hidden) { dst.remove(); return; }
@@ -217,6 +218,8 @@ export default {
             resetWins();
             ghost.replaceChildren();
             g.on = false;
+            closeTarget.el = closeBtn;
+            gsap.set(browser, { clearProps: 'opacity,visibility' });
             if (isStatic || !from || from.id !== 's10-built') return;
             const srcEl = from.section.querySelector('.s10-browser');
             const r = from.rectOf(srcEl);
@@ -238,26 +241,19 @@ export default {
             g.from = { left: r.left - sr.left + stage.scrollLeft, top: r.top - sr.top + stage.scrollTop, w: r.width, h: r.height };
             g.to = tr.width > 2 ? { x: tr.left - r.left, y: tr.top - r.top, sx: tr.width / r.width, sy: tr.height / r.height } : { x: 0, y: 0, sx: .9, sy: .9 };
             gsap.set(ghost, { left: g.from.left, top: g.from.top, width: r.width, height: r.height, x: 0, y: 0, scaleX: 1, scaleY: 1, rotationX: 0, autoAlpha: 1 });
-            gsap.set(desk, { autoAlpha: 0, scale: 1.06 });
+            // Item 65: the handed-over window IS the browser here. The desktop sits behind it; the cursor closes it.
+            closeTarget.el = copy.querySelector('.s10-dot--close') || closeBtn;
+            gsap.set(browser, { autoAlpha: 0 });
+            gsap.set(desk, { autoAlpha: 1, scale: 1 });
             tl.invalidate();
         };
-        // Function-based values read the measurement made in onEnter (no hand-over: the desk is simply there).
-        tl.fromTo(desk, { autoAlpha: () => (g.on ? 0 : 1), scale: () => (g.on ? 1.06 : 1) },
-            { autoAlpha: 1, scale: 1, duration: () => (g.on ? DUR.camera : .01), ease: SPRING_SOFT, ...fr }, 0)
-            .fromTo(ghost, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotationX: 0, transformPerspective: 1200, transformOrigin: '0 0' }, {
-                keyframes: [
-                    { rotationX: () => (g.on ? 8 : 0), z: -60, duration: DUR.base, ease: MOVE },
-                    { x: () => (g.on ? g.to.x : 0), y: () => (g.on ? g.to.y : 0), scaleX: () => (g.on ? g.to.sx : 1), scaleY: () => (g.on ? g.to.sy : 1), rotationX: 0, z: 0, duration: DUR.slow, ease: MOVE },
-                ],
-                ...fr,
-            }, 0)
-            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0) }, { autoAlpha: 0, duration: DUR.micro, ease: EXIT, ...fr }, .85);
-
         // 1. Close the browser window.
-        tl.add(cursor.enter({ x: .5, y: .7 }, { from: 'bottom', duration: .6 }), .9)
-            .add(cursor.moveTo(closeBtn, { duration: DUR.slow }))
-            .add(cursor.click({ onClick: (fwd) => closeBtn.classList.toggle('is-pressed', fwd) }))
-            .fromTo(browser, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .92, duration: DUR.base, ease: EXIT, ...fr })
+        tl.add(cursor.enter({ x: .5, y: .7 }, { from: 'bottom', duration: .6 }), .3)
+            .add(cursor.moveTo(closeTarget, { duration: DUR.slow }))
+            .add(cursor.click({ onClick: (fwd) => closeTarget.el.classList.toggle('is-pressed', fwd) }))
+            .addLabel('closeWin')
+            .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0), scale: 1, y: 0, transformOrigin: '50% 50%' }, { autoAlpha: 0, scale: .9, y: 24, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
+            .fromTo(browser, { autoAlpha: () => (g.on ? 0 : 1), scale: 1 }, { autoAlpha: 0, scale: .92, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
             .call(setMenu('Finder'), null, '<')
             .fromTo(dock, { yPercent: 160 }, { yPercent: 0, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, '<.15');
 

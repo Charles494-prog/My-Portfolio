@@ -215,18 +215,11 @@ export default {
             .add(cursor.exit({ to: 'right', duration: .5 }), '+=.2')
             .addLabel('explore');
 
-        // Beat 5 (after the visitor's turn): close the browser window.
-        tl.add(cursor.signal((on) => { if (on) show('root'); }))
-            .add(cursor.enter(closeDot, { from: 'right', duration: .7 }))
-            .add(cursor.click())
-            .fromTo(browser, { scale: 1, autoAlpha: 1, y: 0 }, { scale: .9, autoAlpha: 0, y: 24, duration: DUR.base, ease: EXIT, ...io })
-            .fromTo(head, { autoAlpha: 1 }, { autoAlpha: 0, y: -8, duration: DUR.fast, ease: EXIT, ...io }, '<')
-            .add(cursor.exit({ to: 'right', duration: .4 }), '<.1')
-            .add(director.zoomOut({ by: 3, duration: DUR.camera, ease: MOVE }), '<');
+        // Part 10 ends with the browser open on the Drive; Part 11 opens on this exact window, the cursor
+        // closes it there and the macOS desktop is revealed (user item 65).
 
         return {
             timeline: tl,
-            steps: ['explore'],
             onEnter,
             static() {
                 ghost.replaceChildren();
