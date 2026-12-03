@@ -51,7 +51,22 @@ export default {
         const penAt = (x, y) => pen.setAttribute('transform', `translate(${x} ${y})`);
         const along = (path, p) => { const L = path.getTotalLength(); const pt = path.getPointAtLength(L * p); return [pt.x, pt.y]; };
         let penSrc = 'name'; // which beat the pen follows
+        // Item 86: pencil sound while any stroke or the handwriting is mid-draw; the eraser plays it slower.
+        // A short watchdog turns it off when updates stop (pause, scrub end, jump).
+        let quiet = 0, lastRate = 0;
+        const penOff = () => { clearTimeout(quiet); lastRate = 0; ctx.sound?.drawing?.(false); };
+        const mid = (v) => v > 0 && v < 1;
+        const soundTick = () => {
+            const erasing = mid(s.erase);
+            const drawing = ['title', 'name', 'axes', 'bar', 'old', 'cap', 'write'].some((k) => mid(s[k]));
+            if (!erasing && !drawing) { penOff(); return; }
+            const rate = erasing ? .7 : 1;
+            if (rate !== lastRate) { lastRate = rate; ctx.sound?.drawing?.(true, { rate }); }
+            clearTimeout(quiet);
+            quiet = setTimeout(penOff, 140);
+        };
         const render = () => {
+            soundTick();
             ink.style.clipPath = `inset(-20% ${(1 - s.title) * 100}% -20% 0)`;
             nameRect.setAttribute('width', lerp(NAME_X0, NAME_X1, s.name));
             axes.style.strokeDashoffset = 1 - s.axes;
@@ -70,7 +85,7 @@ export default {
             if (penSrc === 'name') penAt(lerp(NAME_X0, NAME_X1, s.name), 48 + Math.sin(s.name * 40) * 5);
             else if (penSrc === 'axes') penAt(...along(axes, s.axes));
             else if (penSrc === 'bar') penAt(...along(bar, s.bar));
-            else if (penSrc === 'old') penAt(lerp(470, 578, s.old), 120 + Math.sin(s.old * 30) * 5);
+            else if (penSrc === 'old') penAt(lerp(478, 566, s.old), 178 + Math.sin(s.old * 30) * 5);
             else if (penSrc === 'cap') penAt(...along(capPath, s.cap));
             else if (penSrc === 'write') penAt(lerp(NEW_X0, NEW_X1, s.write), 178 + Math.sin(s.write * 36) * 5);
         };
@@ -118,7 +133,7 @@ export default {
             .to({}, { duration: .8 });
         render();
 
-        const end = () => { Object.assign(s, { title: 1, name: 1, axes: 1, bar: 1, hatch: 1, old: 1, erase: 1, cap: 1, write: 1, pen: 0, eraser: 0 }); render(); };
+        const end = () => { penOff(); Object.assign(s, { title: 1, name: 1, axes: 1, bar: 1, hatch: 1, old: 1, erase: 1, cap: 1, write: 1, pen: 0, eraser: 0 }); render(); };
         return {
             timeline: tl,
             steps: ['drawn'],
@@ -126,8 +141,11 @@ export default {
                 fill(direction > 0 ? from : null);
                 if (direction > 0) { zero(); render(); gsap.set(ghost, { autoAlpha: 1, yPercent: 0, scale: 1 }); gsap.set([sheet, eyebrow, line], { autoAlpha: 0 }); }
             },
-            dispose() { ghost.remove(); },
+            onActive(on) { if (!on) penOff(); },
+            onLeave() { penOff(); },
+            dispose() { penOff(); ghost.remove(); },
             static() {
+                penOff();
                 ghost.replaceChildren();
                 end();
                 gsap.set([sheet, eyebrow, line, ghost], { clearProps: 'all' });

@@ -23,8 +23,13 @@
 .s05-reports .s05-name { font-size: 36px; }
 .s05-reports .s05-axis-note { font-size: 20px; font-weight: 500; fill: var(--muted); }
 .s05-reports { --crayon-red: #e2483d; --crayon-orange: #f39a2b; --crayon-green: #3aa655; --crayon-blue: #3b6fd8; }
-.s05-reports .s05-old { font-size: 38px; fill: var(--crayon-red); filter: url(#s05-crayon); }
-.s05-reports .s05-new { font-size: 40px; fill: var(--crayon-green); filter: url(#s05-crayon); }
+/* Item 87: labels are clean bold handwriting in solid ink (no crayon filter); a paper-coloured halo keeps
+   "30 days" legible on the hatch inside the bar. */
+.s05-reports { --label-old: #b8322a; --label-new: #23803f; }
+:root[data-theme="dark"] .s05-reports, .dark .s05-reports { --label-old: #ff7a6e; --label-new: #5fd07f; }
+.s05-reports .s05-label { font-weight: 700; paint-order: stroke fill; stroke: var(--surface-solid); stroke-width: 7px; stroke-linejoin: round; }
+.s05-reports .s05-old { font-size: 40px; fill: var(--label-old); }
+.s05-reports .s05-new { font-size: 42px; fill: var(--label-new); }
 .s05-reports .s05-axes { stroke: var(--crayon-blue); filter: url(#s05-crayon); }
 .s05-reports .s05-ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .s05-reports .s05-bar { stroke: var(--crayon-red); stroke-width: 4.5; filter: url(#s05-crayon); }
