@@ -103,19 +103,33 @@ export default {
         // Entries start dim; each brightens as the roll slows on it, then dims as it passes.
         tl.fromTo(entries, { opacity: .18 }, { opacity: .18, duration: .01 }, 1);
 
+        // Item 83: the narrator drags the roll like a person would. Rest in the middle (not pressed), press,
+        // pull up while holding (the roll follows the cursor 1:1), release; glide back to the middle, repeat.
+        // `grip` reads the live roll offset each frame, so the cursor travels exactly with the content.
+        const anchorY = () => { const r = win.getBoundingClientRect(); return r.top + r.height * .62; };
+        const mid = { x: .5, get y() { return anchorY() / innerHeight; } };
+        const gripFor = (fromFn) => ({ x: .5, get y() { return (anchorY() + (gsap.getProperty(roll, 'y') - fromFn())) / innerHeight; } });
+
         let prev = startY;
         entries.forEach((el, i) => {
             const target = () => -centerOf(el);
             const from = prev;
             const at = `s${i}`;
-            tl.addLabel(at)
-                .fromTo(roll, { y: from }, { y: target, duration: i === 0 ? 1 : .8, ease: SPRING }, at)
-                .fromTo(el, { opacity: .18 }, { opacity: 1, duration: DUR.base, ease: SPRING }, `${at}+=.35`);
-            if (i > 0) tl.fromTo(entries[i - 1], { opacity: 1 }, { opacity: .3, duration: DUR.fast, ease: EXIT }, at);
+            tl.addLabel(at);
             if (i === 0) {
-                // The cursor narrator drops in to point at the first credit while the roll holds.
-                tl.add(cursor.enter({ el, at: [.92, .5] }, { from: 'right', duration: .7 }), `${at}+=.9`)
-                    .add(cursor.hover({ duration: DUR.fast }));
+                // The credits rise on their own; the narrator then drops in and settles in the middle.
+                tl.fromTo(roll, { y: from }, { y: target, duration: 1, ease: SPRING }, at)
+                    .fromTo(el, { opacity: .18 }, { opacity: 1, duration: DUR.base, ease: SPRING }, `${at}+=.35`)
+                    .add(cursor.enter(mid, { from: 'right', duration: .7 }), `${at}+=.9`);
+            } else {
+                // Back to the middle (released), then press and pull the roll up by exactly one entry.
+                const grab = .45 + .15; // glide + press dip
+                const pull = .8;
+                tl.add(cursor.moveTo(mid, { duration: .45 }), at)
+                    .add(cursor.drag(gripFor(from), { duration: pull, ease: 'none' }), `${at}+=.45`)
+                    .fromTo(roll, { y: from }, { y: target, duration: pull, ease: 'power2.inOut' }, `${at}+=${grab}`)
+                    .fromTo(entries[i - 1], { opacity: 1 }, { opacity: .3, duration: DUR.fast, ease: EXIT }, `${at}+=${grab}`)
+                    .fromTo(el, { opacity: .18 }, { opacity: 1, duration: DUR.base, ease: SPRING }, `${at}+=${grab + .35}`);
             }
             tl.to({}, { duration: .7 }); // hold: the roll rests on this entry
             prev = target;
