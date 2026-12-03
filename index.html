@@ -35,18 +35,11 @@
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
     </button>
 
-    <button class="theme-toggle sound-toggle" id="soundToggle" type="button" aria-label="Turn sound off" aria-pressed="false">
-        <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-        <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>
-    </button>
-
-    <!-- Intro (item 33): shown before Part 1; > / scroll / Enter starts the story. -->
+'    <!-- Intro (items 33, 82): shown before Part 1; > / Enter starts the story. Any click or key unlocks audio. -->
     <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
         <div class="intro-inner">
             <h1 class="intro-title" id="intro-title">This portfolio tells a story.</h1>
-            <p class="intro-lead">Use the <span class="intro-key" aria-label="next button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span> button or scroll to move through it.</p>
-            <div class="intro-mouse" aria-hidden="true"><span class="intro-wheel"></span></div>
-            <button type="button" class="intro-start" id="introStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Start with sound</button>
+            <p class="intro-lead">Better experience with headphones and a mouse.</p>
         </div>
     </section>
 
@@ -54,19 +47,17 @@
         <!-- scenes -->
     </main>
 
-    <!-- Step controls: Back, step indicator, Next. Keys: Enter/Space/ArrowRight/ArrowDown = Next, ArrowLeft/ArrowUp = Back. Wheel/touchpad/swipe: one gesture = one part. -->
+    <!-- Step controls: Back, step indicator, Next. Keys: Enter/Space/ArrowRight/ArrowDown = Next, ArrowLeft/ArrowUp = Back. Item 80: the wheel/swipe only scrubs scrub parts; < > sit at the vertical middle, left and right edges. -->
     <div class="stepper">
         <p class="step-count" aria-hidden="true"><span id="stepNow">01</span><span class="step-sep">/</span><span id="stepTotal">13</span></p>
-        <div class="step-buttons">
-            <button type="button" class="step-back" id="prevScene" aria-label="Back" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-            </button>
-            <button type="button" class="step-next" id="nextScene" aria-label="Next">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-            </button>
-        </div>
+        <button type="button" class="step-back" id="prevScene" aria-label="Back" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="step-next" id="nextScene" aria-label="Next">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
     </div>
-    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span>Scroll to continue</p>
+    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span>Scroll to play</p>
     <p class="sr-only" id="sceneAnnouncer" aria-live="polite"></p>
 </body>
 </html>

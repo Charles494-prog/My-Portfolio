@@ -2,7 +2,8 @@
 // 'sent' = iPhone "message sent" whoosh: play it when the narrator's own chat message is sent (Round 5 item 39).
 // 'click' / 'rightClick' are synthesized with WebAudio (Round 5 item 41); the cursor plays them on its clicks.
 // Short, quiet UI blips from /sounds. Silent until the visitor's first interaction (autoplay rules);
-// on by default after that; the mute choice is remembered in localStorage.
+// on by default after that. Item 82: there is no mute toggle any more, so sound is always on (an old stored
+// mute choice is cleared so a returning visitor is not stuck silent).
 const NAMES = ['notify', 'sent', 'receive', 'record', 'click', 'typing'];
 const KEY = 'portfolio-muted';
 const VOLUME = 0.5;
@@ -13,7 +14,7 @@ const GATE = 0.02;   // leading samples quieter than this are skipped (the downl
 export function createSound({ button } = {}) {
     let unlocked = false;
     let muted = false;
-    try { muted = localStorage.getItem(KEY) === '1'; } catch { /* storage blocked */ }
+    try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
     let ac = null, master = null;
     const clips = {}; // name -> { buf, offset }
 
@@ -196,7 +197,6 @@ export function createSound({ button } = {}) {
         muted = !!v;
         applyMusic();
         applyTyping();
-        try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* storage blocked */ }
         reflect();
     }
 

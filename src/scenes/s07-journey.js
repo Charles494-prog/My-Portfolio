@@ -221,6 +221,31 @@ export default {
             pivot.rotation.x = .55;
             cans.push(canOn); spots.push({ pivot, phase: i * 1.3 });
         }
+        // LED wall (item 81): the track title is a title card on the stage screen, not a DOM pill
+        const ledCv = document.createElement('canvas'); ledCv.width = 2048; ledCv.height = 820;
+        const ledTex = keep(new THREE.CanvasTexture(ledCv)); ledTex.colorSpace = THREE.SRGBColorSpace; ledTex.anisotropy = maxAniso;
+        const ledMat = keep(new THREE.MeshBasicMaterial({ map: ledTex, transparent: true, opacity: 0, toneMapped: false }));
+        const ledW = 8.6, ledH = ledW * 820 / 2048;
+        const ledFrame = new THREE.Mesh(keep(new THREE.BoxGeometry(ledW + .2, ledH + .2, .15)), inkMat);
+        ledFrame.position.set(0, 3.45, -2.05); stageG.add(ledFrame);
+        const led = new THREE.Mesh(keep(new THREE.PlaneGeometry(ledW, ledH)), ledMat);
+        led.position.set(0, 3.45, -1.96); stageG.add(led);
+        const drawLed = () => {
+            const g = ledCv.getContext('2d'); const W = ledCv.width, H = ledCv.height;
+            const col = ctx.theme.colors;
+            g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, W, H); // an LED panel is dark in either theme
+            g.fillStyle = css(col.human); g.fillRect(0, H - 18, W, 18);
+            g.textAlign = 'center';
+            g.fillStyle = '#c9ccd2'; g.font = '600 64px Inter, system-ui, sans-serif';
+            g.letterSpacing = '12px'; g.fillText('NOW PLAYING', W / 2, 230); g.letterSpacing = '0px';
+            g.fillStyle = '#f5f5f2'; g.font = 'italic 400 260px Fraunces, Georgia, serif';
+            g.fillText('Multo', W / 2, 500);
+            g.fillStyle = '#b9bcc2'; g.font = '500 92px Inter, system-ui, sans-serif';
+            g.fillText('Cup of Joe', W / 2, 660);
+            ledTex.needsUpdate = true;
+        };
+        drawLed();
+        document.fonts?.ready?.then(drawLed);
         // the crowd (item 67): 400 small people, a head and shoulders each, with an aisle down the middle that the
         // road leads into, so the camera can glide between them to the stage
         const crowdG = new THREE.Group();
@@ -261,12 +286,12 @@ export default {
             roadMat.color.copy(th.colors.machine); edgeMat.color.copy(th.colors.machine);
             litMat.color.copy(th.colors.human); haloMat.color.copy(th.colors.human); beamMat.color.copy(th.colors.human);
             dimMat.color.copy(th.colors.muted); inkMat.color.copy(th.colors.ink); crowdMat.color.copy(th.colors.ink2);
-            redrawSigns();
+            redrawSigns(); drawLed();
         });
 
         // ---------- DOM ----------
         const vol = { v: 0 }; // music level 0..1, scrubbed by the timeline
-        const np = $('.s07-np');
+        const np = $('.s07-np'); // visually hidden now; keeps the is-playing state for screen readers
         const desk = $('.s07-desk');
         const angles = $$('.s07-angle');
         const timecode = $('.s07-timecode');
@@ -285,7 +310,6 @@ export default {
         };
 
         gsap.set(desk, { autoAlpha: 0, y: 24, scale: .94, transformOrigin: '50% 100%' });
-        gsap.set(np, { autoAlpha: 0, y: -12 });
         knobs.forEach((k, i) => gsap.set(k, { bottom: knobFrom[i] }));
         setProgram(0);
 
@@ -365,7 +389,7 @@ export default {
             .fromTo(crowdG.scale, { y: .001 }, { y: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party')
             .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.2')
             .add(cans.map((c) => pop(c, .7, .5)), 'party+=.2')
-            .fromTo(np, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.3')
+            .fromTo(ledMat, { opacity: 0 }, { opacity: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.3')
             .fromTo(vol, { v: 0 }, { v: .45, duration: 1.6, ease: 'none', immediateRender: false, onUpdate: setVol }, 'party')
             .add(director.path([
                 aisle(-84, 1.35, -100, 1.5, 58),   // the road ends at the back row
@@ -417,7 +441,7 @@ export default {
 
         const showEnd = () => {
             gsap.set(desk, { autoAlpha: 1, y: 0, scale: 1 });
-            gsap.set(np, { autoAlpha: 1, y: 0 });
+            ledMat.opacity = 1;
             crowdG.scale.y = 1;
             signs.forEach((sg) => { sg.panel.scale.setScalar(1); sg.on.scale.setScalar(.7); sg.halo.scale.setScalar(1.4); });
             knobs.forEach((k, i) => gsap.set(k, { bottom: knobTo[i] }));

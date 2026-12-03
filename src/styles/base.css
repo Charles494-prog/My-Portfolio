@@ -138,9 +138,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .theme-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 .theme-toggle svg { width: 18px; height: 18px; }
 .i-moon { display: none; }
-.sound-toggle { right: 64px; }
-.sound-toggle .i-mute, .sound-toggle.is-muted .i-sound { display: none; }
-.sound-toggle.is-muted .i-mute { display: block; }
 :root[data-theme="dark"] .i-sun { display: none; }
 :root[data-theme="dark"] .i-moon { display: block; }
 @media (prefers-color-scheme: dark) {
@@ -148,7 +145,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
     :root:not([data-theme="light"]) .i-moon { display: block; }
 }
 
-/* ---------- Stepper: step count (left), Back + Next (right) ---------- */
+/* ---------- Stepper: step count (bottom left); Back / Next at the vertical middle, left and right edges (item 80) ---------- */
 .stepper {
     position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; pointer-events: none;
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
@@ -216,13 +213,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .no-js .intro { display: none; }
 .intro-inner { display: grid; justify-items: center; gap: var(--space-4); text-align: center; max-width: 34rem; }
 .intro-title { font-size: var(--fs-h2); text-wrap: balance; }
-.intro-start { display: inline-flex; align-items: center; gap: .55rem; min-height: 48px; margin-top: var(--space-5, 1.5rem); padding: 0 1.4rem;
-    border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 600 1rem/1 var(--sans); cursor: pointer;
-    box-shadow: var(--shadow); transition: transform .3s var(--ease-spring, cubic-bezier(.2,.9,.25,1)), box-shadow .3s; }
-.intro-start:hover { transform: translateY(-2px) scale(1.02); }
-.intro-start:active { transform: scale(.97); }
-.intro-start:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.intro-start svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .intro-lead { font-size: var(--fs-lead); color: var(--ink-2); text-wrap: balance; }
 .intro-key {
     display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; vertical-align: -.35em;
@@ -252,3 +242,13 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .scrub-hint .intro-mouse { width: 20px; height: 32px; margin: 0; border-radius: 11px; border-width: 1.5px; }
 .scrub-hint .intro-wheel { top: 6px; height: 6px; width: 3px; margin-left: -1.5px; }
 @media (max-width: 520px) { .scrub-hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px); } }
+
+/* ---------- Item 80: < > at the vertical middle of the screen, < on the left edge, > on the right ---------- */
+.stepper .step-back, .stepper .step-next { position: fixed; top: 50%; translate: 0 -50%; z-index: 50; }
+.stepper .step-back { left: max(12px, env(safe-area-inset-left)); }
+.stepper .step-next { right: max(12px, env(safe-area-inset-right)); }
+.stepper .step-next:hover, .stepper .step-next:active { transform: none; }
+@media (max-width: 520px) { .stepper .step-back, .stepper .step-next { width: 44px; min-height: 44px; } }
+/* Scroll-to-play hint (item 80): only on scrub parts; the wheel dot rolls down on a loop */
+.scrub-hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
+@media (max-width: 520px) { .scrub-hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 44px); } }

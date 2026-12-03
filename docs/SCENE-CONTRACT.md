@@ -1,5 +1,23 @@
 # Scene contract (step model)
 
+## Items 80-82 (supersede anything below that conflicts)
+
+- **No scroll navigation (item 80)**: the wheel / touchpad and vertical swipes NEVER change parts. Moving on is
+  only `<` / `>`, the arrow keys (Enter/Space/ArrowRight/ArrowDown = next, ArrowLeft/ArrowUp = back) and a
+  horizontal swipe on touch. The wheel and vertical swipe ONLY scrub a `scrub: true` part (Part 7's road) between
+  progress 0 and 1; at either end they do nothing more.
+- **Controls position (item 80)**: `<` sits at the vertical middle on the left edge, `>` at the vertical middle on
+  the right edge (48px, 44px under 520px). The part counter stays bottom-left. Keep the left/right ~64px of the
+  stage free of essential content at the vertical middle.
+- **Scroll to play (item 80)**: on a scrub part a "Scroll to play" pill with an animated mouse-wheel dot shows at
+  the bottom centre until the scrub reaches its end; `>` is hidden meanwhile and returns at progress 1.
+- **Intro (item 82)**: "This portfolio tells a story." / "Better experience with headphones and a mouse." No
+  buttons; `>` / Enter starts Part 1. Any click or key unlocks audio.
+- **Sound (item 82)**: no mute toggle; only the theme toggle stays top-right. Sound is always on after unlock
+  (`ctx.sound.setMuted` still exists for code, but nothing in the UI calls it).
+- **Part 7 title (item 81)**: "Now playing / Multo / Cup of Joe" is a title card on the stage LED wall in 3D; the
+  DOM `.s07-np` is screen-reader only.
+
 ## Round 4 shell APIs (supersede anything below that conflicts)
 
 - **Intro**: an intro screen ("This portfolio tells a story...", animated mouse-scroll icon) precedes Part 1.

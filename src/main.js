@@ -22,7 +22,7 @@ const HANDOFF_DURATION = DUR.camera; // seconds for the camera handoff between s
 let isStatic = html.classList.contains('is-static'); // no WebGL: canvas hidden, scenes still step
 const instant = () => reducedMotion || isStatic;     // scenes jump to their end state
 const theme = createTheme();
-const sound = createSound({ button: document.getElementById('soundToggle') });
+const sound = createSound();
 
 // ---------- Renderer (falls back to static if WebGL is unavailable) ----------
 const canvas = document.getElementById('world');
@@ -497,10 +497,8 @@ addEventListener('keydown', (e) => {
 });
 
 // ---------- Wheel / touchpad / swipe ----------
-// One gesture = one part (or one step). Locked while a part plays. Scrub parts take the wheel continuously
-// until their end; the next separate gesture moves on.
-const WHEEL_MIN = 60, WHEEL_LOCK = 1100, WHEEL_QUIET = 160;
-let wheelAcc = 0, wheelLockUntil = 0, lastWheel = 0;
+// Item 80: the wheel never changes parts. It only drives scrub parts (Part 7's road) between progress 0 and 1;
+// moving on is always < / > or the arrow keys. Locked while a part plays.
 
 function forward() {
     if (current < 0 || current < mounted.length - 1) next();
@@ -518,28 +516,18 @@ addEventListener('wheel', (e) => {
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * scale;
     const dir = Math.sign(d);
     if (!dir) return;
-    if (current >= 0 && stageCanScroll(dir)) { wheelAcc = 0; return; }
+    if (current >= 0 && stageCanScroll(dir)) return;
     e.preventDefault();
-    const now = performance.now();
-    const gap = now - lastWheel; lastWheel = now;
-    if (busy) { wheelLockUntil = now + 300; return; } // locked while playing
+    if (busy) return; // locked while playing
     const m = mounted[current];
     if (isScrub(m)) {
         const p = m.timeline.progress();
         const target = scrubTween ? scrubTween.vars.progress : p;
         if ((dir > 0 && target < 1) || (dir < 0 && target > 0)) {
             scrubTo(target + d / (m.result.scrubDistance || SCRUB_PX));
-            wheelLockUntil = now + WHEEL_LOCK; // reaching an edge must not carry on into the next part
-            return;
         }
     }
-    if (now < wheelLockUntil) return;
-    if (gap < WHEEL_QUIET && now < wheelLockUntil + 700) return;
-    if (gap > 250 || Math.sign(wheelAcc) !== dir) wheelAcc = 0;
-    wheelAcc += d;
-    if (Math.abs(wheelAcc) < WHEEL_MIN) return;
-    wheelAcc = 0; wheelLockUntil = now + WHEEL_LOCK;
-    if (dir > 0) forward(); else back();
+    // Item 80: outside a scrub part's road the wheel never changes parts; only < > / keys do.
 }, { passive: false });
 
 let touch = null, lastSwipe = 0;
@@ -562,6 +550,8 @@ addEventListener('touchend', (e) => {
         const p = m.timeline.progress();
         if ((dir > 0 && p < 1) || (dir < 0 && p > 0)) { scrubTo(p + dir * Math.min(.35, Math.abs(dist) / innerHeight)); return; }
     }
+    // Item 80: a vertical swipe (scroll gesture) never changes parts; a horizontal swipe still does (touch has no < > reach issue).
+    if (vertical) return;
     const now = performance.now();
     if (now - lastSwipe < 500) return;
     lastSwipe = now;
@@ -570,7 +560,6 @@ addEventListener('touchend', (e) => {
 
 document.getElementById('themeToggle').addEventListener('click', () => theme.toggle());
 
-document.getElementById('introStart')?.addEventListener('click', () => { sound.unlock(); setTimeout(() => sound.play('click'), 0); next(); });
 
 // A link to another part while the site is open (e.g. clicking /#s07-journey, or editing the address bar)
 // jumps straight there in its finished state, like a fresh deep link. replaceState never fires this.
