@@ -160,7 +160,8 @@ export default {
         // Beat 1: a new tab grows out of the shared post: window, tab, loading bar, then the front page.
         tl.fromTo(browser, { autoAlpha: 0, x: () => org.x, y: () => org.y, scaleX: () => org.sx, scaleY: () => org.sy },
             { autoAlpha: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, duration: DUR.slow + .2, ease: SPRING_SOFT, ...fr }, .15)
-            .fromTo(ghost, { scale: 1, opacity: 1 }, { scale: .97, opacity: .35, duration: DUR.slow, ease: SPRING, ...fr }, .15)
+            // Phone: the post fades out entirely as the app launches over it (no half-faded strip above the app).
+            .fromTo(ghost, { scale: 1, opacity: 1 }, phone ? { scale: 1, opacity: 0, duration: DUR.base, ease: EXIT, ...fr } : { scale: .97, opacity: .35, duration: DUR.slow, ease: SPRING, ...fr }, .15)
             .set(ghost, { autoAlpha: 0 }, .95)
             .fromTo(tabNew, { autoAlpha: 0, scaleX: .2 }, { autoAlpha: 1, scaleX: 1, duration: DUR.base, ease: SPRING_POP, ...fr }, .45)
             .fromTo(load, { autoAlpha: 1, scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power1.out', ...fr }, .55)

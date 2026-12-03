@@ -83,11 +83,17 @@ export default {
         // last line actually shown instead. Desktop keeps scrollHeight (unchanged).
         const toBottom = mobile ? () => {
             let last = null;
-            for (const el of body.querySelectorAll('.s11b-ln, .s11b-case > *')) { if (getComputedStyle(el).visibility !== 'hidden' && el.offsetHeight) last = el; }
+            for (const el of body.querySelectorAll('.s11b-ln, .s11b-case > h3, .s11b-case dl > div')) { if (getComputedStyle(el).visibility !== 'hidden' && el.offsetHeight) last = el; }
             if (!last) { body.scrollTop = 0; return; }
             const b = body.getBoundingClientRect(); const r = last.getBoundingClientRect();
             body.scrollTop = Math.max(0, body.scrollTop + r.bottom - b.bottom + 12);
         } : () => { body.scrollTop = body.scrollHeight; };
+        const caseEl = $('.s11b-case');
+        // Item 94: on phones the trophy case prints row by row (each heading and entry), scrolling as it goes,
+        // instead of three whole blocks landing at once. Desktop keeps its block stagger.
+        const caseRows = mobile
+            ? [...caseEl.querySelectorAll(':scope > h3, :scope > dl > div')]
+            : [...caseEl.children];
         const menu = (name) => () => { menuApp.textContent = name; };
 
         if (!isStatic) {
@@ -97,6 +103,7 @@ export default {
             gsap.set(lines, { autoAlpha: 0 });
             gsap.set(banner, { autoAlpha: 0, x: 40 });
             gsap.set(barFill, { scaleX: 0 });
+            if (mobile) gsap.set(caseRows, { autoAlpha: 0 });
         }
 
         // Typing: a proxy counter writes a growing slice, so scrubbing back un-types cleanly.
@@ -146,7 +153,7 @@ export default {
             .fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: .7, ease: SPRING_SOFT, ...fr })
             .add(show(run, 0), '+=.25').add(type(2, .5))
             .add(show(afterRun[0], 0), '+=.2')
-            .fromTo(afterRun[0].children, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: DUR.fast, stagger: STAGGER * 1.6, ...fr, onUpdate: toBottom }, '<')
+            .fromTo(caseRows, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: DUR.fast, stagger: mobile ? .24 : STAGGER * 1.6, ...fr, onUpdate: toBottom }, '<')
             .add(show(afterRun.slice(1), 0));
 
         // 4. Read time, then the banner slides in while the terminal stays up.
@@ -163,7 +170,7 @@ export default {
             static() {
                 cmds.forEach((c, i) => { c.textContent = full[i]; });
                 if (pw) pw.textContent = pwFull;
-                gsap.set([term, ...lines, banner, barFill, ...afterRun[0].children], { clearProps: 'opacity,visibility,transform' });
+                gsap.set([term, ...lines, banner, barFill, ...caseRows], { clearProps: 'opacity,visibility,transform' });
                 gsap.set(tools, { autoAlpha: 0 });
                 menuApp.textContent = 'Terminal';
                 darkApp(true);
