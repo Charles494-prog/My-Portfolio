@@ -75,8 +75,34 @@ export function createSound({ button } = {}) {
         } catch { /* ignore */ }
     }
 
+    // Crowd ambience (Round 11 item 66): a soft band-passed noise bed whose level a scrubbed scene sets, 0..1.
+    // Silent when muted, before the first interaction, or at level 0. Scenes call crowd(0) when they leave.
+    let crowdGain = null, crowdLevel = 0;
+    const applyCrowd = () => {
+        if (!crowdGain) return;
+        const v = muted || document.hidden ? 0 : crowdLevel * 0.35;
+        crowdGain.gain.setTargetAtTime(v, ac.currentTime, 0.08);
+    };
+    function crowd(level) {
+        crowdLevel = Math.max(0, Math.min(1, Number(level) || 0));
+        if (!crowdGain) {
+            if (!unlocked || !ac || crowdLevel === 0) return;
+            try {
+                const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+                let b = 0;
+                for (let i = 0; i < len; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 4; }
+                const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+                const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.6;
+                crowdGain = ac.createGain(); crowdGain.gain.value = 0;
+                src.connect(bp).connect(crowdGain).connect(master); src.start();
+            } catch { crowdGain = null; return; }
+        }
+        applyCrowd();
+    }
+
     function setMuted(v) {
         muted = !!v;
+        applyCrowd();
         try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* storage blocked */ }
         reflect();
     }
@@ -84,5 +110,5 @@ export function createSound({ button } = {}) {
     button?.addEventListener('click', () => setMuted(!muted));
     reflect();
 
-    return { play, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
+    return { play, crowd, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
 }

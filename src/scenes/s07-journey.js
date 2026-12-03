@@ -1,26 +1,25 @@
 // s07-journey: Journey, 2020 to now. Owned by the s07-journey scene agent (see docs/SCENE-CONTRACT.md).
-// Storyboard beats: a road of light into the distance, the camera flies along it.
-//   2020 joined the tech volunteer team (marker lights) -> 2020-24 small moments (network cabling,
-//   first broadcasts) -> 2024 promoted to Tech Lead (bigger marker) -> present, the road keeps going,
-//   "...and we're not done." -> the party: lights come up, 3D stage with truss lights, a 400-dot
-//   instanced crowd, sweeping spotlights; Overall Organizer of a TEDx-style event, 400 attendees.
-// AV ideas, all included: mixing console faders that move through the scene, OBS-style switcher cutting between
-// three camera angles, LIVE timecode + red tally light, a camera rig orbiting the stage.
-// End state: every milestone listed, desk live on Cam 1, stage lit. Static mode shows the same.
+// Round 11 item 66: a scroll-driven drive down the road. Each milestone is a 3D checkpoint beside the road with
+// its words on a thick 3D sign; scrolling drives past them and they slide behind us:
+//   2020 joined the church tech volunteer team -> 2020-24 cabling, workstations, first broadcasts, training
+//   -> 2024 Tech Lead -> "...and we're not done yet" (camera zooms in) -> speed up onto the highway, under a
+//   gantry: Lead Organizer of a TEDx-style event, 400 attendees -> zoom into the concert: 3D stage, 400-dot
+//   crowd, spotlights; the switcher cuts camera angles and the faders ride the crowd ambience up (ctx.sound.crowd).
+// End state: desk live on Cam 1, stage lit, every sign standing. Facts are also in an sr-only list.
 import './s07-journey.css';
 import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 import { createReplica } from './s06-tests.replica.js';
 
 const ROAD_START = 6;
-const ROAD_LEN = 66;
-const STAGE_Z = -50;
+const ROAD_LEN = 96;
+const STAGE_Z = -102;
 const CROWD = 400; // storyboard: "a crowd made of 400 small dots"
 
 export default {
     id: 's07-journey',
     title: 'Journey: 2020 to now',
     continuesFrom: true, // Round 5 item 40: begins on Part 6's end frame, which tips down into the road
-    speed: 1.8,                  // 22.8 timeline units -> about 12.7 s of real time
+    speed: 1.8,
     camera: {
         home: { position: [0, 3.2, 14], target: [0, 0, -6], fov: 45 },
         handoff: 'push',
@@ -33,8 +32,8 @@ export default {
         const disposables = [];
         const keep = (o) => { disposables.push(o); return o; };
 
-        // Desktop text sits on the left, so the road runs slightly right of centre.
-        const ox = isMobile ? 0 : 4;
+        // Item 66: no text column any more; the road runs down the centre and the words live in 3D.
+        const ox = 0;
         const root = new THREE.Group();
         root.position.x = ox;
         scene.add(root);
@@ -74,22 +73,97 @@ export default {
         }
         root.add(lamps);
 
-        // ---------- milestone markers ----------
-        const postGeo = keep(new THREE.CylinderGeometry(.03, .03, 1, 8).translate(0, .5, 0));
+        // ---------- checkpoints: roadside posts with their text in 3D (item 66) ----------
+        // Each sign is a thick panel (a box) with its face drawn on a 2x canvas, so the words sit in the
+        // world, turn toward the road, and slide past and behind the camera as the visitor scrolls.
+        const postGeo = keep(new THREE.CylinderGeometry(.04, .04, 1, 8).translate(0, .5, 0));
         const bulbGeo = keep(new THREE.SphereGeometry(.22, 20, 14));
         const haloGeo = keep(new THREE.RingGeometry(.35, .5, 40).rotateX(-Math.PI / 2));
-        const makeMarker = (z, size, side) => {
-            const g = new THREE.Group();
-            g.position.set(side * 2.1, 0, z);
-            const post = new THREE.Mesh(postGeo, inkMat); post.scale.y = 1.6 * size; g.add(post);
-            const off = new THREE.Mesh(bulbGeo, dimMat); off.position.y = 1.6 * size + .2 * size; off.scale.setScalar(size * .6); g.add(off);
-            const on = new THREE.Mesh(bulbGeo, litMat); on.position.copy(off.position); on.scale.setScalar(.001); g.add(on);
-            const halo = new THREE.Mesh(haloGeo, haloMat); halo.position.y = .02; halo.scale.setScalar(.001); g.add(halo);
-            root.add(g);
-            return { g, on, halo, size };
+        const maxAniso = ctx.renderer?.capabilities?.getMaxAnisotropy?.() ?? 4;
+        const css = (c) => `#${c.getHexString()}`;
+        const signs = [];
+        const drawSign = (sg) => {
+            const { cv, spec } = sg;
+            const g = cv.getContext('2d');
+            const W = cv.width, H = cv.height, k = W / 1024;
+            const col = ctx.theme.colors;
+            g.clearRect(0, 0, W, H);
+            g.fillStyle = css(col.surfaceSolid);
+            g.beginPath(); g.roundRect(0, 0, W, H, 28 * k); g.fill();
+            g.fillStyle = css(col.human); g.fillRect(0, 0, 14 * k, H); // accent edge = the checkpoint colour
+            let y = 64 * k;
+            if (spec.kicker) {
+                g.fillStyle = css(col.human);
+                g.font = `600 ${44 * k}px Inter, system-ui, sans-serif`;
+                g.fillText(spec.kicker.toUpperCase(), 64 * k, y + 40 * k); y += 84 * k;
+            }
+            g.fillStyle = css(col.ink);
+            const size = spec.size * k;
+            g.font = `${spec.italic ? 'italic ' : ''}400 ${size}px Fraunces, Georgia, serif`;
+            for (const line of spec.lines) { g.fillText(line, 64 * k, y + size * .86); y += size * 1.18; }
+            if (spec.foot) {
+                g.fillStyle = css(col.ink);
+                g.font = `600 ${spec.footSize * k}px Inter, system-ui, sans-serif`;
+                g.fillText(spec.foot, 64 * k, y + spec.footSize * k * .95);
+            }
+            sg.tex.needsUpdate = true;
         };
-        const m2020 = makeMarker(-2, 1, -1);
-        const m2024 = makeMarker(-30, 2, 1);
+        // spec: { kicker, lines, size, foot, footSize, italic }, h = canvas height at 1024 wide
+        const makeSign = ({ z, side, w, h, spec, y = 1.9, yaw = .5, x }) => {
+            const cv = document.createElement('canvas');
+            cv.width = 2048; cv.height = Math.round(2048 * h / w);
+            const tex = keep(new THREE.CanvasTexture(cv));
+            tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
+            const face = keep(new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+            const g = new THREE.Group();
+            g.position.set(x ?? side * (isMobile ? 2 : 2.9), 0, z);
+            const panel = new THREE.Group();
+            panel.position.y = y;
+            panel.rotation.y = -side * yaw; // turn the face toward the oncoming camera
+            const back = new THREE.Mesh(keep(new THREE.BoxGeometry(w + .06, h + .06, .12)), inkMat);
+            back.position.z = -.07; panel.add(back);
+            const front = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), face);
+            panel.add(front);
+            g.add(panel);
+            const post = new THREE.Mesh(postGeo, inkMat); post.scale.y = y - h / 2; post.position.x = 0; g.add(post);
+            const on = new THREE.Mesh(bulbGeo, litMat); on.position.set(side * -(w / 2 + .2), .25, 0); on.scale.setScalar(.001); g.add(on);
+            const halo = new THREE.Mesh(haloGeo, haloMat); halo.position.set(on.position.x, .02, 0); halo.scale.setScalar(.001); g.add(halo);
+            panel.scale.setScalar(.001);
+            root.add(g);
+            const sg = { g, panel, on, halo, cv, tex, spec };
+            drawSign(sg); signs.push(sg);
+            return sg;
+        };
+        const sw2 = isMobile ? 2.4 : 3.2;
+        const c2020 = makeSign({ z: -6, side: -1, w: sw2, h: sw2 * .42, spec: { kicker: '2020', lines: ['I joined the church', 'tech volunteer team.'], size: 92 } });
+        const cMoments = makeSign({ z: -17, side: 1, w: sw2, h: sw2 * .5, spec: { kicker: '2020 to 2024', lines: ['Network cabling, workstations,', 'the first live broadcasts,', 'training every new volunteer.'], size: 70 } });
+        const c2024 = makeSign({ z: -28, side: -1, w: sw2 * 1.1, h: sw2 * 1.1 * .36, y: 2.3, spec: { kicker: '2024', lines: ['Promoted to Tech Lead.'], size: 108 } });
+        const cNow = makeSign({ z: -40, side: 1, w: sw2, h: sw2 * .3, yaw: .35, spec: { kicker: 'Now', lines: ['…and we’re not done yet.'], size: 88, italic: true } });
+        // the highway gantry: a big sign spanning the road
+        const gw = isMobile ? 3.6 : 5.2;
+        const cTedx = makeSign({ z: -70, side: 0, x: 0, w: gw, h: gw * .5, y: 3.6, yaw: 0, spec: { kicker: 'One of my biggest projects', lines: ['Lead Organizer of a', 'TEDx-style event'], size: 96, foot: '400 attendees', footSize: 64 } });
+        const gantryGeo = keep(new THREE.BoxGeometry(.18, 1, .18).translate(0, .5, 0));
+        [-1, 1].forEach((sd) => { const leg = new THREE.Mesh(gantryGeo, inkMat); leg.scale.y = 3.6 + gw * .25; leg.position.set(sd * (gw / 2 + .2), 0, 0); cTedx.g.add(leg); });
+        cTedx.g.children.filter((o) => o.geometry === postGeo).forEach((o) => { o.visible = false; });
+        const redrawSigns = () => signs.forEach(drawSign);
+        document.fonts?.ready?.then(() => { if (signs.length) redrawSigns(); });
+
+        // ---------- the highway: fast lane dashes after "not done yet" ----------
+        const HW0 = -44, HW1 = -84, DASH = 2.4;
+        const dashCount = Math.floor((HW0 - HW1) / DASH);
+        const dashGeo = keep(new THREE.PlaneGeometry(.12, 1.1).rotateX(-Math.PI / 2));
+        const dashes = new THREE.InstancedMesh(dashGeo, litMat, dashCount * 2);
+        root.add(dashes);
+        const hw = { run: 0 }; // metres the dashes have slid toward the camera; scrubbed, so it runs both ways
+        const drawDashes = () => {
+            for (let i = 0; i < dashCount; i++) {
+                const z = HW1 + ((i * DASH + hw.run) % (HW0 - HW1));
+                m4.makeTranslation(-.65, .012, z); dashes.setMatrixAt(i * 2, m4);
+                m4.makeTranslation(.65, .012, z); dashes.setMatrixAt(i * 2 + 1, m4);
+            }
+            dashes.instanceMatrix.needsUpdate = true;
+        };
+        drawDashes();
 
         // ---------- small moments along the way ----------
         // network cabling: a coiled cable (helix tube) next to a small switch box
@@ -97,17 +171,17 @@ export default {
         helix.getPoint = (t, out = new THREE.Vector3()) => out.set(Math.cos(t * Math.PI * 10) * .45, t * .6, Math.sin(t * Math.PI * 10) * .45);
         const cableGeo = keep(new THREE.TubeGeometry(helix, quality === 'low' ? 120 : 240, .035, 6, false));
         const cable = new THREE.Mesh(cableGeo, litMat);
-        cable.position.set(2.4, 0, -12);
+        cable.position.set(1.9, 0, -14);
         root.add(cable);
         const switchGeo = keep(new THREE.BoxGeometry(1.1, .22, .5));
-        const sw = new THREE.Mesh(switchGeo, inkMat); sw.position.set(-2.4, .5, -13); root.add(sw);
+        const sw = new THREE.Mesh(switchGeo, inkMat); sw.position.set(-2.2, .5, -15); root.add(sw);
         const portGeo = keep(new THREE.BoxGeometry(.08, .06, .02));
         const ports = new THREE.InstancedMesh(portGeo, litMat, 8);
         for (let i = 0; i < 8; i++) { m4.makeTranslation(-.42 + i * .12, 0, .26); ports.setMatrixAt(i, m4); }
         sw.add(ports);
         // first broadcasts: a camera on a tripod pointing at the road
         const broadcast = new THREE.Group();
-        broadcast.position.set(-2.4, 0, -21);
+        broadcast.position.set(-2.2, 0, -21);
         broadcast.rotation.y = .7;
         const bodyGeo = keep(new THREE.BoxGeometry(.7, .45, .4));
         const lensGeo = keep(new THREE.CylinderGeometry(.15, .17, .35, 16).rotateX(Math.PI / 2));
@@ -122,7 +196,7 @@ export default {
 
         // ---------- the stage ----------
         const stageG = new THREE.Group();
-        stageG.position.set(isMobile ? 0 : 1.5, 0, STAGE_Z);
+        stageG.position.set(0, 0, STAGE_Z);
         stageG.scale.setScalar(isMobile ? .7 : .85); // keep the stage and crowd clear of the text column
         root.add(stageG);
         const deckGeo = keep(new THREE.BoxGeometry(12, .6, 5));
@@ -176,10 +250,10 @@ export default {
             roadMat.color.copy(th.colors.machine); edgeMat.color.copy(th.colors.machine);
             litMat.color.copy(th.colors.human); haloMat.color.copy(th.colors.human); beamMat.color.copy(th.colors.human);
             dimMat.color.copy(th.colors.muted); inkMat.color.copy(th.colors.ink); crowdMat.color.copy(th.colors.ink2);
+            redrawSigns();
         });
 
         // ---------- DOM ----------
-        const stops = Object.fromEntries($$('.s07-stop').map((el) => [el.dataset.stop, el]));
         const desk = $('.s07-desk');
         const angles = $$('.s07-angle');
         const timecode = $('.s07-timecode');
@@ -197,68 +271,87 @@ export default {
             timecode.textContent = `${pad(Math.floor(f / (fps * 3600)))}:${pad(Math.floor(f / (fps * 60)) % 60)}:${pad(Math.floor(f / fps) % 60)}:${pad(f % fps)}`;
         };
 
-        // initial state; the timeline's end restores everything
-        const hidden = [stops['2020'], stops.moments, stops['2024'], stops.present, stops.party];
-        gsap.set(hidden, { autoAlpha: 0, y: 16, scale: .96, transformOrigin: '0% 100%' });
         gsap.set(desk, { autoAlpha: 0, y: 24, scale: .94, transformOrigin: '50% 100%' });
         knobs.forEach((k, i) => gsap.set(k, { bottom: knobFrom[i] }));
         setProgram(0);
 
-        const reveal = (el) => gsap.fromTo(el, { autoAlpha: 0, y: 16, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, transformOrigin: '0% 100%', duration: DUR.slow, ease: SPRING, immediateRender: false });
         const pop = (o, s, d = DUR.slow) => gsap.fromTo(o.scale, { x: .001, y: .001, z: .001 }, { x: s, y: s, z: s, duration: d, ease: SPRING_POP, immediateRender: false });
+        // a checkpoint appears as we approach: the sign rises, the bulb lights, the halo spreads
+        const arrive = (sg, at) => [
+            [pop(sg.panel, 1, DUR.slow), at],
+            [pop(sg.on, .7, .5), `${at}+=.25`],
+            [pop(sg.halo, 1.4, .6), `${at}+=.3`],
+        ];
         const travel = (to, d) => gsap.to(strip.scale, { z: to, duration: d, ease: 'none', immediateRender: false });
         const cut = (shot) => director.to(shot, { duration: .02, ease: 'none' });
 
-        const C = [0, 1.5, STAGE_Z].map((v, i) => (i === 0 ? v + ox : v)); // stage centre (scene-local)
+        const C = [0, 1.5, STAGE_Z]; // stage centre (scene-local)
+        // desktop: the desk sits on the right, so the stage shots aim a little right and the stage reads left of it
+        const px = isMobile ? 0 : 2.2;
         const shot = (p, t, fov = 45) => ({ position: [p[0] + ox, p[1], p[2]], target: [t[0] + ox, t[1], t[2]], fov });
-        const cam1 = shot([0, 5.5, -28], [0, 2, STAGE_Z], 46);
-        const cam2 = shot([1.2, 2.6, -40], [0, 2.4, STAGE_Z - 1], 38);
-        const cam3 = shot([7, 1.4, -38], [-1, .6, -45], 44);
+        const cam1 = shot([px, 5.5, STAGE_Z + 22], [px, 2, STAGE_Z], 46);
+        const cam2 = shot([1.2 + px, 2.6, STAGE_Z + 10], [px, 2.4, STAGE_Z - 1], 38);
+        const cam3 = shot([7 + px, 1.4, STAGE_Z + 12], [-1 + px, .6, STAGE_Z + 5], 44);
+        // drive: the camera rides at eye height, looking down the road and a little toward the next sign
+        const lk = isMobile ? 2.4 : 1.4; // narrow screens turn further toward the sign so it stays in frame
+        const drive = (z, look = 0, fov = 50) => shot([look * .35, 1.7, z], [look * lk, 1.5, z - 10], fov);
+        const signFov = isMobile ? 58 : 50;
 
         const tl = gsap.timeline();
+        const add = (list) => list.forEach(([t, at]) => tl.add(t, at));
 
-        // 2020: you join the volunteer team; a marker lights up
+        // 2020: the first checkpoint rises beside the road
         tl.addLabel('y2020')
-            .add(director.to(shot([1.2, 2, 5], [-1.5, 1.2, -4], 42), { duration: DUR.camera, ease: MOVE }), 'y2020')
-            .add(travel(8 / ROAD_LEN, 1.2), 'y2020')
-            .add(pop(m2020.on, .6), 'y2020+=.6')
-            .add(pop(m2020.halo, 1.4), 'y2020+=.7')
-            .add(reveal(stops['2020']), 'y2020+=.6');
+            .add(director.to(drive(2, -1, signFov), { duration: DUR.camera, ease: MOVE }), 'y2020')
+            .add(travel(10 / ROAD_LEN, 1.2), 'y2020');
+        add(arrive(c2020, 'y2020+=.5'));
 
-        // 2020 to 2024: fly past the small moments
-        tl.addLabel('moments')
+        // 2020 to 2024: drive past 2020 (it slides behind us) toward the small moments
+        tl.addLabel('moments', '+=.2')
+            .add(director.to(drive(-8, 1, signFov), { duration: 1.6, ease: MOVE }), 'moments')
+            .add(travel(22 / ROAD_LEN, 1.6), 'moments')
+            .add(pop(cable, 1, .5), 'moments+=.3')
+            .add(pop(sw, 1, .5), 'moments+=.4')
+            .add(pop(broadcast, 1, .5), 'moments+=.9');
+        add(arrive(cMoments, 'moments+=.5'));
+
+        // 2024: Tech Lead, the biggest roadside sign so far
+        tl.addLabel('y2024', '+=.2')
+            .add(director.to(drive(-19, -1, signFov), { duration: 1.6, ease: MOVE }), 'y2024')
+            .add(travel(34 / ROAD_LEN, 1.6), 'y2024')
+            .add(director.shake(.05, .3), 'y2024+=1.1');
+        add(arrive(c2024, 'y2024+=.6'));
+
+        // Now: the camera slows and zooms in on "...and we're not done yet"
+        tl.addLabel('present', '+=.2')
+            .add(director.to(drive(-31, 1, signFov), { duration: 1.4, ease: MOVE }), 'present')
+            .add(travel(46 / ROAD_LEN, 1.4), 'present');
+        add(arrive(cNow, 'present+=.4'));
+        tl.add(director.to(shot([isMobile ? 2.4 : 1.2, 1.9, isMobile ? -35.6 : -36.2], [cNow.g.position.x, 1.9, -40], isMobile ? 76 : 32), { duration: 1.1, ease: MOVE }), 'present+=1.3');
+
+        // the highway: speed up, lane dashes rush past, the lens widens
+        tl.addLabel('highway', '+=.15')
             .add(director.path([
-                shot([0, 1.6, -5], [1.5, .6, -12], 48),
-                shot([.4, 1.7, -14], [-2, 1, -21], 48),
-            ], { duration: 1.8, ease: MOVE }), 'moments')
-            .add(travel(26 / ROAD_LEN, 2.2), 'moments')
-            .add(pop(cable, 1, .5), 'moments+=.4')
-            .add(pop(sw, 1, .5), 'moments+=.5')
-            .add(pop(broadcast, 1, .5), 'moments+=1.2')
-            .add(reveal(stops.moments), 'moments+=.4');
+                drive(-46, 0, 62),
+                drive(-58, 0, 70),
+            ], { duration: 1.6, ease: 'power2.in' }), 'highway')
+            .add(travel(70 / ROAD_LEN, 1.6), 'highway')
+            .fromTo(hw, { run: 0 }, { run: 60, duration: 2.6, ease: 'power2.in', immediateRender: false, onUpdate: drawDashes }, 'highway');
+        add(arrive(cTedx, 'highway+=.6'));
+        // ease off under the gantry so the sign is read, then pass beneath it
+        tl.add(director.to(shot([0, 1.8, -63], [0, 3.3, -70], isMobile ? 62 : 52), { duration: .9, ease: MOVE }), 'highway+=1.6')
+            .add(director.to(drive(-76, 0, 60), { duration: 1, ease: MOVE }), '+=.35')
+            .add(travel(1, 1), '<');
 
-        // 2024: Tech Lead, a bigger marker
-        tl.addLabel('y2024')
-            .add(director.to(shot([-1.5, 3.2, -20], [2, 3, -30], 44), { duration: DUR.camera, ease: MOVE }), 'y2024')
-            .add(travel(36 / ROAD_LEN, 1.2), 'y2024')
-            .add(pop(m2024.on, .6), 'y2024+=.7')
-            .add(pop(m2024.halo, 1.6), 'y2024+=.8')
-            .add(reveal(stops['2024']), 'y2024+=.7')
-            .add(director.shake(.06, .3), 'y2024+=.8');
-
-        // Present: the road keeps going
-        tl.addLabel('present')
-            .add(director.to(shot([0, 2.2, -27], [0, .4, -64], 50), { duration: DUR.camera, ease: MOVE }), 'present')
-            .add(travel(1, 1.4), 'present')
-            .add(reveal(stops.present), 'present+=.5');
-
-        // The party: the lights come up
+        // The concert: zoom into the stage, lights come up, the crowd swells
+        const vol = { v: 0 };
+        const setVol = () => ctx.sound?.crowd?.(vol.v);
         tl.addLabel('party')
             .add(director.to(cam1, { duration: DUR.camera, ease: MOVE }), 'party')
             .fromTo(crowd.scale, { y: .001 }, { y: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.4')
             .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.7')
             .add(cans.map((c) => pop(c, .7, .5)), 'party+=.7')
-            .add(reveal(stops.party), 'party+=.8')
+            .fromTo(vol, { v: 0 }, { v: .5, duration: 1.2, ease: 'none', immediateRender: false, onUpdate: setVol }, 'party+=.3')
             .fromTo(desk, { autoAlpha: 0, y: 24, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.9')
             .add(cursor.signal((on) => { setLive(on); setProgram(on ? 1 : 0); if (on) ctx.sound?.play('record'); }), 'party+=1.2')
             // LIVE timecode: runs for the rest of the scene (scrubs both ways)
@@ -277,6 +370,8 @@ export default {
             .add(cursor.hover({ duration: DUR.fast }))
             .add(cursor.moveTo({ el: knobs[0].parentElement, at: [.5, .2] }, { duration: DUR.slow, bend: 0 }))
             .add(knobs.map((k, i) => gsap.fromTo(k, { bottom: knobFrom[i] }, { bottom: knobTo[i], duration: DUR.slow + i * .12, ease: SPRING, immediateRender: false })), '<')
+            // riding the faders up swells the room (subtle; silent when muted)
+            .fromTo(vol, { v: .5 }, { v: 1, duration: DUR.slow, ease: SPRING, immediateRender: false, onUpdate: setVol }, '<')
             .add(cursor.moveTo($('.s07-angle[data-angle="1"]'), { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => setProgram(fwd ? 1 : 3) }))
             // camera rig orbits the stage on Cam 1
@@ -298,7 +393,8 @@ export default {
             .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: EXIT, immediateRender: false }, MORPH - .45);
 
         const showEnd = () => {
-            gsap.set([...hidden, desk], { autoAlpha: 1, y: 0, scale: 1 });
+            gsap.set(desk, { autoAlpha: 1, y: 0, scale: 1 });
+            signs.forEach((sg) => { sg.panel.scale.setScalar(1); sg.on.scale.setScalar(.7); sg.halo.scale.setScalar(1.4); });
             knobs.forEach((k, i) => gsap.set(k, { bottom: knobTo[i] }));
             setLive(true); setProgram(1);
             tc.f = fps * 94 + 17; drawTimecode();
@@ -310,12 +406,14 @@ export default {
             scrubDistance: 3200,
             static() { showEnd(); gsap.set(rep.wrap, { autoAlpha: 0 }); },
             onEnter({ from }) { rep.build(from); },
+            onLeave() { ctx.sound?.crowd?.(0); },
             dispose() {
+                ctx.sound?.crowd?.(0);
                 rep.dispose();
                 offFrame(); offTheme();
                 tl.kill();
                 scene.remove(root);
-                lamps.dispose(); ports.dispose(); crowd.dispose();
+                lamps.dispose(); ports.dispose(); crowd.dispose(); dashes.dispose();
                 disposables.forEach((d) => d.dispose());
             },
         };

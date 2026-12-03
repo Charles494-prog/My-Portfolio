@@ -338,6 +338,7 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     if (from) {
         if (direction > 0) from.timeline.progress(1).pause();
         else from.timeline.pause().progress(0);
+        try { from.result.onLeave?.({ direction }); } catch (err) { console.error(err); } // e.g. stop an ambience bed
     }
 
     mounted.forEach((o) => { if (o !== from && o !== m && active.has(o.mod.id)) setRendered(o, false); });

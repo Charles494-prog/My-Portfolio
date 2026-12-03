@@ -1,37 +1,24 @@
-/* s07-journey styles. Owned by the s07-journey scene agent. Scoped under .s07-journey. */
-.s07-journey {
-    display: grid; gap: var(--space-4); width: 100%; max-width: 72rem; margin-inline: auto;
-    grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 100%;
-}
-.s07-journey__head { display: grid; gap: var(--space-2); }
-/* Text always sits on its own surface so the 3D road, stage and crowd never cover it. */
-.s07-journey__head, .s07-journey .s07-road {
-    position: relative; z-index: 1; padding: var(--space-3); border-radius: var(--radius);
-    background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-}
-.s07-journey .s07-road { padding-block: var(--space-1); }
-.s07-journey .s07-desk { position: relative; z-index: 1; background: color-mix(in srgb, var(--surface-solid) 86%, transparent); }
-.s07-journey__lead { margin: 0; }
+/* s07-journey styles. Owned by the s07-journey scene agent. Scoped under .s07-journey.
+   Item 66: the milestones live in 3D now. The DOM keeps only a small title in the upper left and the AV desk,
+   which appears at the concert. Nothing covers the road. */
+/* fill the stage (it centres its content) so the title can pin to the top and the desk to the bottom */
+.s07-journey { position: relative; width: 100%; min-height: calc(100svh - var(--space-6) - var(--controls-h) - var(--space-3)); pointer-events: none; }
+.s07-journey .s07-journey__head,
+.s07-journey .s07-desk { pointer-events: auto; }
 
-.s07-journey .s07-road { list-style: none; margin: 0; padding: 0; display: grid; max-width: 34rem; }
-.s07-journey .s07-stop {
-    display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline;
-    padding-block: var(--space-2); border-top: var(--hairline);
+.s07-journey .s07-journey__head {
+    position: absolute; top: 0; left: 0; z-index: 1; display: grid; gap: var(--space-1);
 }
-.s07-journey .s07-stop:first-child { border-top: 0; }
-.s07-journey .s07-stop__year { font: 600 var(--fs-small)/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
-.s07-journey .s07-stop__text { font: 400 clamp(1rem, .9rem + .5vw, 1.25rem)/1.35 var(--serif); color: var(--ink); }
-.s07-journey .s07-stop--small .s07-stop__text { font-family: var(--sans); font-size: var(--fs-small); color: var(--ink-2); }
-.s07-journey .s07-stop--big .s07-stop__text { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.9rem); }
-.s07-journey .s07-stop--big .s07-stop__year,
-.s07-journey .s07-stop--party .s07-stop__year { color: var(--accent, var(--human)); }
-.s07-journey .s07-stop__quote { font-style: italic; }
+.s07-journey .s07-journey__title {
+    font: 400 clamp(1.25rem, 1rem + 1vw, 1.75rem)/1.1 var(--serif); letter-spacing: -.01em; color: var(--ink);
+}
 
 /* AV desk: OBS-style switcher, tally + timecode, mixing console */
 .s07-journey .s07-desk {
+    position: absolute; right: 0; bottom: 0; z-index: 1;
     display: grid; gap: var(--space-2); padding: var(--space-3); max-width: 22rem; width: 100%;
-    border: var(--hairline); border-radius: var(--radius); background: var(--surface);
+    border: var(--hairline); border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .s07-journey .s07-desk__bar { display: flex; align-items: center; gap: var(--space-2); font: 600 var(--fs-small)/1 var(--sans); }
@@ -60,17 +47,7 @@
 .s07-journey .s07-fader__label { font: 500 .7rem/1 var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 
 @media (max-width: 767px) {
-    .s07-journey { gap: var(--space-3); }
-    .s07-journey .s07-stop { grid-template-columns: 3.6rem minmax(0, 1fr); padding-block: var(--space-1); }
-    .s07-journey .s07-desk { padding: var(--space-2); }
+    .s07-journey .s07-desk { left: 0; right: 0; bottom: 4.25rem; margin-inline: auto; padding: var(--space-2); } /* clear the scroll hint */
     .s07-journey .s07-fader__track { height: 2.75rem; }
-}
-@media (max-width: 767px) and (max-height: 760px) {
-    .is-static .s07-journey .s07-mixer { display: grid; }
     .s07-journey .s07-mixer { display: none; }
-}
-@media (min-width: 1024px) {
-    .s07-journey { grid-template-columns: minmax(0, 1fr) 22rem; column-gap: var(--space-6); }
-    .s07-journey__head, .s07-journey .s07-road { grid-column: 1; }
-    .s07-journey .s07-desk { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
 }
