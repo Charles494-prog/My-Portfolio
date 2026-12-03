@@ -3,7 +3,7 @@
 // 'click' / 'rightClick' are synthesized with WebAudio (Round 5 item 41); the cursor plays them on its clicks.
 // Short, quiet UI blips from /sounds. Silent until the visitor's first interaction (autoplay rules);
 // on by default after that; the mute choice is remembered in localStorage.
-const NAMES = ['notify', 'sent', 'receive', 'record', 'click'];
+const NAMES = ['notify', 'sent', 'receive', 'record', 'click', 'typing'];
 const KEY = 'portfolio-muted';
 const VOLUME = 0.5;
 const MAX_LEN = 1.6; // seconds: long files are cut short so every cue stays a blip
@@ -73,6 +73,38 @@ export function createSound({ button } = {}) {
             src.connect(g).connect(master);
             src.start(0, c.offset, MAX_LEN);
         } catch { /* ignore */ }
+    }
+
+    // Continuous typing (Round 13): sound.typing(true) loops public/sounds/typing.mp3 while a typewriter
+    // runs; sound.typing(false) fades it out (~0.15s). Idempotent; silent when muted, hidden or before unlock.
+    const ty = { want: false, src: null, gain: null };
+    const applyTyping = () => {
+        if (!ac) return;
+        const c = clips.typing;
+        const audible = ty.want && !muted && !document.hidden && unlocked;
+        if (audible && !ty.src && c?.buf) {
+            try {
+                if (ac.state === 'suspended') ac.resume();
+                const g = ac.createGain(); g.gain.value = 0; g.connect(master);
+                const src = ac.createBufferSource(); src.buffer = c.buf; src.loop = true;
+                src.loopStart = c.offset; src.loopEnd = c.buf.duration;
+                src.connect(g); src.start(0, c.offset);
+                g.gain.setTargetAtTime(0.7, ac.currentTime, 0.03);
+                ty.src = src; ty.gain = g;
+            } catch { /* ignore */ }
+        } else if (!audible && ty.src) {
+            const { src, gain } = ty; ty.src = ty.gain = null;
+            gain.gain.setTargetAtTime(0, ac.currentTime, 0.05);
+            try { src.stop(ac.currentTime + 0.2); } catch { /* already stopped */ }
+        }
+    };
+    function typing(on) {
+        ty.want = !!on;
+        applyTyping();
+        if (ty.want && !ty.src && unlocked && !clips.typing?.buf) {
+            // clip still decoding: retry briefly so a typewriter that starts right after unlock still clicks
+            let n = 0; const t = setInterval(() => { if (!ty.want || ty.src || ++n > 20) return clearInterval(t); applyTyping(); }, 100);
+        }
     }
 
     // Stem player (Round 12 item 68): "Multo" by Cup of Joe as two stems on the shared AudioContext.
@@ -158,11 +190,12 @@ export function createSound({ button } = {}) {
         get level() { return mu.level; },
         get ready() { return !!mu.bufs; },
     };
-    document.addEventListener('visibilitychange', () => applyMusic());
+    document.addEventListener('visibilitychange', () => { applyMusic(); applyTyping(); });
 
     function setMuted(v) {
         muted = !!v;
         applyMusic();
+        applyTyping();
         try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* storage blocked */ }
         reflect();
     }
@@ -170,5 +203,5 @@ export function createSound({ button } = {}) {
     button?.addEventListener('click', () => setMuted(!muted));
     reflect();
 
-    return { play, music, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
+    return { play, typing, music, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
 }

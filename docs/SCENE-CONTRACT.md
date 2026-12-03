@@ -274,6 +274,10 @@ scroll and fit the viewport; no 3D over text; no console errors.
 - `cursor.click()` / `cursor.rightClick()` / `doubleClick()` now play a subtle synthesized click automatically
   (WebAudio, muted with the sound toggle, throttled so a skip plays at most one). Scenes do nothing; you can
   also call `ctx.sound.play('click' | 'rightClick')` for a non-cursor press.
+- `ctx.sound.typing(true | false)` (Round 13) = continuous typewriter keys (public/sounds/typing.mp3), looped
+  while on, short (~0.15s) fade when off. Turn it on when a typewriter starts writing and off when it stops,
+  pauses or the scene is left/scrubbed away (call `typing(false)` in your teardown). Idempotent; silent when
+  muted, tab hidden, or before the visitor's first interaction; mute/visibility changes apply live.
 
 ## Motion (`ctx.motion`, item 56)
 
