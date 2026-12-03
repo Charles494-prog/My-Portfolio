@@ -101,3 +101,10 @@
    - Keep E-Skwela, Repwise, Dental Clinic Management System as they are.
    Polite confidential copy, consistent: "This project is confidential, so I can't share the code or a live link. Thank you for understanding." (+ one line of context, e.g. "Owned by an agricultural start-up in Libmanan, Bicol.")
 65. Part 10 -> 11 handoff: Part 11 must OPEN on exactly Part 10's final UI (the same full browser window with the Drive, same size/position, same title "What I have built" context). Then, as Part 11's first beat, the cursor clicks the browser's close (red traffic light) button, the browser window closes Apple-style (shrinks/scales away), and the macOS desktop (menu bar, wallpaper, Dock) is revealed behind it, then the toolbox sequence continues. No cut, no fade from a different layout.
+66. Part 7 Journey redesign (user likes the 3D road; keep it). Scroll-driven drive down the road:
+   - "Journey / 2020 to now" title fixed in the UPPER LEFT (small), no white cards over the road.
+   - Each milestone is a 3D CHECKPOINT object beside the road with its TEXT IN 3D next to it (e.g. "2020 · I joined the church tech volunteer team"). As the visitor scrolls, the camera drives forward and passes each checkpoint; the text goes by and away like a roadside sign we drove past.
+   - Checkpoints in order: 2020 joined the church tech volunteer team -> 2020-24 network cabling, workstations, first live broadcasts, training every new volunteer -> 2024 promoted to Tech Lead -> "...and we're not done yet" (camera zooms in on this one).
+   - After that we SPEED UP onto a highway (faster road lines, motion feel), pass a big sign: "One of my biggest projects: Lead Organizer of a TEDx-style event, 400 attendees".
+   - Then zoom into the concert/stage UI that already exists (reuse the existing stage/concert scene, likely s08-credits; read it): camera changes angle and the volume rises (use ctx.sound / WebAudio gain swell if a crowd/ambience sound is unavailable, keep subtle; respect mute).
+   - Text must be readable (3D text facing camera enough, high contrast), fits 320-1440, no text over busy 3D.
