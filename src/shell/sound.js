@@ -3,23 +3,40 @@
 // 'click' / 'rightClick' are synthesized with WebAudio (Round 5 item 41); the cursor plays them on its clicks.
 // Short, quiet UI blips from /sounds. Silent until the visitor's first interaction (autoplay rules);
 // on by default after that; the mute choice is remembered in localStorage.
-const NAMES = ['notify', 'sent', 'receive', 'record'];
+const NAMES = ['notify', 'sent', 'receive', 'record', 'click'];
 const KEY = 'portfolio-muted';
-const VOLUME = 0.4;
+const VOLUME = 0.5;
 const MAX_LEN = 1.6; // seconds: long files are cut short so every cue stays a blip
+const GATE = 0.02;   // leading samples quieter than this are skipped (the downloaded clips start with silence)
 
+// Sounds play through WebAudio: decoded once, leading silence trimmed, so each cue lands on its beat.
 export function createSound({ button } = {}) {
     let unlocked = false;
     let muted = false;
     try { muted = localStorage.getItem(KEY) === '1'; } catch { /* storage blocked */ }
-    const clips = {};
+    let ac = null, master = null;
+    const clips = {}; // name -> { buf, offset }
 
+    const ctx = () => {
+        if (!ac) {
+            ac = new (window.AudioContext || window.webkitAudioContext)();
+            master = ac.createGain(); master.gain.value = VOLUME; master.connect(ac.destination);
+        }
+        return ac;
+    };
+    const firstSound = (buf) => {
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > GATE) return Math.max(0, i / buf.sampleRate - 0.005);
+        return 0;
+    };
     const load = () => {
+        const a = ctx();
         for (const n of NAMES) {
             if (clips[n]) continue;
-            const a = new Audio(`/sounds/${n}.mp3`);
-            a.preload = 'auto'; a.volume = VOLUME;
-            clips[n] = a;
+            clips[n] = { pending: true };
+            fetch(`/sounds/${n}.mp3`).then((r) => r.arrayBuffer()).then((ab) => a.decodeAudioData(ab))
+                .then((buf) => { clips[n] = { buf, offset: firstSound(buf) }; })
+                .catch(() => { delete clips[n]; });
         }
     };
 
@@ -31,61 +48,41 @@ export function createSound({ button } = {}) {
     };
 
     const unlock = () => {
+        try { const a = ctx(); if (a.state === 'suspended') a.resume(); } catch { return; }
         if (unlocked) return;
         unlocked = true;
         load();
-        for (const ev of ['pointerdown', 'keydown', 'touchstart']) removeEventListener(ev, unlock, true);
+        for (const ev of ['pointerdown', 'keydown', 'touchstart', 'click']) removeEventListener(ev, unlock, true);
     };
-    for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, unlock, { capture: true, passive: true });
+    for (const ev of ['pointerdown', 'keydown', 'touchstart', 'click']) addEventListener(ev, unlock, { capture: true, passive: true });
 
-    // Synthesized mouse click: a very short filtered noise tick plus a tiny body thump. Subtle by design.
-    let ac = null, lastClick = 0;
-    function synthClick(right) {
-        try {
-            ac ??= new (window.AudioContext || window.webkitAudioContext)();
-            if (ac.state === 'suspended') ac.resume();
-            const now = ac.currentTime;
-            const len = Math.floor(ac.sampleRate * .03);
-            const buf = ac.createBuffer(1, len, ac.sampleRate);
-            const d = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
-            const src = ac.createBufferSource(); src.buffer = buf;
-            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = right ? 2600 : 3400; bp.Q.value = 1.2;
-            const g = ac.createGain(); g.gain.setValueAtTime(.22, now); g.gain.exponentialRampToValueAtTime(.001, now + .04);
-            src.connect(bp).connect(g).connect(ac.destination); src.start(now);
-            const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(right ? 150 : 190, now); o.frequency.exponentialRampToValueAtTime(70, now + .03);
-            const og = ac.createGain(); og.gain.setValueAtTime(.07, now); og.gain.exponentialRampToValueAtTime(.001, now + .035);
-            o.connect(og).connect(ac.destination); o.start(now); o.stop(now + .05);
-        } catch { /* no WebAudio */ }
-    }
-
+    let lastClick = 0;
     function play(name) {
-        if (!unlocked || muted || document.hidden) return;
+        if (!unlocked || muted || document.hidden || !ac) return;
+        if (ac.state === 'suspended') ac.resume();
         if (name === 'click' || name === 'rightClick') {
             const t = performance.now();
             if (t - lastClick < 60) return; // skipping a timeline fires many clicks at once: play at most one
-            lastClick = t; synthClick(name === 'rightClick'); return;
+            lastClick = t; name = 'click';
         }
-        const a = clips[name];
-        if (!a) return;
+        const c = clips[name];
+        if (!c?.buf) return;
         try {
-            a.pause(); a.currentTime = 0;
-            const p = a.play();
-            if (p?.catch) p.catch(() => {});
-            clearTimeout(a._stop);
-            a._stop = setTimeout(() => a.pause(), MAX_LEN * 1000);
+            const src = ac.createBufferSource(); src.buffer = c.buf;
+            const g = ac.createGain(); g.gain.value = name === 'click' ? 0.6 : 1;
+            src.connect(g).connect(master);
+            src.start(0, c.offset, MAX_LEN);
         } catch { /* ignore */ }
     }
 
     function setMuted(v) {
         muted = !!v;
         try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* storage blocked */ }
-        if (muted) Object.values(clips).forEach((a) => a.pause());
         reflect();
     }
 
     button?.addEventListener('click', () => setMuted(!muted));
     reflect();
 
-    return { play, setMuted, get muted() { return muted; }, get unlocked() { return unlocked; } };
+    return { play, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
 }

@@ -548,6 +548,8 @@ addEventListener('touchend', (e) => {
 
 document.getElementById('themeToggle').addEventListener('click', () => theme.toggle());
 
+document.getElementById('introStart')?.addEventListener('click', () => { sound.unlock(); setTimeout(() => sound.play('click'), 0); next(); });
+
 // Start: the intro, or a deep-linked scene shown in its finished state (e.g. /#s10-built).
 const startAt = mounted.findIndex((m) => `#${m.mod.id}` === location.hash);
 if (startAt >= 0) { intro.hidden = true; enter(startAt, { direction: -1, immediate: true }); }
