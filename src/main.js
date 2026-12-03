@@ -14,7 +14,10 @@ import { motion, SPRING, SPRING_SOFT, DUR } from './shell/motion.js';
 import { createCursor } from './shell/cursor.js';
 
 const html = document.documentElement;
-const isMobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+// Item 92: the visitor's layout choice (set before paint in index.html, stored in localStorage 'device').
+const device = html.dataset.device === 'mobile' ? 'mobile' : 'desktop';
+const isPhone = device === 'mobile';
+const isMobile = isPhone || matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCENE_SPACING = 160;   // world units between scene origins (along +x)
 const HANDOFF_DURATION = DUR.camera; // seconds for the camera handoff between scenes
@@ -30,7 +33,7 @@ let renderer = null;
 if (!isStatic) {
     try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile ? 1.5 : 2));
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isPhone ? 1.25 : isMobile ? 1.5 : 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.autoClear = false;
     } catch {
@@ -49,7 +52,7 @@ const applyTheme = (t) => { world.fog.color.copy(t.colors.bg); renderer?.setClea
 theme.onChange(applyTheme); applyTheme(theme.tokens);
 
 const director = createDirector({ camera, gsap });
-const cursor = createCursor({ gsap, theme, isMobile, sound, canvas: isStatic ? null : document.getElementById('cursorLayer') });
+const cursor = createCursor({ gsap, theme, isMobile, touch: isPhone, sound, canvas: isStatic ? null : document.getElementById('cursorLayer') });
 gsap.ticker.lagSmoothing(0);
 
 // ---------- Frame hooks + render loop ----------
@@ -116,7 +119,7 @@ SCENES.forEach((mod, i) => {
         director: sceneDirector, cursor, sound, motion,
         root: section, stage,
         theme: theme.tokens, onTheme: theme.onChange,
-        isMobile, reducedMotion, isStatic,
+        device, isMobile, reducedMotion, isStatic,
         quality: isMobile ? 'low' : 'high',
         onFrame(fn) { hooks.add(fn); return () => hooks.delete(fn); },
         /** Same as pressing > (for visitor buttons inside a scene, e.g. s04 "Read the answer"). */
@@ -149,6 +152,10 @@ const stepTotal = document.getElementById('stepTotal');
 const announcer = document.getElementById('sceneAnnouncer');
 const intro = document.getElementById('intro');
 const scrubHint = document.getElementById('scrubHint');
+if (isPhone) {
+    document.getElementById('scrubLabel').textContent = 'Swipe up to play';
+    const lead = document.getElementById('introLead'); if (lead) lead.textContent = 'Better experience with headphones.';
+}
 const pad = (n) => String(n).padStart(2, '0');
 stepTotal.textContent = pad(mounted.length);
 
@@ -479,6 +486,7 @@ const isField = (el) => el?.closest?.('input, textarea, select, [contenteditable
 const isControl = (el) => el?.closest?.('a, button, summary, [role="button"], input, textarea, select, [contenteditable="true"]');
 addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!chooser.hidden) return; // item 92: the device chooser takes the keys
     if (isField(e.target)) return;
     if ((e.key === 'Enter' || e.key === ' ') && isControl(e.target)) return;
     const fwd = ['Enter', ' ', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key);
@@ -537,8 +545,21 @@ addEventListener('touchstart', (e) => {
     if (e.target.closest?.('[data-own-gestures]')) { touch = null; return; }
     const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY };
 }, { passive: true });
+// Mobile (item 93): a vertical drag scrubs a scrub part continuously (finger follows the road).
+addEventListener('touchmove', (e) => {
+    if (!touch || busy) return;
+    const m = mounted[current];
+    if (!isScrub(m)) return;
+    const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    if (!touch.scrub && (Math.abs(dy) < 12 || Math.abs(dy) < Math.abs(dx) * 1.2)) return;
+    if (!touch.scrub) { touch.scrub = true; touch.lastY = t.clientY; }
+    const d = touch.lastY - t.clientY; touch.lastY = t.clientY;
+    const p = m.timeline.progress(), target = scrubTween ? scrubTween.vars.progress : p;
+    if ((d > 0 && target < 1) || (d < 0 && target > 0)) scrubTo(target + d / (innerHeight * 2.5));
+}, { passive: true });
 addEventListener('touchend', (e) => {
     if (!touch) return;
+    if (touch.scrub) { touch = null; return; }
     const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y; touch = null;
     const vertical = Math.abs(dy) > Math.abs(dx) * 1.2;
     const dist = vertical ? dy : dx;
@@ -560,6 +581,33 @@ addEventListener('touchend', (e) => {
 
 document.getElementById('themeToggle').addEventListener('click', () => theme.toggle());
 
+// ---------- Item 92: device chooser + toggle ----------
+// Scenes read ctx.device at mount, so a different layout means a reload (same part via the hash).
+const deviceToggle = document.getElementById('deviceToggle');
+deviceToggle.setAttribute('aria-label', isPhone ? 'Switch to desktop layout' : 'Switch to mobile layout');
+function chooseDevice(choice) {
+    try { localStorage.setItem('device', choice); } catch { /* private mode: choice lasts this page only */ }
+    html.classList.remove('needs-device');
+    if (choice !== device) { html.dataset.device = choice; location.reload(); return true; }
+    return false;
+}
+deviceToggle.addEventListener('click', () => chooseDevice(isPhone ? 'desktop' : 'mobile'));
+const chooser = document.getElementById('deviceChooser');
+function showChooser() {
+    const coarse = matchMedia('(pointer: coarse)').matches && innerWidth < 768;
+    chooser.querySelectorAll('[data-device-choice]').forEach((b) => {
+        b.classList.toggle('is-suggested', b.dataset.deviceChoice === (coarse ? 'mobile' : 'desktop'));
+        b.addEventListener('click', () => {
+            if (chooseDevice(b.dataset.deviceChoice)) return;
+            const done = () => { chooser.hidden = true; nextBtn.focus({ preventScroll: true }); };
+            if (instant()) done();
+            else gsap.to(chooser, { autoAlpha: 0, duration: DUR.fast, ease: 'power2.in', onComplete: () => { done(); gsap.set(chooser, { clearProps: 'opacity,visibility' }); } });
+        });
+    });
+    chooser.hidden = false;
+    chooser.querySelector('.is-suggested')?.focus({ preventScroll: true });
+}
+
 
 // A link to another part while the site is open (e.g. clicking /#s07-journey, or editing the address bar)
 // jumps straight there in its finished state, like a fresh deep link. replaceState never fires this.
@@ -574,5 +622,6 @@ addEventListener('hashchange', () => {
 const startAt = mounted.findIndex((m) => `#${m.mod.id}` === location.hash);
 if (startAt >= 0) { intro.hidden = true; enter(startAt, { direction: -1, immediate: true }); }
 else { intro.hidden = false; updateControls(); }
+if (html.classList.contains('needs-device')) showChooser();
 
 if (import.meta.env.DEV) window.__shell = { mounted, director, cursor, gsap, next, back, enter };

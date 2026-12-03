@@ -1,5 +1,27 @@
 # Scene contract (step model)
 
+## Mobile contract (items 92-93; read first)
+
+- **Device choice**: the first screen asks "How are you viewing?" (Desktop / Mobile). The choice lives in
+  `localStorage.device` and sets `<html data-device="mobile|desktop">` before paint; the top-right toggle (next to
+  the theme toggle) switches and reloads at the same part. Scenes mount once per load.
+- **ctx**: `ctx.device` is `'mobile' | 'desktop'` (the visitor's choice). `ctx.isMobile` is true when
+  `ctx.device === 'mobile'` OR the viewport is small/coarse (as before). `ctx.quality` is `'low'` when isMobile.
+- **Desktop stays exactly as it is**: every mobile change is scoped under `html[data-device="mobile"]` (CSS) or
+  `ctx.device === 'mobile'` (JS). Never change the desktop branch while doing mobile work.
+- **Frame**: each part must fit a 375x740 portrait phone (and 320 wide) ABOVE the 64px bottom bar
+  (`var(--controls-h)`, includes the safe area) and below the top toggles (~56px). No horizontal scroll. Body text
+  >= 16px, tap targets >= 44px.
+- **Bottom bar**: on mobile `<` (left), the part counter (centre) and `>` (right) sit in a 64px bottom bar; there are
+  no mid-screen arrows. Horizontal swipe = next/prev; a vertical drag scrubs a `scrub: true` part continuously
+  ("Swipe up to play" hint).
+- **No hover-only content**: anything revealed by hover on desktop must be shown by a tap beat (cursor `click`) on
+  mobile.
+- **Narrator cursor**: same API; on mobile it renders a fingertip disc + tap ripple instead of the 3D arrow. Hover
+  becomes a slight press-tint only, so prefer `click` beats over `hover` beats on mobile.
+- **3D**: read `ctx.isMobile` / `ctx.device` to frame portrait shots (wider fov or pulled-back camera, subject centred
+  in the area above the bottom bar). The shell already lowers the DPR (1.25 on mobile) and disables antialias.
+
 ## Items 80-82 (supersede anything below that conflicts)
 
 - **No scroll navigation (item 80)**: the wheel / touchpad and vertical swipes NEVER change parts. Moving on is

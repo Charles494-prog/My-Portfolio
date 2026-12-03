@@ -51,7 +51,7 @@ function shadowTexture() {
 
 import { SPRING } from './motion.js';
 
-export function createCursor({ gsap, theme, isMobile, canvas = null, sound = null }) {
+export function createCursor({ gsap, theme, isMobile, touch = false, canvas = null, sound = null }) {
     const size = isMobile ? 22 : 28;
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(0, innerWidth, 0, -innerHeight, -500, 500);
@@ -83,6 +83,14 @@ export function createCursor({ gsap, theme, isMobile, canvas = null, sound = nul
     shadow.position.set(size * .5, -size * .75, -20); root.add(shadow);
     const ripple = new THREE.Mesh(new THREE.RingGeometry(size * .45, size * .55, 40), new THREE.MeshBasicMaterial({ color: theme.tokens.colors.human, transparent: true, opacity: 0, depthWrite: false }));
     ripple.position.z = -10; root.add(ripple);
+    // Item 93: touch mode (mobile layout). Same API; instead of the 3D arrow a fingertip is drawn: a soft
+    // translucent disc with a ring that squeezes on press, and the ripple on taps.
+    const tip = new THREE.Group(); tip.visible = touch; root.add(tip);
+    const tipFill = new THREE.Mesh(new THREE.CircleGeometry(size * .62, 40), new THREE.MeshBasicMaterial({ color: theme.tokens.colors.ink, transparent: true, opacity: 0, depthWrite: false }));
+    const tipRing = new THREE.Mesh(new THREE.RingGeometry(size * .58, size * .66, 48), new THREE.MeshBasicMaterial({ color: theme.tokens.colors.surfaceSolid, transparent: true, opacity: 0, depthWrite: false }));
+    tipRing.position.z = 1; tip.add(tipFill, tipRing);
+    if (touch) { tilt.visible = false; shadow.visible = false; }
+    theme.onChange((t) => { tipFill.material.color.copy(t.colors.ink); tipRing.material.color.copy(t.colors.surfaceSolid); });
     theme.onChange((t) => { bodyMat.color.copy(t.colors.ink); rimMat.color.copy(t.colors.surfaceSolid); ripple.material.color.copy(t.colors.human); });
 
     // Visual state (all tweened deterministically).
@@ -136,6 +144,11 @@ export function createCursor({ gsap, theme, isMobile, canvas = null, sound = nul
         shadow.material.opacity = vis.opacity * (.8 - vis.press * .3);
         bodyMat.opacity = rimMat.opacity = vis.opacity;
         bodyMat.transparent = rimMat.transparent = vis.opacity < 1;
+        if (touch) {
+            tip.scale.setScalar((1 - vis.press * .22) * (.9 + pop * .1));
+            tipFill.material.opacity = vis.opacity * (.28 + vis.press * .22 + vis.hover * .06);
+            tipRing.material.opacity = vis.opacity * .9;
+        }
         const r = Math.max(vis.ripple, vis.rippleRight);
         ripple.scale.setScalar(.6 + r * 2.4); ripple.material.opacity = r > 0 && r < 1 ? (1 - r) * .6 : 0;
         ripple.material.color.copy(vis.rippleRight > 0 ? theme.tokens.colors.machine : theme.tokens.colors.human);

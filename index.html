@@ -20,6 +20,10 @@
             try {
                 var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') d.dataset.theme = t;
                 localStorage.removeItem('motion');
+                // Item 92: device layout (Desktop / Mobile). Stored choice wins; otherwise a guess until the chooser is answered.
+                var dv = localStorage.getItem('device');
+                if (dv !== 'mobile' && dv !== 'desktop') { d.classList.add('needs-device'); dv = matchMedia('(pointer: coarse)').matches && innerWidth < 768 ? 'mobile' : 'desktop'; }
+                d.dataset.device = dv;
             } catch (e) {}
         })();
     </script>
@@ -35,7 +39,33 @@
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
     </button>
 
-'    <!-- Intro (items 33, 82): shown before Part 1; > / Enter starts the story. Any click or key unlocks audio. -->
+'    <!-- Item 92: device toggle (next to the theme toggle); switching reloads into the other layout at the same part. -->
+    <button class="device-toggle" id="deviceToggle" type="button" aria-label="Switch to mobile layout">
+        <svg class="i-phone" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        <svg class="i-monitor" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M9 21h6M12 17v4"/></svg>
+    </button>
+
+    <!-- Item 92: first screen, "How are you viewing?" (only until a choice is stored). -->
+    <section class="device-chooser" id="deviceChooser" aria-labelledby="device-title" hidden>
+        <div class="dc-inner">
+            <h1 class="dc-title" id="device-title">How are you viewing?</h1>
+            <p class="dc-lead">Pick one. You can switch any time with the button at the top right.</p>
+            <div class="dc-cards">
+                <button type="button" class="dc-card" data-device-choice="desktop">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="25" rx="3"/><path d="M18 41h12M24 33v8"/></svg>
+                    <span class="dc-name">Desktop</span><span class="dc-sub">Laptop or monitor, mouse</span>
+                    <span class="dc-tag">Suggested</span>
+                </button>
+                <button type="button" class="dc-card" data-device-choice="mobile">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 38h6"/></svg>
+                    <span class="dc-name">Mobile</span><span class="dc-sub">Phone, touch and swipe</span>
+                    <span class="dc-tag">Suggested</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Intro (items 33, 82): shown before Part 1; > / Enter starts the story. Any click or key unlocks audio. -->
     <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
         <div class="intro-inner">
             <h1 class="intro-title" id="intro-title">This portfolio tells a story.</h1>
@@ -45,7 +75,7 @@
                 <g class="ip-set"><path class="ip-band" d="M36 50V40a24 24 0 0 1 48 0v10"/>
                 <rect class="ip-cup" x="30" y="44" width="12" height="20" rx="5"/><rect class="ip-cup" x="78" y="44" width="12" height="20" rx="5"/></g>
             </svg>
-            <p class="intro-lead">Better experience with headphones and a mouse.</p>
+            <p class="intro-lead" id="introLead">Better experience with headphones and a mouse.</p>
         </div>
     </section>
 
@@ -63,7 +93,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
     </div>
-    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span>Scroll to play</p>
+    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span><span class="swipe-up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span id="scrubLabel">Scroll to play</span></p>
     <p class="sr-only" id="sceneAnnouncer" aria-live="polite"></p>
 </body>
 </html>
