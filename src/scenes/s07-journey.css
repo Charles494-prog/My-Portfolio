@@ -6,6 +6,33 @@
 .s07-journey .s07-journey__head,
 .s07-journey .s07-desk { pointer-events: auto; }
 
+/* Now Playing (item 68): a small album-style pill, upper right, clear of the title and the desk */
+.s07-journey .s07-np {
+    position: absolute; top: 0; right: 0; z-index: 1;
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1); max-width: min(18rem, 100%);
+    border: var(--hairline); border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-solid) 90%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.s07-journey .s07-np__art {
+    flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ink); color: var(--surface-solid);
+}
+.s07-journey .s07-np__text { display: grid; gap: 2px; min-width: 0; }
+.s07-journey .s07-np__kicker { font: 600 .68rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.s07-journey .s07-np__track { font: 600 var(--fs-small)/1.2 var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s07-journey .s07-np__artist { font-weight: 400; color: var(--ink-2); }
+.s07-journey .s07-np__artist::before { content: "\2014\00a0"; color: var(--muted); }
+.s07-journey .s07-np__eq { flex: none; display: flex; align-items: flex-end; gap: 2px; height: 1rem; margin-left: var(--space-1); }
+.s07-journey .s07-np__eq i { width: 3px; height: 30%; border-radius: 1px; background: var(--accent, var(--ink)); }
+.s07-journey .s07-np.is-playing .s07-np__eq i { animation: s07-eq .9s ease-in-out infinite alternate; }
+.s07-journey .s07-np.is-playing .s07-np__eq i:nth-child(2) { animation-delay: -.3s; }
+.s07-journey .s07-np.is-playing .s07-np__eq i:nth-child(3) { animation-delay: -.6s; }
+.s07-journey .s07-np.is-playing .s07-np__eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes s07-eq { from { height: 25%; } to { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .s07-journey .s07-np.is-playing .s07-np__eq i { animation: none; height: 60%; } }
+
 .s07-journey .s07-journey__head {
     position: absolute; top: 0; left: 0; z-index: 1; display: grid; gap: var(--space-1);
 }
@@ -47,6 +74,7 @@
 .s07-journey .s07-fader__label { font: 500 .7rem/1 var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 
 @media (max-width: 767px) {
+    .s07-journey .s07-np { top: 4.25rem; right: auto; left: 0; } /* under the title on narrow screens */
     .s07-journey .s07-desk { left: 0; right: 0; bottom: 4.25rem; margin-inline: auto; padding: var(--space-2); } /* clear the scroll hint */
     .s07-journey .s07-fader__track { height: 2.75rem; }
     .s07-journey .s07-mixer { display: none; }

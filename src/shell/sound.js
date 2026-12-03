@@ -75,34 +75,78 @@ export function createSound({ button } = {}) {
         } catch { /* ignore */ }
     }
 
-    // Crowd ambience (Round 11 item 66): a soft band-passed noise bed whose level a scrubbed scene sets, 0..1.
-    // Silent when muted, before the first interaction, or at level 0. Scenes call crowd(0) when they leave.
-    let crowdGain = null, crowdLevel = 0;
-    const applyCrowd = () => {
-        if (!crowdGain) return;
-        const v = muted || document.hidden ? 0 : crowdLevel * 0.35;
-        crowdGain.gain.setTargetAtTime(v, ac.currentTime, 0.08);
+    // Stem player (Round 12 item 68): "Multo" by Cup of Joe as two stems on the shared AudioContext.
+    // The instrumental is the band; the vocal stem's 0:01 lands on the instrumental's 0:23, so the voice
+    // starts VOICE_LAG seconds after the instrumental (both scheduled on the same clock: sample-accurate).
+    // A scrubbed scene calls music.load() when near, music.setLevel(0..1) as it plays (0 fades and pauses,
+    // keeping the position), and music.stop() when it leaves. Silent when muted or before the first interaction.
+    const VOICE_LAG = 22;
+    const STEMS = { band: '/sounds/multo/instrumental.mp3', voice: '/sounds/multo/voice.mp3' };
+    const mu = { bufs: null, loading: null, gain: null, srcs: [], startedAt: 0, pos: 0, level: 0, pauseT: 0 };
+    const musicGain = () => {
+        if (!mu.gain) { mu.gain = ac.createGain(); mu.gain.gain.value = 0; mu.gain.connect(master); }
+        return mu.gain;
     };
-    function crowd(level) {
-        crowdLevel = Math.max(0, Math.min(1, Number(level) || 0));
-        if (!crowdGain) {
-            if (!unlocked || !ac || crowdLevel === 0) return;
-            try {
-                const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-                let b = 0;
-                for (let i = 0; i < len; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 4; }
-                const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-                const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.6;
-                crowdGain = ac.createGain(); crowdGain.gain.value = 0;
-                src.connect(bp).connect(crowdGain).connect(master); src.start();
-            } catch { crowdGain = null; return; }
+    const playing = () => mu.srcs.length > 0;
+    const halt = () => {
+        if (!playing()) return;
+        mu.pos = ac.currentTime - mu.startedAt;
+        mu.srcs.forEach((s) => { try { s.stop(); } catch { /* already stopped */ } });
+        mu.srcs = [];
+    };
+    const begin = () => {
+        if (playing() || !mu.bufs) return;
+        const { band, voice } = mu.bufs;
+        if (mu.pos >= band.duration) mu.pos = 0;
+        const t0 = ac.currentTime + .05;
+        const out = musicGain();
+        const b = ac.createBufferSource(); b.buffer = band; b.connect(out); b.start(t0, mu.pos);
+        mu.srcs = [b];
+        const vOff = mu.pos - VOICE_LAG; // where the vocal stem is at instrumental time mu.pos
+        if (vOff < voice.duration) {
+            const v = ac.createBufferSource(); v.buffer = voice; v.connect(out);
+            if (vOff >= 0) v.start(t0, vOff); else v.start(t0 - vOff, 0);
+            mu.srcs.push(v);
         }
-        applyCrowd();
-    }
+        mu.startedAt = t0 - mu.pos;
+        b.onended = () => { if (mu.srcs[0] === b) { mu.srcs = []; mu.pos = 0; } };
+    };
+    const applyMusic = () => {
+        if (!ac || !mu.gain && mu.level === 0) return;
+        const audible = !muted && !document.hidden && unlocked && mu.level > 0;
+        clearTimeout(mu.pauseT);
+        if (audible) {
+            if (ac.state === 'suspended') ac.resume();
+            begin();
+            musicGain().gain.setTargetAtTime(mu.level * .9, ac.currentTime, .25);
+        } else if (mu.gain) {
+            mu.gain.gain.setTargetAtTime(0, ac.currentTime, .12);
+            mu.pauseT = setTimeout(halt, 600); // fade out, then pause and keep the position
+        }
+    };
+    const music = {
+        load() {
+            if (mu.bufs || mu.loading || !unlocked || !ac) return mu.loading;
+            const get = (u) => fetch(u).then((r) => r.arrayBuffer()).then((ab) => ac.decodeAudioData(ab));
+            mu.loading = Promise.all([get(STEMS.band), get(STEMS.voice)])
+                .then(([band, voice]) => { mu.bufs = { band, voice }; applyMusic(); })
+                .catch(() => { mu.loading = null; });
+            return mu.loading;
+        },
+        setLevel(level) {
+            mu.level = Math.max(0, Math.min(1, Number(level) || 0));
+            if (mu.level > 0 && !mu.bufs) music.load();
+            applyMusic();
+        },
+        stop() { mu.level = 0; applyMusic(); },
+        get level() { return mu.level; },
+        get ready() { return !!mu.bufs; },
+    };
+    document.addEventListener('visibilitychange', () => applyMusic());
 
     function setMuted(v) {
         muted = !!v;
-        applyCrowd();
+        applyMusic();
         try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* storage blocked */ }
         reflect();
     }
@@ -110,5 +154,5 @@ export function createSound({ button } = {}) {
     button?.addEventListener('click', () => setMuted(!muted));
     reflect();
 
-    return { play, crowd, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
+    return { play, music, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
 }

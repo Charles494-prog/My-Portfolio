@@ -3,8 +3,10 @@
 // its words on a thick 3D sign; scrolling drives past them and they slide behind us:
 //   2020 joined the church tech volunteer team -> 2020-24 cabling, workstations, first broadcasts, training
 //   -> 2024 Tech Lead -> "...and we're not done yet" (camera zooms in) -> speed up onto the highway, under a
-//   gantry: Lead Organizer of a TEDx-style event, 400 attendees -> zoom into the concert: 3D stage, 400-dot
-//   crowd, spotlights; the switcher cuts camera angles and the faders ride the crowd ambience up (ctx.sound.crowd).
+//   gantry: Lead Organizer of a TEDx-style event, 400 attendees -> the road runs into the venue: the camera glides
+//   low down the aisle between 400 people, rises to the stage, then the switcher cuts Cam 1/2/3 (item 67).
+//   Music (item 68): "Multo" by Cup of Joe plays as two stems through ctx.sound.music; the band fades in as we
+//   approach, swells at the stage, the vocals join on their sync point; a Now Playing pill names the track.
 // End state: desk live on Cam 1, stage lit, every sign standing. Facts are also in an sr-only list.
 import './s07-journey.css';
 import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
@@ -219,32 +221,41 @@ export default {
             pivot.rotation.x = .55;
             cans.push(canOn); spots.push({ pivot, phase: i * 1.3 });
         }
-        // the crowd: 400 instanced dots in front of the stage
-        const dotGeo = keep(new THREE.SphereGeometry(.13, 8, 6));
-        const crowd = new THREE.InstancedMesh(dotGeo, crowdMat, CROWD);
+        // the crowd (item 67): 400 small people, a head and shoulders each, with an aisle down the middle that the
+        // road leads into, so the camera can glide between them to the stage
+        const crowdG = new THREE.Group();
+        const headGeo = keep(new THREE.SphereGeometry(.1, 10, 8));
+        const bodyGeo2 = keep(new THREE.CylinderGeometry(.13, .19, .7, 8).translate(0, .35, 0));
+        const heads = new THREE.InstancedMesh(headGeo, crowdMat, CROWD);
+        const bodies = new THREE.InstancedMesh(bodyGeo2, crowdMat, CROWD);
         const seat = [];
         const cols = 25;
         for (let i = 0; i < CROWD; i++) {
             const c = i % cols, r = Math.floor(i / cols);
-            const jx = (((i * 37) % 13) / 13 - .5) * .3, jz = (((i * 53) % 11) / 11 - .5) * .3;
-            const x = -7 + (14 / (cols - 1)) * c + jx, z = 4 + r * .6 + jz;
-            seat.push([x, z, ((i * 29) % 17) / 17 * Math.PI * 2]);
-            m4.makeTranslation(x, .15, z); crowd.setMatrixAt(i, m4);
+            const jx = (((i * 37) % 13) / 13 - .5) * .25, jz = (((i * 53) % 11) / 11 - .5) * .25;
+            const u = -1 + (2 / (cols - 1)) * c; // -1..1 across the row
+            const x = Math.sign(u || 1) * (1.3 + Math.abs(u) * 6.2) + jx, z = 4.2 + r * .62 + jz;
+            const sc = .62 + (((i * 19) % 7) / 7) * .12; // small people: the stage stays the subject
+            seat.push([x, z, ((i * 29) % 17) / 17 * Math.PI * 2, sc]);
         }
-        crowd.scale.y = .001;
-        stageG.add(crowd);
+        const placeCrowd = (t = 0, jump = 0) => {
+            for (let i = 0; i < CROWD; i++) {
+                const [x, z, p, sc] = seat[i];
+                const y = jump ? Math.max(0, Math.sin(t * 3 + p)) * jump : 0;
+                m4.makeScale(sc, sc, sc).setPosition(x, y, z); bodies.setMatrixAt(i, m4);
+                m4.makeScale(sc, sc, sc).setPosition(x, y + .82 * sc, z); heads.setMatrixAt(i, m4);
+            }
+            heads.instanceMatrix.needsUpdate = true; bodies.instanceMatrix.needsUpdate = true;
+        };
+        placeCrowd();
+        crowdG.add(bodies, heads);
+        crowdG.scale.y = .001;
+        stageG.add(crowdG);
 
         // ---------- idle motion (not story beats) ----------
         const offFrame = ctx.onFrame((dt, t) => {
             for (const s of spots) { s.pivot.rotation.z = Math.sin(t * .7 + s.phase) * .45; }
-            if (crowd.scale.y > .5 && !ctx.reducedMotion) {
-                for (let i = 0; i < CROWD; i++) {
-                    const [x, z, p] = seat[i];
-                    m4.makeTranslation(x, .15 + Math.max(0, Math.sin(t * 3 + p)) * .12, z);
-                    crowd.setMatrixAt(i, m4);
-                }
-                crowd.instanceMatrix.needsUpdate = true;
-            }
+            if (crowdG.scale.y > .5 && !ctx.reducedMotion) placeCrowd(t, .08 * Math.min(1, vol.v * 1.5));
         });
         const offTheme = ctx.onTheme((th) => {
             roadMat.color.copy(th.colors.machine); edgeMat.color.copy(th.colors.machine);
@@ -254,6 +265,8 @@ export default {
         });
 
         // ---------- DOM ----------
+        const vol = { v: 0 }; // music level 0..1, scrubbed by the timeline
+        const np = $('.s07-np');
         const desk = $('.s07-desk');
         const angles = $$('.s07-angle');
         const timecode = $('.s07-timecode');
@@ -272,6 +285,7 @@ export default {
         };
 
         gsap.set(desk, { autoAlpha: 0, y: 24, scale: .94, transformOrigin: '50% 100%' });
+        gsap.set(np, { autoAlpha: 0, y: -12 });
         knobs.forEach((k, i) => gsap.set(k, { bottom: knobFrom[i] }));
         setProgram(0);
 
@@ -343,22 +357,31 @@ export default {
             .add(director.to(drive(-76, 0, 60), { duration: 1, ease: MOVE }), '+=.35')
             .add(travel(1, 1), '<');
 
-        // The concert: zoom into the stage, lights come up, the crowd swells
-        const vol = { v: 0 };
-        const setVol = () => ctx.sound?.crowd?.(vol.v);
+        // The venue (item 67): the road becomes the aisle. Lights come up ahead, the band fades in (item 68), the camera
+        // glides low between the audience, heads passing on both sides, then rises toward the stage.
+        const setVol = () => { ctx.sound?.music?.setLevel(vol.v); np?.classList.toggle('is-playing', vol.v > .01); };
+        const aisle = (z, y, tz, ty, fov) => shot([0, y, z], [0, ty, tz], fov);
         tl.addLabel('party')
-            .add(director.to(cam1, { duration: DUR.camera, ease: MOVE }), 'party')
-            .fromTo(crowd.scale, { y: .001 }, { y: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.4')
-            .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.7')
-            .add(cans.map((c) => pop(c, .7, .5)), 'party+=.7')
-            .fromTo(vol, { v: 0 }, { v: .5, duration: 1.2, ease: 'none', immediateRender: false, onUpdate: setVol }, 'party+=.3')
-            .fromTo(desk, { autoAlpha: 0, y: 24, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.9')
-            .add(cursor.signal((on) => { setLive(on); setProgram(on ? 1 : 0); if (on) ctx.sound?.play('record'); }), 'party+=1.2')
+            .fromTo(crowdG.scale, { y: .001 }, { y: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party')
+            .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.2')
+            .add(cans.map((c) => pop(c, .7, .5)), 'party+=.2')
+            .fromTo(np, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.3')
+            .fromTo(vol, { v: 0 }, { v: .45, duration: 1.6, ease: 'none', immediateRender: false, onUpdate: setVol }, 'party')
+            .add(director.path([
+                aisle(-84, 1.35, -100, 1.5, 58),   // the road ends at the back row
+                aisle(-91, .8, -101, 1.2, 64),   // low in the aisle, heads passing on both sides
+                aisle(-96.5, .85, -103, 1.6, 62),
+                aisle(-97.4, 2.9, -103, 2.9, 56),  // rise at the front row toward the stage
+            ], { duration: 3, ease: 'sine.inOut' }), 'party')
+            .fromTo(vol, { v: .45 }, { v: .8, duration: 1.2, ease: 'none', immediateRender: false, onUpdate: setVol }, 'party+=1.8')
+            .add(cut(cam1), 'party+=3.1') // the switcher takes over: Cam 1 wide
+            .fromTo(desk, { autoAlpha: 0, y: 24, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=3.1')
+            .add(cursor.signal((on) => { setLive(on); setProgram(on ? 1 : 0); if (on) ctx.sound?.play('record'); }), 'party+=3.2')
             // LIVE timecode: runs for the rest of the scene (scrubs both ways)
-            .fromTo(tc, { f: 0 }, { f: fps * 94 + 17, duration: 5.4, ease: 'none', immediateRender: false, onUpdate: drawTimecode }, 'party+=1.2');
+            .fromTo(tc, { f: 0 }, { f: fps * 94 + 17, duration: 5.4, ease: 'none', immediateRender: false, onUpdate: drawTimecode }, 'party+=3.2');
 
         // AV: the operator (cursor) cuts between three angles, then rides the faders
-        tl.addLabel('switch', 'party+=1.4')
+        tl.addLabel('switch', 'party+=3.4')
             .add(cursor.enter($('.s07-angle[data-angle="2"]'), { from: 'right' }), 'switch')
             .add(cursor.click({ onClick: (fwd) => setProgram(fwd ? 2 : 1) }))
             .add(cut(cam2))
@@ -371,7 +394,7 @@ export default {
             .add(cursor.moveTo({ el: knobs[0].parentElement, at: [.5, .2] }, { duration: DUR.slow, bend: 0 }))
             .add(knobs.map((k, i) => gsap.fromTo(k, { bottom: knobFrom[i] }, { bottom: knobTo[i], duration: DUR.slow + i * .12, ease: SPRING, immediateRender: false })), '<')
             // riding the faders up swells the room (subtle; silent when muted)
-            .fromTo(vol, { v: .5 }, { v: 1, duration: DUR.slow, ease: SPRING, immediateRender: false, onUpdate: setVol }, '<')
+            .fromTo(vol, { v: .8 }, { v: 1, duration: DUR.slow, ease: SPRING, immediateRender: false, onUpdate: setVol }, '<')
             .add(cursor.moveTo($('.s07-angle[data-angle="1"]'), { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => setProgram(fwd ? 1 : 3) }))
             // camera rig orbits the stage on Cam 1
@@ -394,6 +417,8 @@ export default {
 
         const showEnd = () => {
             gsap.set(desk, { autoAlpha: 1, y: 0, scale: 1 });
+            gsap.set(np, { autoAlpha: 1, y: 0 });
+            crowdG.scale.y = 1;
             signs.forEach((sg) => { sg.panel.scale.setScalar(1); sg.on.scale.setScalar(.7); sg.halo.scale.setScalar(1.4); });
             knobs.forEach((k, i) => gsap.set(k, { bottom: knobTo[i] }));
             setLive(true); setProgram(1);
@@ -405,15 +430,15 @@ export default {
             scrub: true,            // item 31: the visitor scrolls through 2020 to now
             scrubDistance: 3200,
             static() { showEnd(); gsap.set(rep.wrap, { autoAlpha: 0 }); },
-            onEnter({ from }) { rep.build(from); },
-            onLeave() { ctx.sound?.crowd?.(0); },
+            onEnter({ from }) { rep.build(from); ctx.sound?.music?.load(); }, // decode the stems while we drive
+            onLeave() { ctx.sound?.music?.stop(); np?.classList.remove('is-playing'); },
             dispose() {
-                ctx.sound?.crowd?.(0);
+                ctx.sound?.music?.stop();
                 rep.dispose();
                 offFrame(); offTheme();
                 tl.kill();
                 scene.remove(root);
-                lamps.dispose(); ports.dispose(); crowd.dispose(); dashes.dispose();
+                lamps.dispose(); ports.dispose(); heads.dispose(); bodies.dispose(); dashes.dispose();
                 disposables.forEach((d) => d.dispose());
             },
         };
