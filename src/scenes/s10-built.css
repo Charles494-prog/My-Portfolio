@@ -75,7 +75,8 @@
 #s10-built .s10-file { flex-wrap: wrap; row-gap: 0; }
 #s10-built .s10-fname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* Drive-style: one line, ellipsis, fixed tile size */
 #s10-built .s10-folder, #s10-built .s10-file { height: 56px; min-height: 56px; }
-#s10-built .s10-fmeta { flex-basis: 100%; padding-left: calc(1.75rem + var(--space-3)); font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+#s10-built .s10-fmeta { flex-basis: 100%; padding-left: calc(1.75rem + var(--space-3)); font-weight: 400; color: var(--muted); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#s10-built .s10-file { height: 64px; min-height: 64px; align-content: center; row-gap: 0; }
 #s10-built .s10-badge { width: 1rem; height: 1rem; color: var(--muted); }
 #s10-built .s10-exe[data-nolink] { cursor: not-allowed; }
 #s10-built .s10-exe[data-nolink] .s10-ficon--exe { color: var(--muted); }
