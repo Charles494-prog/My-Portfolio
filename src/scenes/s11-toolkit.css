@@ -64,7 +64,7 @@
 .mac-app.is-running::after { opacity: 1; }
 .mac-app--files { background: linear-gradient(180deg, var(--machine), color-mix(in srgb, var(--machine) 72%, var(--ink))); color: var(--accent-ink); box-shadow: none; }
 .mac-app--notes { color: var(--ink-2); background: var(--surface-2); }
-.mac-app--term { --ink: #0d1117; --bg: #e6edf3; background: var(--ink); color: var(--bg); box-shadow: none; } /* item 90: pinned, stays dark in dark mode */
+.mac-app--term { background: #0d1117; color: #e6edf3; box-shadow: none; } /* item 90: stays dark in both themes; no token pin so its hover label keeps theme colours */
 .mac-tip {
     position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; padding: .25rem .55rem; white-space: nowrap;
     border: var(--hairline); border-radius: 8px; background: var(--surface-solid); box-shadow: var(--shadow);
