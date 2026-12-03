@@ -252,3 +252,15 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 /* Scroll-to-play hint (item 80): only on scrub parts; the wheel dot rolls down on a loop */
 .scrub-hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
 @media (max-width: 520px) { .scrub-hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 44px); } }
+
+/* Intro headphones: gentle bob + sound waves pulsing out. */
+.intro-phones { width: 7rem; height: auto; overflow: visible; }
+.intro-phones path, .intro-phones rect { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.intro-phones .ip-cup { fill: var(--machine); stroke: var(--machine); }
+.intro-phones .ip-wave { stroke: var(--machine); stroke-width: 3; opacity: 0; animation: ip-wave 1.6s cubic-bezier(.22,1,.36,1) infinite; }
+.intro-phones .ip-wave--l2, .intro-phones .ip-wave--r2 { animation-delay: .25s; }
+.intro-phones .ip-set { transform-origin: 60px 60px; animation: ip-bob 1.6s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes ip-wave { 0% { opacity: 0; transform: scale(.85); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
+.intro-phones .ip-wave { transform-box: fill-box; transform-origin: center; }
+@keyframes ip-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-3deg); } 75% { transform: translateY(-2px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .intro-phones .ip-set, .intro-phones .ip-wave { animation: none; opacity: 1; } }
