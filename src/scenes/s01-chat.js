@@ -76,6 +76,15 @@ export default {
             app.classList.add('is-floating');
         }
 
+        // Item 95: on phones the app zooms open from its icon (iOS app launch). Rects are read when the tween first
+        // renders (function values), so layout at mount time does not matter.
+        const mobile = ctx.device === 'mobile';
+        const rel = () => { const p = win.parentElement.getBoundingClientRect(), i = app.getBoundingClientRect(), w = win.offsetWidth, h = win.offsetHeight;
+            return { x: i.left - p.left - win.offsetLeft, y: i.top - p.top - win.offsetTop, sx: i.width / w, sy: i.height / h }; };
+        const openFromApp = () => ff(win,
+            { autoAlpha: 1, transformOrigin: '0 0', x: () => rel().x, y: () => rel().y, scaleX: () => rel().sx, scaleY: () => rel().sy },
+            { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: DUR.slow, ease: SPRING_SOFT });
+
         const tl = gsap.timeline();
         // 0. Intro hand-over: the intro text tilts back into depth while the app icon rises from the same spot.
         const IO = MOVE;
@@ -95,7 +104,7 @@ export default {
             .add(cursor.click({ onClick: (f) => app.setAttribute('aria-expanded', String(f)) }))
             .add('open')
             .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: DUR.fast, ease: EXIT }), 'open')
-            .add(ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }), 'open+=.15')
+            .add(mobile ? openFromApp() : ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }), mobile ? 'open' : 'open+=.15')
             .add(cursor.exit({ to: 'right' }), 'open');
         // c-d. Typing, then the greeting.
         tl.add(typing(1.2, m1), '+=.2').call(() => ctx.sound?.play('receive')).add(msgIn(m1));
@@ -113,7 +122,7 @@ export default {
             static() {
                 gsap.set(app, { display: 'none' });
                 gsap.set(rep, { display: 'none' });
-                gsap.set(win, { autoAlpha: 1, scale: 1 });
+                gsap.set(win, { autoAlpha: 1, scale: 1, x: 0, y: 0 });
                 gsap.set([m1, m2, m3, m4], { autoAlpha: 1, y: 0, scale: 1 });
                 [m1, m2, m3, m4].forEach((m) => show(m, true));
                 setTyping(false);
