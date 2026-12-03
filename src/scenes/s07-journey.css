@@ -103,3 +103,6 @@
     .s07-journey .s07-fader__track { height: 2.75rem; }
     .s07-journey .s07-mixer { display: none; }
 }
+
+/* Item 93 (mobile): the hint stays on one line at 320. */
+:root[data-device="mobile"] .s07-journey .s07-hint { white-space: nowrap; font-size: 1rem; }

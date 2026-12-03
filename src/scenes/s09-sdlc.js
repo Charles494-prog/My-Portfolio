@@ -299,7 +299,7 @@ export default {
         function wideShot() {
             const a = aspect();
             const el = .16;
-            const d = Math.max((2 * R + .6) / ((a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / (.5 * 2 * TAN)) + R;
+            const d = Math.max((2 * R + .6) / ((ctx.device === 'mobile' ? 1.18 : a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / (.5 * 2 * TAN)) + R;
             return { position: [0, d * Math.sin(el), -R + d * Math.cos(el)], target: [0, -.1, -R], fov: FOV };
         }
 

@@ -90,3 +90,7 @@
 
 /* Round 5 item 40: Part 7's end frame, becoming a film frame (see s06-tests.replica.js). */
 .s08-replica .replica__plate { outline: 2px solid var(--machine); }
+
+/* Item 93 (mobile): keep "Fin." clear of the 64px bottom bar. */
+:root[data-device="mobile"] #s08-credits .s08-credits { padding-bottom: var(--space-4); }
+:root[data-device="mobile"] #s08-credits .s08-credits__fin { font-size: 1rem; }
