@@ -78,6 +78,7 @@ export default {
         // see CSS), so it can only ever appear right beside the avatar inside the chat window. No measuring.
         // Round 5 item 40: line the replica up pixel-for-pixel with Part 1's window before the first frame.
         const align = (from) => {
+            if (!chatWin) return;
             gsap.set(chatWin, { x: 0, y: 0 });
             const r = from?.rectOf('.s01-win');
             if (!r || !r.width) return;

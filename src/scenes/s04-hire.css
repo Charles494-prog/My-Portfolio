@@ -151,3 +151,13 @@
 :root[data-device="mobile"] .s04-hire .s04-ed { padding-inline: 1.25rem; }
 :root[data-device="mobile"] .s04-hire .s04-ed__body { font-size: 1.0625rem; }
 :root[data-device="mobile"] .s04-hire .s04-tab { flex-basis: 9rem; }
+/* Item 93 final pass: on narrow phones the editorial column must fit above the bottom bar; the dim filler footer
+   gives its room to the answer, and the headline/gaps tighten so the sign-off never sits on the body. */
+:root[data-device="mobile"] .s04-hire .s04-op__foot { display: none; }
+:root[data-device="mobile"] .s04-hire .s04-op { grid-template-rows: minmax(0, 1fr); }
+:root[data-device="mobile"] .s04-hire .s04-ed { gap: .5rem; }
+:root[data-device="mobile"] .s04-hire .s04-ed .s04-article__head { font-size: clamp(1.75rem, 1.1rem + 3vw, 2.25rem); }
+:root[data-device="mobile"] .s04-hire .s04-ed__body { line-height: 1.5; }
+@media (max-height: 680px) {
+    :root[data-device="mobile"] .s04-hire .s04-article__ask { display: none; }
+}

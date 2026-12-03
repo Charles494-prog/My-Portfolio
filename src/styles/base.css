@@ -339,7 +339,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 :root[data-device="mobile"] .stepper {
     display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--space-3);
     height: var(--controls-h); padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
-    background: color-mix(in srgb, var(--surface-solid) 86%, transparent); border-top: var(--hairline);
+    background: var(--surface-solid); border-top: var(--hairline);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); pointer-events: auto;
 }
 :root[data-device="mobile"] .stepper .step-back,
@@ -347,7 +347,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 :root[data-device="mobile"] .stepper .step-back { grid-column: 1; grid-row: 1; }
 :root[data-device="mobile"] .stepper .step-next { grid-column: 3; grid-row: 1; }
 :root[data-device="mobile"] .step-count { grid-column: 2; grid-row: 1; justify-content: center; }
-:root[data-device="mobile"] .scrub-hint { bottom: calc(var(--controls-h) + 12px); }
+:root[data-device="mobile"] .scrub-hint { bottom: calc(var(--controls-h) + 12px); white-space: nowrap; }
 :root[data-device="mobile"] .scrub-hint .intro-mouse { display: none; }
 :root[data-device="mobile"] .swipe-up { display: grid; place-items: center; width: 20px; height: 20px; animation: swipe-up 1.6s var(--ease-inout) infinite; }
 :root[data-device="mobile"] .swipe-up svg { width: 18px; height: 18px; fill: none; stroke: var(--machine); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
