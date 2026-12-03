@@ -4,7 +4,7 @@
 // Short, quiet UI blips from /sounds. Silent until the visitor's first interaction (autoplay rules);
 // on by default after that. Item 82: there is no mute toggle any more, so sound is always on (an old stored
 // mute choice is cleared so a returning visitor is not stuck silent).
-const NAMES = ['notify', 'sent', 'receive', 'record', 'click', 'typing'];
+const NAMES = ['notify', 'sent', 'receive', 'record', 'click', 'typing', 'drawing'];
 const KEY = 'portfolio-muted';
 const VOLUME = 0.5;
 const MAX_LEN = 1.6; // seconds: long files are cut short so every cue stays a blip
@@ -108,6 +108,42 @@ export function createSound({ button } = {}) {
         }
     }
 
+    // Continuous drawing (Round 14): sound.drawing(true, { rate }) loops public/sounds/drawing.mp3 (leading silence
+    // trimmed) while a pen/marker draws; sound.drawing(false) fades it out (~0.15s). `rate` (default 1) sets the
+    // playbackRate, e.g. 0.7 for an eraser; changing it while on glides. Idempotent; silent when muted/hidden/locked.
+    const dr = { want: false, rate: 1, src: null, gain: null };
+    const applyDrawing = () => {
+        if (!ac) return;
+        const c = clips.drawing;
+        const audible = dr.want && !muted && !document.hidden && unlocked;
+        if (audible && dr.src) {
+            dr.src.playbackRate.setTargetAtTime(dr.rate, ac.currentTime, 0.05);
+        } else if (audible && c?.buf) {
+            try {
+                if (ac.state === 'suspended') ac.resume();
+                const g = ac.createGain(); g.gain.value = 0; g.connect(master);
+                const src = ac.createBufferSource(); src.buffer = c.buf; src.loop = true;
+                src.loopStart = c.offset; src.loopEnd = c.buf.duration;
+                src.playbackRate.value = dr.rate;
+                src.connect(g); src.start(0, c.offset);
+                g.gain.setTargetAtTime(0.7, ac.currentTime, 0.03);
+                dr.src = src; dr.gain = g;
+            } catch { /* ignore */ }
+        } else if (!audible && dr.src) {
+            const { src, gain } = dr; dr.src = dr.gain = null;
+            gain.gain.setTargetAtTime(0, ac.currentTime, 0.05);
+            try { src.stop(ac.currentTime + 0.2); } catch { /* already stopped */ }
+        }
+    };
+    function drawing(on, { rate = 1 } = {}) {
+        dr.want = !!on;
+        dr.rate = Math.max(0.25, Math.min(4, Number(rate) || 1));
+        applyDrawing();
+        if (dr.want && !dr.src && unlocked && !clips.drawing?.buf) {
+            let n = 0; const t = setInterval(() => { if (!dr.want || dr.src || ++n > 20) return clearInterval(t); applyDrawing(); }, 100);
+        }
+    }
+
     // Stem player (Round 12 item 68): "Multo" by Cup of Joe as two stems on the shared AudioContext.
     // The instrumental is the band; the vocal stem's 0:01 lands on the instrumental's 0:23, so the voice
     // starts VOICE_LAG seconds after the instrumental (both scheduled on the same clock: sample-accurate).
@@ -191,17 +227,18 @@ export function createSound({ button } = {}) {
         get level() { return mu.level; },
         get ready() { return !!mu.bufs; },
     };
-    document.addEventListener('visibilitychange', () => { applyMusic(); applyTyping(); });
+    document.addEventListener('visibilitychange', () => { applyMusic(); applyTyping(); applyDrawing(); });
 
     function setMuted(v) {
         muted = !!v;
         applyMusic();
         applyTyping();
+        applyDrawing();
         reflect();
     }
 
     button?.addEventListener('click', () => setMuted(!muted));
     reflect();
 
-    return { play, typing, music, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
+    return { play, typing, drawing, music, setMuted, unlock, get muted() { return muted; }, get unlocked() { return unlocked; } };
 }

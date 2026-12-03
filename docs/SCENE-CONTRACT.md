@@ -302,6 +302,11 @@ scroll and fit the viewport; no 3D over text; no console errors.
   while on, short (~0.15s) fade when off. Turn it on when a typewriter starts writing and off when it stops,
   pauses or the scene is left/scrubbed away (call `typing(false)` in your teardown). Idempotent; silent when
   muted, tab hidden, or before the visitor's first interaction; mute/visibility changes apply live.
+- `ctx.sound.drawing(true | false, { rate })` (Round 14) = continuous pen/marker on a board
+  (public/sounds/drawing.mp3), looped exactly like `typing`: leading silence trimmed, short (~0.15s) fade when
+  off. `rate` (default 1, clamped 0.25-4) is the playbackRate: use a lower one for the eraser, e.g.
+  `drawing(true, { rate: 0.7 })`; calling again while on glides to the new rate. Call `drawing(false)` in your
+  teardown. Idempotent; same silence rules as `typing`.
 
 ## Motion (`ctx.motion`, item 56)
 
