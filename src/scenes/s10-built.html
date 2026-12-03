@@ -1,10 +1,17 @@
 <!-- s10-built markup. Owned by the s10-built scene agent. Inlined into index.html at build time. -->
 <!-- Round 4 item 25: a Drive-like file browser (own design). Only .s10-content is visitor-clickable (data-visitor). -->
 <div class="s10-built">
-    <header class="s10-head">
+    <header class="s10-head sr-only">
         <span class="eyebrow scene-index">Scene 10</span>
         <h2 class="scene-title" id="s10-built-title">What I have built</h2>
     </header>
+    <div class="mac-desk s10-desk">
+        <div class="mac-menubar" aria-hidden="true">
+            <svg class="mac-glyph" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2v12M2 8h12"/></svg>
+            <b>Browser</b><span class="mac-menu">File</span><span class="mac-menu">Edit</span><span class="mac-menu mac-menu--wide">View</span><span class="mac-menu mac-menu--wide">Window</span>
+            <span class="mac-clock">Thu 9:41 AM</span>
+        </div>
+        <div class="mac-area">
     <div class="s10-browser">
         <div class="s10-chrome">
             <span class="s10-dots"><button type="button" class="s10-dot s10-dot--close" aria-label="Close window" tabindex="-1"></button><i class="s10-dot"></i><i class="s10-dot"></i></span>
@@ -31,6 +38,8 @@
                 <div class="s10-views"><!-- Folder views are rendered from src/scenes/projects.js by s10-built.js. --></div>
                 </div>
             </div>
+        </div>
+    </div>
         </div>
     </div>
 </div>
