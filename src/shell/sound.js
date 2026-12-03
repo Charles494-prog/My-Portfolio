@@ -118,7 +118,7 @@ export function createSound({ button } = {}) {
         mu.startedAt = t0 - mu.pos;
         b.onended = () => { if (mu.srcs[0] === b) { mu.srcs = []; mu.pos = 0; } };
     };
-    const applyMusic = () => {
+    const applyMusic = (slow = false) => {
         if (!ac || !mu.gain && mu.level === 0) return;
         const audible = !muted && !document.hidden && unlocked && mu.level > 0;
         clearTimeout(mu.pauseT);
@@ -127,8 +127,8 @@ export function createSound({ button } = {}) {
             begin();
             musicGain().gain.setTargetAtTime(mu.level * .9 * mu.mix.out, ac.currentTime, .25);
         } else if (mu.gain) {
-            mu.gain.gain.setTargetAtTime(0, ac.currentTime, .12);
-            mu.pauseT = setTimeout(halt, 600); // fade out, then pause and keep the position
+            mu.gain.gain.setTargetAtTime(0, ac.currentTime, slow ? .45 : .12);
+            mu.pauseT = setTimeout(halt, slow ? 2400 : 600); // fade out, then pause and keep the position
         }
     };
     const music = {
@@ -145,7 +145,7 @@ export function createSound({ button } = {}) {
             if (mu.level > 0 && !mu.bufs) music.load();
             applyMusic();
         },
-        stop() { mu.level = 0; applyMusic(); },
+        stop() { mu.level = 0; applyMusic(true); }, // item 71: leaving the part fades out over ~2s
         /** Item 70: live mix, each 0..1.5 (1 = as recorded). { voice, band } set the stems, `out` the overall output. */
         setMix(mix = {}) {
             for (const k of ['voice', 'band', 'out']) {

@@ -6,7 +6,7 @@
 .s02-profile .s02-skel { position: absolute; inset: 0; z-index: 2; display: grid; align-content: start; gap: var(--space-4); visibility: hidden; }
 .s02-profile .s02-skel span, .s02-profile .s02-skel i { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-solid) 50%, var(--surface-2) 100%) 0 0 / 200% 100%; animation: s02-shimmer 1.2s linear infinite; }
 .s02-profile .s02-skel .s02-skel__row, .s02-profile .s02-skel .s02-skel__lines, .s02-profile .s02-skel .s02-skel__bio { background: none; animation: none; }
-.s02-profile .s02-skel__cover { height: clamp(5rem, 16vw, 10rem); border-radius: var(--radius) var(--radius) 0 0 !important; }
+.s02-profile .s02-skel__cover { height: clamp(4rem, 10vw, 6.5rem); border-radius: var(--radius) var(--radius) 0 0 !important; }
 .s02-profile .s02-skel__row { display: flex !important; gap: var(--space-4); padding: 0 var(--space-3); margin-top: calc(clamp(2.5rem, 6vw, 3.75rem) * -1); }
 .s02-profile .s02-skel__av { flex: none; width: clamp(5rem, 12vw, 7.5rem); aspect-ratio: 1; border-radius: 50% !important; box-shadow: 0 0 0 4px var(--bg); }
 .s02-profile .s02-skel__lines { flex: 1; display: grid !important; gap: .6rem; align-content: start; padding-top: calc(clamp(2.5rem, 6vw, 3.75rem) + var(--space-3)); }
@@ -21,7 +21,7 @@
 
 /* Profile header: own design, hairlines + negative space, no stacked cards */
 .s02-profile .s02-card { position: relative; border-bottom: 1px solid var(--line); }
-.s02-profile .s02-cover { position: relative; height: clamp(5rem, 16vw, 10rem); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden;
+.s02-profile .s02-cover { position: relative; height: clamp(4rem, 10vw, 6.5rem); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden;
     background: linear-gradient(120deg, var(--machine) 0%, color-mix(in srgb, var(--machine) 45%, var(--bg)) 100%); }
 .s02-profile .s02-cover__lines { position: absolute; inset: 0; width: 100%; height: 100%; stroke: color-mix(in srgb, var(--bg) 60%, transparent); stroke-width: 1; fill: none; }
 .s02-profile .s02-id { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-4); align-items: start; padding: 0 var(--space-3); }
