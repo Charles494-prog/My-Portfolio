@@ -123,7 +123,7 @@ export default {
         const lineIdx = errLines.map((l) => allLines.indexOf(l));
         // Round 13 item 79: after the green fix, the line settles back to normal text.
         const settled = rows.map(() => ({ s: 0 }));
-        const KEEP = 3; // wizard log shows only the latest rows, so none is ever clipped
+        const KEEP = isMobile ? 2 : 3; // wizard log shows only the latest rows, so none is ever clipped
         const showFixed = () => {
             let n = 0;
             const seenRows = [];

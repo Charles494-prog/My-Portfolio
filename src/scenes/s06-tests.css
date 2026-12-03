@@ -82,7 +82,7 @@
 .s06-tests .s06-ln__good { display: none; }
 .s06-tests .s06-ln.is-bad, .s06-tests .s06-ln.is-ok { color: var(--ink); }
 .s06-tests .s06-ln.is-bad { --tone: var(--bad); }
-.s06-tests .s06-ln.is-ok { --tone: var(--good); }
+.s06-tests .s06-ln.is-ok { --tone: var(--good); background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good); }
 .s06-tests .s06-ln.is-bad::before, .s06-tests .s06-ln.is-ok::before { color: var(--tone); opacity: 1; font-weight: 700; }
 /* gutter marker: a filled dot for an error, a check for a fix */
 .s06-tests .s06-ln.is-bad::after, .s06-tests .s06-ln.is-ok::after { position: absolute; left: 3.45em; top: 50%; translate: 0 -50%; width: .7em; height: .7em; content: ""; }
@@ -90,7 +90,7 @@
 .s06-tests .s06-ln.is-ok::after { width: .35em; height: .65em; border: solid var(--good); border-width: 0 2px 2px 0; translate: 0 -65%; rotate: 45deg; }
 .s06-tests .s06-ln.is-bad .s06-ln__bad { text-decoration: underline wavy var(--bad); text-decoration-thickness: 1.5px; text-underline-offset: .25em; }
 /* inline diagnostic, like an editor's error lens */
-.s06-tests .s06-ln[data-msg].is-bad .s06-ln__bad::after { content: "  \2190 " attr(data-msg); color: var(--bad); font-style: italic; font-weight: 600; text-decoration: none; display: inline-block; }
+.s06-tests .s06-ln.is-bad .s06-ln__bad[data-msg]::after { content: "  \2190 " attr(data-msg); color: var(--bad); font-style: italic; font-weight: 600; text-decoration: none; display: inline-block; }
 .s06-tests .s06-ln.is-ok .s06-ln__bad { display: none; }
 .s06-tests .s06-ln.is-ok .s06-ln__good, .s06-tests .s06-ln.is-done .s06-ln__good { display: inline; }
 .s06-tests .s06-ln.is-done .s06-ln__bad { display: none; }
@@ -103,13 +103,17 @@
 }
 /* Mobile: the wizard sits at the bottom; the flagged line is pinned near the top. */
 @media (max-width: 899px) {
-    .s06-tests .s06-code { --focus: 14vh; font-size: .7rem; }
-    .s06-tests .s06-boot { align-items: end; padding-bottom: calc(var(--space-4) + 3.5rem); }
-    .s06-tests .s06-ln { padding-left: 3.6em; }
-    .s06-tests .s06-ln::before { width: 2.4em; }
-    .s06-tests .s06-ln.is-bad::after { left: 2.75em; }
-    .s06-tests .s06-ln.is-ok::after { left: 2.85em; }
-    .s06-tests .s06-ln[data-msg].is-bad .s06-ln__bad::after { display: block; padding-left: 0; white-space: pre-wrap; }
+    .s06-tests .s06-code { --focus: 16vh; font-size: .7rem; }
+    .s06-tests .s06-boot { position: fixed; align-items: end; padding: var(--space-3) var(--space-3) calc(var(--space-3) + 4rem); }
+    .s06-tests .s06-win__body { gap: var(--space-2); padding: var(--space-3); }
+    .s06-tests .s06-win__step { display: none; }
+    .s06-tests .s06-boot__meta { font-size: var(--fs-lead); }
+    .s06-tests .s06-win__foot { padding: var(--space-2) var(--space-3); }
+    .s06-tests .s06-ln { padding-left: 3.4em; }
+    .s06-tests .s06-ln::before { width: 2.2em; }
+    .s06-tests .s06-ln.is-bad::after { left: 2.5em; width: .55em; height: .55em; }
+    .s06-tests .s06-ln.is-ok::after { left: 2.6em; }
+    .s06-tests .s06-ln.is-bad .s06-ln__bad[data-msg]::after { display: none; }
 }
 .is-static .s06-tests .s06-code { display: none; }
 @media (prefers-reduced-motion: reduce) { .s06-tests .s06-ln { transition: none; } }
