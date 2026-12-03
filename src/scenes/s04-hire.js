@@ -1,86 +1,174 @@
 // s04-hire: Why should we hire you? Owned by the s04-hire scene agent (see docs/SCENE-CONTRACT.md).
-// Round 5 (items 40, 42): the part BEGINS on Part 3's end UI (the stories tray with the "seen" ring), cloned
-// into a replica at the exact same rect. The tray tips back onto the desk in 3D while a full-bleed broadsheet
-// drops over it; the camera pushes in on "Why Should We Hire You?"; the cursor takes the page corner and the
-// front page turns to page 2, Charles's editorial "I'm glad you asked!" (Part 5 begins on that page; item 50).
+// Round 13 (item 73): the part BEGINS on Part 3's end UI (Charles's profile scrolled to the shared news post,
+// which the cursor just clicked), cloned into a replica at the exact same rect. A NEW BROWSER TAB grows out of
+// the shared post: tab strip, address bar, loading bar, then The Hiring Times front page. The page zooms in on
+// "Why Should We Hire You?" and holds with an ink highlight + hand-drawn underline (step stop: the visitor
+// presses Next). Then the site zooms back and scrolls to the Opinion page, whose editorial starts blank; Charles's
+// answer is typed in with the typewriter sound. End state = the editorial, last line "Let me show you, with
+// receipts." (Part 5 starts from it).
 import './s04-hire.css';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
+
+const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
+const CPS = 46;       // typing speed, characters per second
+const PAUSE = 14;     // pause between typed lines, in characters
 
 export default {
     id: 's04-hire',
     title: 'Why should we hire you?',
     continuesFrom: true,
-    camera: {
-        home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
-    },
+    camera: { home: HOME },
 
     mount(ctx) {
-        const { gsap, cursor, director, stage, root } = ctx;
+        const { gsap, director, stage, root, isMobile } = ctx;
         const $ = (s) => stage.querySelector(s);
-        const news = $('.s04-news'), head = $('.s04-news__head'), mast = $('.s04-news__mast');
-        const sides = stage.querySelectorAll('.s04-news__side, .s04-news__strip, .s04-news__deck, .s04-news__more, .s04-news__kicker');
-        const corner = $('.s04-news__corner');
-        const post = $('.s04-article'), reply = $('.s04-article__head'), sub = stage.querySelectorAll('.s04-article__by, .s04-article__cols');
-        const io = MOVE; // item 56: page/3D moves decelerate softly
+        const $$ = (s) => [...stage.querySelectorAll(s)];
+        const browser = $('.s04-browser'), tabNew = $('.s04-tab--new'), load = $('.s04-load');
+        const site = $('.s04-site'), news = $('.s04-news'), head = $('.s04-news__head'), mark = $('.s04-mark');
+        const ink = $$('.s04-ink path');
+        const parts = $$('.s04-news__mast, .s04-news__kicker, .s04-news__deck, .s04-news__more, .s04-news__side, .s04-ink');
+        const typed = $$('.s04-type');
+        const fr = { immediateRender: false };
 
-        // Replica layer for Part 3's end state (filled in onEnter, empty on deep links / static).
+        // ---- Typewriter: the real DOM text is the source; JS only shows a prefix of it while typing. ----
+        const full = typed.map((el) => el.textContent);
+        const spans = []; // [start, end] in the virtual char stream (each line followed by a pause)
+        let total = 0;
+        full.forEach((t, i) => { spans.push([total, total + t.length]); total += t.length + (i < full.length - 1 ? PAUSE : 0); });
+        const ty = { n: total };
+        const renderType = () => {
+            const n = Math.round(ty.n);
+            let caretAt = -1;
+            typed.forEach((el, i) => {
+                const [a, b] = spans[i];
+                const k = Math.max(0, Math.min(b - a, n - a));
+                const txt = full[i].slice(0, k);
+                if (el.textContent !== txt) el.textContent = txt;
+                el.classList.toggle('is-empty', k === 0);
+                if (n >= a && (n < b || (i === typed.length - 1 ? false : n < spans[i + 1][0]))) caretAt = i;
+            });
+            if (n <= 0) caretAt = 0;
+            typed.forEach((el, i) => el.classList.toggle('is-caret', i === caretAt && n < total));
+        };
+        // Sound: on while characters are actually advancing; off on a jump, a pause, Back or leaving.
+        let quiet = 0;
+        const soundOff = () => { clearTimeout(quiet); ctx.sound?.typing(false); };
+        const soundTick = () => {
+            const n = ty.n;
+            if (n <= 0 || n >= total) { soundOff(); return; }
+            // Between lines (the pause) the keys stop.
+            const inLine = spans.some(([a, b]) => n > a && n < b);
+            if (!inLine) { soundOff(); return; }
+            ctx.sound?.typing(true);
+            clearTimeout(quiet);
+            quiet = setTimeout(() => ctx.sound?.typing(false), 160);
+        };
+
+        // ---- Page scroll (front page -> Opinion): the CSS `translate` of the two-page site. ----
+        const sc = { p: 1 };
+        const renderScroll = () => { site.style.translate = `0 ${-50 * sc.p}%`; };
+
+        // ---- Replica of Part 3's end + the origin of the new tab (the shared post). ----
         const ghost = document.createElement('div');
         ghost.className = 's04-ghost';
         ghost.setAttribute('aria-hidden', 'true');
         root.appendChild(ghost);
+        const org = { x: 0, y: 0, sx: .6, sy: .6 };
         const fill = (from) => {
             ghost.replaceChildren();
+            org.x = 0; org.y = 0; org.sx = .6; org.sy = .6;
+            const base = root.getBoundingClientRect();
             const r = from?.rectOf('.s03-belief');
             const c = r && from.clone('.s03-belief');
-            if (!c) return;
-            Object.assign(c.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-            ghost.appendChild(c);
+            if (c) {
+                Object.assign(c.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px`, maxWidth: 'none' });
+                ghost.appendChild(c);
+            }
+            // The tab grows out of the clicked shared post (falls back to Part 3's article, then the centre).
+            const src = (from && (from.rectOf('.s02-share') || r)) || null;
+            gsap.set(browser, { clearProps: 'transform' });
+            const b = browser.getBoundingClientRect();
+            if (src?.width && b.width) {
+                org.sx = src.width / b.width; org.sy = src.height / b.height;
+                org.x = src.left + src.width / 2 - (b.left + b.width / 2);
+                org.y = src.top + src.height / 2 - (b.top + b.height / 2);
+            }
         };
-        const tray = () => ghost.firstElementChild;
+        // Zoom focus: the headline's centre, as a transform-origin on the front page.
+        const focus = () => {
+            const n = news.getBoundingClientRect(), h = head.getBoundingClientRect();
+            if (!n.width || !h.width) return '50% 45%';
+            return `${((h.left + h.width / 2 - n.left) / n.width) * 100}% ${((h.top + h.height / 2 - n.top) / n.height) * 100}%`;
+        };
+        const Z = isMobile ? 1.12 : 1.38;
 
         const tl = gsap.timeline();
-        // Beat 0 (progress 0): Part 3's end, exactly. Newspaper and post hidden.
-        tl.set(ghost, { autoAlpha: 1 }, 0)
-            .set(post, { autoAlpha: 0 }, 0)
-            .set(news, { autoAlpha: 0 }, 0);
-        // Beat 1: the tray tips back onto the desk and sinks; the broadsheet falls over it from above.
-        const tip = { p: 0 };
-        tl.to(tip, {
-            p: 1, duration: 1.1, ease: io,
-            onUpdate: () => { const t = tray(); if (t) gsap.set(t, { rotateX: 62 * tip.p, scale: 1 - .3 * tip.p, y: -40 * tip.p, opacity: 1 - .85 * tip.p }); },
-        }, .15)
-            .fromTo(news, { autoAlpha: 1, yPercent: -105, rotateX: -14, transformPerspective: 1600, transformOrigin: '50% 0%' },
-                { yPercent: 0, rotateX: 0, duration: 1.1, ease: io, immediateRender: false }, .3)
-            .set(ghost, { autoAlpha: 0 }, 1.45)
-            .fromTo(mast, { autoAlpha: 0, y: -10, scale: .97, transformOrigin: '50% 0%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING }, .7)
-            .fromTo(head, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }, 1)
-            .fromTo(sides, { autoAlpha: 0, y: 12, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER }, 1.2)
-            // Slow push-in on the headline: the focus of the page.
-            .fromTo(head, { scale: 1 }, { scale: 1.05, duration: 2, ease: 'sine.inOut', immediateRender: false }, 1.6)
-            .add(director.to({ position: [0, 0, 10.6], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .4);
+        // Beat 0 (progress 0): Part 3's end, exactly. The browser is closed, the site on its front page, nothing typed.
+        tl.set(ghost, { autoAlpha: 1, scale: 1, opacity: 1 }, 0)
+            .set(browser, { autoAlpha: 0 }, 0)
+            .set(news, { scale: 1 }, 0)
+            .fromTo(sc, { p: 0 }, { p: 0, duration: 0, onUpdate: renderScroll, ...fr }, 0)
+            .fromTo(ty, { n: 0 }, { n: 0, duration: 0, onUpdate: renderType, ...fr }, 0);
 
-        // Beat 2: the cursor takes the corner and turns the page.
-        tl.add(cursor.enter(corner, { from: 'right' }), 2.2)
-            .add(cursor.click(), '>')
-            .addLabel('turn')
-            .set(post, { autoAlpha: 1 }, 'turn')
-            .to(news, { rotateY: -110, x: '-8%', transformOrigin: 'left center', duration: .9, ease: io }, 'turn')
-            .to(news, { autoAlpha: 0, duration: DUR.fast, ease: EXIT }, 'turn+=.6')
-            .add(cursor.exit({ to: 'right' }), 'turn+=.2')
-            .fromTo(post, { scale: .96, y: 10 }, { scale: 1, y: 0, duration: DUR.slow, ease: SPRING_SOFT, immediateRender: false }, 'turn+=.2')
-            .fromTo(reply, { autoAlpha: 0, y: 14, scale: .92, transformOrigin: '0% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP }, 'turn+=.55')
-            .fromTo(sub, { autoAlpha: 0, y: 8, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER * 2 }, 'turn+=.75')
-            .add(director.to({ position: [0, 0, 12], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 'turn+=.4')
-            .to({}, { duration: .4 });
+        // Beat 1: a new tab grows out of the shared post: window, tab, loading bar, then the front page.
+        tl.fromTo(browser, { autoAlpha: 0, x: () => org.x, y: () => org.y, scaleX: () => org.sx, scaleY: () => org.sy },
+            { autoAlpha: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, duration: DUR.slow + .2, ease: SPRING_SOFT, ...fr }, .15)
+            .fromTo(ghost, { scale: 1, opacity: 1 }, { scale: .97, opacity: .35, duration: DUR.slow, ease: SPRING, ...fr }, .15)
+            .set(ghost, { autoAlpha: 0 }, .95)
+            .fromTo(tabNew, { autoAlpha: 0, scaleX: .2 }, { autoAlpha: 1, scaleX: 1, duration: DUR.base, ease: SPRING_POP, ...fr }, .45)
+            .fromTo(load, { autoAlpha: 1, scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power1.out', ...fr }, .55)
+            .to(load, { autoAlpha: 0, duration: DUR.micro, ease: EXIT }, 1.35)
+            .fromTo(parts, { autoAlpha: 0, y: 10, scale: .98 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, stagger: STAGGER, ...fr }, .8)
+            .fromTo(head, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, .9)
+            .fromTo(mark, { '--hl': '0%' }, { '--hl': '0%', duration: 0, ...fr }, 0)
+            .fromTo(ink, { strokeDashoffset: 1 }, { strokeDashoffset: 1, duration: 0, ...fr }, 0);
+
+        // Beat 2: zoom in on the headline, ink it, and hold (the visitor reads, then presses Next).
+        tl.addLabel('zoom', 1.7)
+            .fromTo(news, { scale: 1 }, { scale: Z, transformOrigin: focus, duration: DUR.camera + .25, ease: MOVE, ...fr }, 'zoom')
+            .add(director.to({ position: [0, 0, 10.4], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera + .25, ease: MOVE }), 'zoom')
+            .fromTo(mark, { '--hl': '0%' }, { '--hl': '100%', duration: .6, ease: 'power2.out', ...fr }, 'zoom+=.75')
+            .fromTo(ink, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .45, ease: 'power1.inOut', stagger: .22, ...fr }, 'zoom+=1.2')
+            .fromTo(head, { scale: 1 }, { scale: 1.035, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1, ...fr }, 'zoom+=1.6')
+            .addLabel('headline', 'zoom+=3.6');
+
+        // Beat 3 (after Next): zoom back out and scroll the site down to the Opinion page.
+        tl.to(news, { scale: 1, duration: DUR.slow, ease: SPRING }, 'headline')
+            .add(director.to(HOME, { duration: DUR.camera, ease: MOVE }), 'headline')
+            .fromTo(sc, { p: 0 }, { p: 1, duration: 1.2, ease: MOVE, onUpdate: renderScroll, ...fr }, 'headline+=.3');
+
+        // Beat 4: the blank editorial is typed in, ending on "Let me show you, with receipts."
+        tl.fromTo(ty, { n: 0 }, { n: total, duration: total / CPS, ease: 'none', onUpdate: () => { renderType(); soundTick(); }, ...fr }, 'headline+=1.9')
+            .call(soundOff)
+            .to({}, { duration: .6 });
 
         return {
             timeline: tl,
-            onEnter({ from, direction }) {
+            steps: ['headline'],
+            onEnter({ from, direction } = {}) {
                 fill(direction > 0 ? from : null);
-                if (direction > 0) { tip.p = 0; const t = tray(); if (t) gsap.set(t, { rotateX: 0, scale: 1, y: 0, opacity: 1 }); gsap.set(ghost, { autoAlpha: 1 }); }
+                if (direction > 0) {
+                    // Paint the start state before the first frame (no flash of the typed end state).
+                    gsap.set(ghost, { autoAlpha: 1, scale: 1, opacity: 1 });
+                    gsap.set(browser, { autoAlpha: 0 });
+                    gsap.set(news, { scale: 1 });
+                    gsap.set(mark, { '--hl': '0%' });
+                    gsap.set(ink, { strokeDashoffset: 1 });
+                    ty.n = 0; renderType(); sc.p = 0; renderScroll();
+                }
             },
-            dispose() { ghost.remove(); },
-            static() { ghost.replaceChildren(); gsap.set([news, post, mast, head, sides, reply, sub, ghost], { clearProps: 'all' }); },
+            onActive(on) { if (!on) soundOff(); },
+            onLeave() { soundOff(); },
+            dispose() { soundOff(); ghost.remove(); },
+            static() {
+                soundOff();
+                ghost.replaceChildren();
+                ty.n = total; renderType(); sc.p = 1; renderScroll();
+                gsap.set([browser, news, head, tabNew, load, parts, ghost], { clearProps: 'all' });
+                gsap.set(load, { autoAlpha: 0 });
+                gsap.set(mark, { '--hl': '100%' });
+                gsap.set(ink, { strokeDashoffset: 0 });
+            },
         };
     },
 };

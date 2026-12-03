@@ -1,29 +1,56 @@
-/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire / #s04-hire. Default = end state (page 2 editorial visible). */
-.s04-hire { display: grid; width: 100%; max-width: 46rem; margin-inline: auto; min-width: 0; }
-.s04-hire .s04-book { display: grid; min-width: 0; }
+/* s04-hire styles. Owned by the s04-hire scene agent. Scoped under .s04-hire / #s04-hire.
+   Default = end state: the browser tab is open, scrolled to the Opinion page with the editorial fully typed. */
+.s04-hire { width: 100%; min-width: 0; }
 
 /* Replica of Part 3's end UI (filled by JS), laid over the section at the exact same rect. */
-#s04-hire .s04-ghost { position: absolute; inset: 0; z-index: 4; pointer-events: none; perspective: 1400px; visibility: hidden; }
-#s04-hire .s04-ghost > * { position: absolute; margin: 0; transform-origin: 50% 100%; }
+#s04-hire .s04-ghost { position: absolute; inset: 0; z-index: 1; pointer-events: none; visibility: hidden; }
+#s04-hire .s04-ghost > * { position: absolute; margin: 0; }
 
-/* Newspaper: full-bleed broadsheet (positioned against the section, outside the centred column). */
-.s04-hire .s04-news {
-    position: absolute; inset: 0; z-index: 3; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: clamp(.5rem, 2vh, 1.25rem); padding: clamp(.9rem, 3vh, 2rem) clamp(1rem, 4vw, 3.5rem) calc(var(--controls-h) + var(--space-2));
-    background: var(--surface-solid); color: var(--ink); transform-origin: left center; backface-visibility: hidden;
-    visibility: hidden;
+/* ---------- Browser window (the new tab) ---------- */
+.s04-hire .s04-browser {
+    position: absolute; z-index: 3; inset: clamp(.4rem, 2vh, 1.25rem) clamp(.4rem, 2vw, 1.5rem) calc(var(--controls-h) + .25rem);
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden;
+    background: var(--surface-solid); border: var(--hairline); border-radius: calc(var(--radius) * 1.2); box-shadow: var(--shadow);
+    transform-origin: 50% 50%;
 }
-.s04-hire .s04-news__mast { display: grid; gap: clamp(.3rem, 1vh, .6rem); justify-items: center; text-align: center; border-bottom: 3px double var(--ink); padding-bottom: clamp(.4rem, 1.2vh, .8rem); }
-.s04-hire .s04-news__name { font: 700 clamp(1.6rem, 6vw, 4rem)/1 var(--serif); letter-spacing: -.015em; }
-.s04-hire .s04-news__line { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font: 600 .68rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--ink); padding-top: .35rem; }
-.s04-hire .s04-news__line--rule { border-top: 0; padding-top: 0; }
+.s04-hire .s04-tabs { display: flex; align-items: end; gap: 2px; min-width: 0; padding: .4rem .5rem 0; background: var(--surface-2); }
+.s04-hire .s04-tab {
+    display: flex; align-items: center; gap: .45rem; min-width: 0; flex: 0 1 13rem; height: 2rem; padding: 0 .7rem;
+    border-radius: 10px 10px 0 0; font: 500 .75rem/1 var(--sans); color: var(--muted); white-space: nowrap;
+}
+.s04-hire .s04-tab__t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.s04-hire .s04-tab--new { background: var(--surface-solid); color: var(--ink); transform-origin: 0 100%; }
+.s04-hire .s04-tab--new svg { margin-left: auto; flex: none; color: var(--muted); }
+.s04-hire .s04-tab__fav { flex: none; display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 3px; background: var(--ink); color: var(--surface-solid); font: 700 .62rem/1 var(--serif); font-style: normal; }
+.s04-hire .s04-tab__fav--me { border-radius: 50%; background: url(/img/charles.jpg) center / cover; }
+.s04-hire .s04-bar { position: relative; display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .4rem .7rem; border-bottom: var(--hairline); color: var(--muted); }
+.s04-hire .s04-bar > svg { flex: none; }
+.s04-hire .s04-url { display: flex; align-items: center; gap: .4rem; min-width: 0; flex: 1; height: 1.9rem; padding: 0 .75rem; border-radius: 999px; background: var(--surface-2); font: 500 .75rem/1 var(--sans); color: var(--ink-2); }
+.s04-hire .s04-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.s04-hire .s04-url svg { flex: none; }
+.s04-hire .s04-load { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--machine); transform: scaleX(0); transform-origin: 0 50%; }
 
+/* The viewport scrolls the site (two pages, each one viewport tall). End state: the Opinion page. */
+.s04-hire .s04-view { position: relative; overflow: hidden; min-height: 0; }
+.s04-hire .s04-site { position: absolute; inset: 0 0 auto; height: 200%; display: grid; grid-template-rows: 1fr 1fr; translate: 0 -50%; }
+.s04-hire .s04-page { position: relative; min-height: 0; overflow: hidden; background: var(--surface-solid); color: var(--ink); }
+
+/* ---------- Front page ---------- */
+.s04-hire .s04-news { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(.4rem, 1.6vh, 1rem); padding: clamp(.6rem, 2.2vh, 1.4rem) clamp(.75rem, 3vw, 2.5rem); transform-origin: 50% 50%; }
+.s04-hire .s04-news__mast { display: grid; gap: clamp(.25rem, .8vh, .5rem); justify-items: center; text-align: center; border-bottom: 3px double var(--ink); padding-bottom: clamp(.3rem, 1vh, .7rem); }
+.s04-hire .s04-news__name { font: 700 clamp(1.4rem, 5vw, 3.4rem)/1 var(--serif); letter-spacing: -.015em; }
+.s04-hire .s04-news__line { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font: 600 .66rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--ink); padding-top: .3rem; }
+.s04-hire .s04-news__line--rule { border-top: 0; padding-top: 0; }
 .s04-hire .s04-news__grid { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; overflow: hidden; }
 .s04-hire .s04-news__side { display: none; }
-.s04-hire .s04-news__lead { display: grid; align-content: center; gap: clamp(.6rem, 2vh, 1.2rem); min-width: 0; text-align: center; padding-block: var(--space-3); }
-.s04-hire .s04-news__kicker { justify-self: center; font: 700 .72rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--machine); }
-.s04-hire .s04-news__head { margin: 0; font: 700 clamp(2.4rem, 10vw, 7rem)/.95 var(--serif); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
-.s04-hire .s04-news__deck { margin: 0 auto; max-width: 34rem; font: 400 var(--fs-lead)/1.4 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+.s04-hire .s04-news__lead { display: grid; align-content: center; justify-items: center; gap: clamp(.5rem, 1.6vh, 1rem); min-width: 0; text-align: center; padding-block: var(--space-2); }
+.s04-hire .s04-news__kicker { font: 700 .72rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--machine); }
+.s04-hire .s04-news__head { margin: 0; font: 700 clamp(2.1rem, 8.5vw, 6rem)/.98 var(--serif); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
+/* Ink highlight behind the headline: a marker sweep driven by --hl (0% -> 100%). */
+.s04-hire .s04-mark { --hl: 100%; background: linear-gradient(var(--machine-soft), var(--machine-soft)) no-repeat 0 88% / var(--hl) 42%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .06em; }
+.s04-hire .s04-ink { width: min(80%, 26rem); height: clamp(.7rem, 1.6vh, 1.1rem); margin-top: -.3rem; overflow: visible; }
+.s04-hire .s04-ink path { fill: none; stroke: var(--human); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.s04-hire .s04-news__deck { margin: 0; max-width: 34rem; font: 400 var(--fs-lead)/1.4 var(--serif); color: var(--ink-2); text-wrap: pretty; }
 .s04-hire .s04-news__more { margin: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--machine); }
 .s04-hire .s04-news__side article h4 { margin: 0 0 .3rem; font: 700 1rem/1.15 var(--serif); color: var(--ink-2); }
 .s04-hire .s04-news__side article p { margin: 0; font: 400 .82rem/1.45 var(--serif); color: var(--muted); }
@@ -31,22 +58,8 @@
 .s04-hire .s04-news__photo--sm { aspect-ratio: 16 / 9; }
 .s04-hire .s04-news__ad { display: grid; gap: .25rem; place-items: center; text-align: center; padding: var(--space-3); border: 2px solid var(--ink); font: 400 .8rem/1.3 var(--sans); color: var(--ink-2); }
 .s04-hire .s04-news__ad b { font: 700 1.2rem/1 var(--serif); color: var(--ink); }
-.s04-hire .s04-news__corner { position: absolute; right: 0; bottom: 0; width: 3rem; height: 3rem; background: linear-gradient(135deg, transparent 50%, var(--machine-soft) 50%); }
-
-/* Bottom strip of filler stories: always present (full-bleed on mobile too), cropped rather than wrapped. */
-.s04-hire .s04-news__strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(9.5rem, 1fr); gap: clamp(.75rem, 2vw, 1.5rem);
-    overflow: hidden; max-height: clamp(5.5rem, 17vh, 9.5rem); border-top: 1px solid var(--ink); padding-top: clamp(.4rem, 1.2vh, .8rem); }
-.s04-hire .s04-news__strip > * { min-width: 0; }
-.s04-hire .s04-news__strip > * + * { border-left: 1px solid var(--line); padding-left: clamp(.75rem, 2vw, 1.5rem); }
-.s04-hire .s04-news__strip h4 { margin: .2rem 0; font: 700 .92rem/1.15 var(--serif); color: var(--ink-2); }
-.s04-hire .s04-news__strip p { margin: 0; font: 400 .78rem/1.4 var(--serif); color: var(--muted); }
-.s04-hire .s04-news__strip .s04-news__ad { padding: var(--space-2); }
-.s04-hire .s04-news__strip .s04-news__ad b { font-size: 1rem; }
-.s04-hire .s04-news__photo--thumb { aspect-ratio: 3 / 1; }
 .s04-hire .s04-news__ad--class { place-items: start; text-align: left; border-width: 1px; }
 .s04-hire .s04-news__ad--class b { font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; }
-
-/* Tablet: one filler column. Desktop: both, the lead story in the middle with rules between. */
 @media (min-width: 768px) {
     .s04-hire .s04-news__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: clamp(1rem, 2.5vw, 2rem); }
     .s04-hire .s04-news__side--l { display: grid; align-content: start; gap: var(--space-3); padding-right: clamp(1rem, 2.5vw, 2rem); border-right: 1px solid var(--line); overflow: hidden; }
@@ -55,32 +68,31 @@
     .s04-hire .s04-news__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr) minmax(0, 1fr); }
     .s04-hire .s04-news__side--r { display: grid; align-content: start; gap: var(--space-3); padding-left: clamp(1rem, 2.5vw, 2rem); border-left: 1px solid var(--line); overflow: hidden; }
 }
-@media (max-height: 560px) { .s04-hire .s04-news__deck, .s04-hire .s04-news__strip { display: none; } }
+@media (max-height: 560px) { .s04-hire .s04-news__deck { display: none; } }
 
-/* Page 2: the editorial (end state). Same paper stock as the front page. */
-.s04-hire .s04-article { position: absolute; inset: 0; z-index: 2; overflow: hidden; display: grid; gap: clamp(.4rem, 1.4vh, .9rem); align-content: center; min-width: 0;
-    padding: clamp(.9rem, 3vh, 2rem) max(clamp(1rem, 4vw, 3.5rem), calc((100% - 56rem) / 2)) calc(var(--controls-h) + var(--space-2));
-    background: var(--surface-solid); color: var(--ink); }
+/* ---------- Opinion page: the editorial ---------- */
+.s04-hire .s04-article { display: grid; align-content: start; gap: clamp(.5rem, 1.6vh, 1rem);
+    padding: clamp(.6rem, 2.2vh, 1.4rem) max(clamp(.75rem, 3vw, 2.5rem), calc((100% - 48rem) / 2)); }
 .s04-hire .s04-article > * { min-width: 0; }
-.s04-hire .s04-article__folio { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding-bottom: .35rem; border-bottom: 1px solid var(--ink);
-    font: 600 .68rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.s04-hire .s04-article__kicker { font: 700 .72rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--machine); }
-.s04-hire .s04-article__head { margin: 0; font: 700 clamp(2.1rem, 8vw, 4.75rem)/.98 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
-.s04-hire .s04-article__by { margin: 0; padding-bottom: .5rem; border-bottom: 1px solid var(--line); font: 600 var(--fs-small)/1.3 var(--sans); color: var(--ink-2); }
-.s04-hire .s04-article__cols { display: grid; gap: var(--space-3); min-width: 0; }
-.s04-hire .s04-article__lede { margin: 0; font: 400 var(--fs-body)/1.55 var(--serif); color: var(--ink-2); text-wrap: pretty; }
-.s04-hire .s04-article__lede::first-letter { float: left; font: 700 3.1em/.8 var(--serif); padding: .08em .1em 0 0; color: var(--ink); }
-.s04-hire .s04-article__pull { margin: 0; padding-block: .5rem; border-block: 2px solid var(--ink); }
-.s04-hire .s04-article__pull p { margin: 0; font: italic 600 clamp(1.15rem, 1rem + 1vw, 1.6rem)/1.2 var(--serif); color: var(--ink); }
-.s04-hire .s04-article__fig { margin: 0; display: grid; gap: .35rem; min-width: 0; }
-.s04-hire .s04-article__chart { display: grid; gap: .4rem; padding: .6rem; border: 1px solid var(--line); background: var(--surface-2); }
-.s04-hire .s04-article__chart i { display: block; height: .7rem; border-radius: 999px; background: var(--human); }
-.s04-hire .s04-article__chart i + i { width: 6%; background: var(--machine); }
-.s04-hire .s04-article__fig figcaption { font: 500 .75rem/1.3 var(--sans); color: var(--muted); }
-@media (min-width: 768px) {
-    .s04-hire .s04-article__cols { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: clamp(1rem, 3vw, 2rem); }
-    .s04-hire .s04-article__lede { grid-row: span 2; padding-right: clamp(1rem, 3vw, 2rem); border-right: 1px solid var(--line); }
-}
-@media (max-height: 560px) { .s04-hire .s04-article__fig { display: none; } }
-.no-js .s04-hire .s04-article { position: relative; min-height: 100svh; }
-.no-js .s04-hire .s04-news { position: relative; visibility: visible; min-height: 100svh; }
+.s04-hire .s04-article__folio { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding-bottom: .35rem; border-bottom: 3px double var(--ink);
+    font: 600 .66rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.s04-hire .s04-article__ask { margin: 0; font: italic 400 clamp(1rem, .9rem + .6vw, 1.35rem)/1.3 var(--serif); color: var(--ink-2); }
+.s04-hire .s04-article__ask span { display: block; margin-bottom: .2rem; font: 700 .7rem/1 var(--sans); font-style: normal; letter-spacing: .18em; text-transform: uppercase; color: var(--machine); }
+/* The blank editorial column: faint ruled lines, like an empty page waiting for copy. */
+.s04-hire .s04-ed { display: grid; align-content: start; gap: clamp(.5rem, 1.6vh, 1rem); min-height: 0; padding-top: clamp(.5rem, 1.6vh, 1rem); border-top: 1px solid var(--line);
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(1.7rem - 1px), var(--line) calc(1.7rem - 1px) 1.7rem) 0 .5rem / 100% calc(100% - .5rem) no-repeat; }
+.s04-hire .s04-ed > * { margin: 0; min-width: 0; background: var(--surface-solid); justify-self: start; }
+.s04-hire .s04-ed__by { font: 700 var(--fs-small)/1.3 var(--sans); letter-spacing: .02em; color: var(--machine); }
+.s04-hire .s04-article__head { font: 700 clamp(2rem, 7vw, 4.25rem)/1 var(--serif); letter-spacing: -.025em; color: var(--ink); overflow-wrap: anywhere; }
+.s04-hire .s04-ed__body { max-width: 40rem; font: 400 clamp(1rem, .92rem + .45vw, 1.25rem)/1.55 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+.s04-hire .s04-ed__last { padding-block: .45rem; border-block: 2px solid var(--ink); font: italic 600 clamp(1.15rem, 1rem + 1vw, 1.7rem)/1.2 var(--serif); color: var(--ink); }
+/* Typewriter caret on the line being typed. */
+.s04-hire .s04-type.is-caret::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: var(--human); animation: s04-blink 1s steps(1) infinite; }
+.s04-hire .s04-type.is-empty { min-height: 1lh; }
+@keyframes s04-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .s04-hire .s04-type.is-caret::after { animation: none; } }
+
+/* No JS: the pages simply stack. */
+.no-js .s04-hire .s04-browser { position: relative; inset: auto; }
+.no-js .s04-hire .s04-site { position: relative; height: auto; translate: none; }
+.no-js .s04-hire .s04-page { min-height: 100svh; }

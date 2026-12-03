@@ -1,59 +1,62 @@
 <!-- s04-hire markup. Owned by the s04-hire scene agent. Inlined into index.html at build time.
-     Round 5: begins on Part 3's end (the stories tray, replicated by JS), which tips back as a full-bleed
-     broadsheet drops over it; the front page turns to page 2: Charles's editorial, "I'm glad you asked!". -->
+     Round 13 (item 73): begins on Part 3's end (the profile scrolled to Charles's shared news post, replicated by
+     JS). Clicking it opens a NEW BROWSER TAB: The Hiring Times website. The headline zooms and holds; on Next the
+     site scrolls to the Opinion page, where the editorial starts blank and Charles's answer is typed in. -->
 <div class="s04-hire">
-    <div class="s04-book">
-        <!-- Page underneath: page 2 of the same paper, Charles's editorial answer (end state). -->
-        <article class="s04-page s04-article" aria-labelledby="s04-hire-reply">
-            <header class="s04-article__folio"><span>The Hiring Times</span><span>Page 2 &middot; Opinion</span></header>
-            <span class="s04-article__kicker">Editorial &middot; The answer</span>
-            <h3 class="s04-article__head" id="s04-hire-reply">I&rsquo;m glad you asked!</h3>
-            <p class="s04-article__by">By Charles Andrei Galvan</p>
-            <div class="s04-article__cols">
-                <p class="s04-article__lede">Every candidate says they work hard. I would rather show you the work. So here are my receipts, one at a time, starting with a records office that used to lose a month to paperwork.</p>
-                <blockquote class="s04-article__pull"><p>&ldquo;Let me show you, with receipts.&rdquo;</p></blockquote>
-                <figure class="s04-article__fig">
-                    <span class="s04-article__chart" aria-hidden="true"><i></i><i></i></span>
-                    <figcaption>Fig. 1 &middot; Monthly reports, before and after</figcaption>
-                </figure>
-            </div>
-        </article>
-        <!-- Front page: a full-bleed broadsheet. Turns away around its left edge. -->
-        <section class="s04-news" aria-labelledby="s04-hire-title">
-            <header class="s04-news__mast">
-                <div class="s04-news__line"><span>Vol. 26 &middot; No. 4</span><span>Manila, Thursday</span><span>Extra edition</span></div>
-                <span class="s04-news__name">The Hiring Times</span>
-                <div class="s04-news__line s04-news__line--rule"><span>All the candidates fit to print</span><span>Weather: clear, 31&deg;</span></div>
-            </header>
-            <div class="s04-news__grid">
-                <div class="s04-news__side s04-news__side--l" aria-hidden="true">
-                    <article><h4>Coffee prices steady in Makati</h4><p>Office workers report no change in their morning routine as the city's cafés hold prices for a third straight month.</p></article>
-                    <span class="s04-news__photo"></span>
-                    <article><h4>Jeepney routes to be renamed</h4><p>Transport officials say the new signs will be easier to read at night and from across the street.</p></article>
-                    <article><h4>Rain expected by Sunday</h4><p>Bring an umbrella, forecasters advise, though the week itself stays mostly dry.</p></article>
-                    <div class="s04-news__ad s04-news__ad--class"><b>Classifieds</b><span>Room for rent near the LRT. Quiet street, own meter.</span></div>
-                </div>
-                <article class="s04-news__lead">
-                    <span class="s04-news__kicker">Interview desk</span>
-                    <h2 class="scene-title s04-news__head" id="s04-hire-title">Why Should We Hire You?</h2>
-                    <p class="s04-news__deck">Recruiters ask the one question every candidate expects. One developer turns the page with an answer.</p>
-                    <p class="s04-news__more">Continued on the next page &rarr;</p>
+    <div class="s04-browser">
+        <div class="s04-tabs" aria-hidden="true">
+            <span class="s04-tab s04-tab--old"><i class="s04-tab__fav s04-tab__fav--me"></i><span class="s04-tab__t">Charles Andrei Galvan</span></span>
+            <span class="s04-tab s04-tab--new"><i class="s04-tab__fav">H</i><span class="s04-tab__t">The Hiring Times</span>
+                <svg viewBox="0 0 24 24" width="12" height="12"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="s04-bar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="s04-url"><svg viewBox="0 0 24 24" width="12" height="12"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>hiringtimes.news/why-should-we-hire-you</span></span>
+            <i class="s04-load"></i>
+        </div>
+        <div class="s04-view">
+            <div class="s04-site">
+                <!-- Front page: a full broadsheet; the headline is the story. -->
+                <section class="s04-page s04-news" aria-labelledby="s04-hire-title">
+                    <header class="s04-news__mast">
+                        <div class="s04-news__line"><span>Vol. 26 &middot; No. 4</span><span>Manila, Thursday</span><span>Extra edition</span></div>
+                        <span class="s04-news__name">The Hiring Times</span>
+                        <div class="s04-news__line s04-news__line--rule"><span>All the candidates fit to print</span><span>Weather: clear, 31&deg;</span></div>
+                    </header>
+                    <div class="s04-news__grid">
+                        <div class="s04-news__side s04-news__side--l" aria-hidden="true">
+                            <article><h4>Coffee prices steady in Makati</h4><p>Office workers report no change in their morning routine as the city's cafés hold prices for a third straight month.</p></article>
+                            <span class="s04-news__photo"></span>
+                            <article><h4>Jeepney routes to be renamed</h4><p>Transport officials say the new signs will be easier to read at night and from across the street.</p></article>
+                            <div class="s04-news__ad s04-news__ad--class"><b>Classifieds</b><span>Room for rent near the LRT. Quiet street, own meter.</span></div>
+                        </div>
+                        <article class="s04-news__lead">
+                            <span class="s04-news__kicker">Interview desk</span>
+                            <h2 class="scene-title s04-news__head" id="s04-hire-title"><span class="s04-mark">Why Should We Hire You?</span></h2>
+                            <svg class="s04-ink" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 15c60-7 130-9 200-6s120 4 188-3" pathLength="1"/><path d="M40 20c80-5 170-6 300-2" pathLength="1"/></svg>
+                            <p class="s04-news__deck">Recruiters ask the one question every candidate expects. One developer answers it on the Opinion page.</p>
+                            <p class="s04-news__more">Read the answer in Opinion &darr;</p>
+                        </article>
+                        <div class="s04-news__side s04-news__side--r" aria-hidden="true">
+                            <div class="s04-news__ad"><b>Now hiring</b><span>Ask the right question</span></div>
+                            <article><h4>Local bakery wins award</h4><p>Its pandesal, judges said, was the softest in the district this year.</p></article>
+                            <span class="s04-news__photo s04-news__photo--sm"></span>
+                            <article><h4>Library extends hours</h4><p>Students can now study until nine in the evening on weekdays.</p></article>
+                        </div>
+                    </div>
+                </section>
+                <!-- Opinion page: the editorial starts blank; Charles's answer is typed in (end state = full text). -->
+                <article class="s04-page s04-article" aria-labelledby="s04-hire-reply">
+                    <header class="s04-article__folio"><span>The Hiring Times</span><span>Opinion &middot; Editorial</span></header>
+                    <p class="s04-article__ask"><span>Reader question</span> Why should we hire you?</p>
+                    <div class="s04-ed">
+                        <p class="s04-ed__by s04-type">Charles Andrei Galvan responded:</p>
+                        <h3 class="s04-article__head s04-type" id="s04-hire-reply">I’m glad you asked...</h3>
+                        <p class="s04-ed__body s04-type">Every candidate says they work hard. I would rather show you the work, one receipt at a time, starting with a records office that used to lose a month to paperwork.</p>
+                        <p class="s04-ed__last s04-type">Let me show you, with receipts.</p>
+                    </div>
                 </article>
-                <div class="s04-news__side s04-news__side--r" aria-hidden="true">
-                    <div class="s04-news__ad"><b>Now hiring</b><span>Ask the right question</span></div>
-                    <article><h4>Local bakery wins award</h4><p>Its pandesal, judges said, was the softest in the district this year.</p></article>
-                    <span class="s04-news__photo s04-news__photo--sm"></span>
-                    <article><h4>Library extends hours</h4><p>Students can now study until nine in the evening on weekdays.</p></article>
-                    <article><h4>Basketball league opens</h4><p>Twelve barangay teams sign up for the summer tournament.</p></article>
-                </div>
             </div>
-            <div class="s04-news__strip" aria-hidden="true">
-                <article><span class="s04-news__photo s04-news__photo--thumb"></span><h4>Tech fair draws students</h4><p>Booths show robots, apps and one very slow drone.</p></article>
-                <article><h4>Market report</h4><p>Peso holds steady; rice and fish prices unchanged at the wet market.</p></article>
-                <div class="s04-news__ad"><b>Sale this week</b><span>School supplies, 20% off</span></div>
-                <article><span class="s04-news__photo s04-news__photo--thumb"></span><h4>New park benches</h4><p>Residents vote on the colour: green wins.</p></article>
-            </div>
-            <span class="s04-news__corner" aria-hidden="true"></span>
-        </section>
+        </div>
     </div>
 </div>
