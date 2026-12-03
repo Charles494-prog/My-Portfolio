@@ -1,13 +1,13 @@
 // s09-sdlc: How I work: my SDLC. Owned by the s09-sdlc scene agent (see docs/SCENE-CONTRACT.md).
-// Centerpiece: a large flat SVG cycle with six numbered stations. The marker travels station to station;
-// at each one that stage fades in on the left (only one stage visible at a time), then fades out as the
-// marker moves on. After 06 the marker returns to 01, stage 01 shows again with the "06 feeds 01" note.
-// No WebGL meshes (the old Mobius ribbon was removed: user found it illegible).
+// Item 84: a 3D recording tape. Six frames (one per SDLC step) on a long strip of film that drifts in the air,
+// bending and folding gently like a long paper ribbon. The camera flies frame to frame (one > per frame); at the
+// end the tape curls round, its last frame attaches to the first and recolours it ("06 feeds 01"), and a glow
+// runs once round the loop. Frame text is drawn on canvas textures; the DOM list is the accessible copy and the
+// flat layout for static / reduced motion.
 import './s09-sdlc.css';
-import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
+import { SPRING, MOVE, DUR } from '../shell/motion.js';
 
-// Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
-// the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
+// Round 5 item 40: a faithful, frozen replica of the previous part's END UI.
 function replicaOf(src, host) {
     const copy = src.cloneNode(true);
     copy.removeAttribute('id');
@@ -32,29 +32,66 @@ function replicaOf(src, host) {
     return copy;
 }
 
-const HOME = { position: [0, 0, 24], target: [0, 0, 0], fov: 40 };
+// ---- tape geometry ----
+const N = 6;
+const SEG = 4.6;            // one frame of film (window + gap), world units
+const H = 3;                // film height
+const L = SEG * N;          // whole tape
+const R = L / (2 * Math.PI); // radius once the ends meet
+const COLS = 40, ROWS = 6;
+const uOf = (i) => (i + .5) * SEG - L / 2; // centre of frame i along the tape
+const FOV = 40, TAN = Math.tan((FOV / 2) * Math.PI / 180);
+
+// Centre line + frame of the ribbon at arc position u (tape coords). loop 0 = drifting strip, 1 = closed ring.
+// Writes the point for width offset v into out; n (optional) receives the outward normal of the centre line.
+function tapePoint(u, v, t, loop, out, n) {
+    const w = 1 - loop;
+    const yW = w * (.5 * Math.sin(.42 * u + .6) + .1 * Math.sin(.9 * u + t * .7));
+    const nW = w * (.8 * Math.sin(.33 * u + 1.1) + .14 * Math.sin(.7 * u - t * .6)) + .05 * Math.sin(u * .5 + t * .8);
+    const tw = w * .17 * Math.sin(.27 * u + 2 + t * .4) + .03 * Math.sin(u * .6 - t * .5);
+    const k = loop * 2 * Math.PI / L;
+    let cx, cz, nx, nz;
+    if (k < 1e-5) { cx = u; cz = 0; nx = 0; nz = 1; } else {
+        const a = k * u;
+        cx = Math.sin(a) / k; cz = -(1 - Math.cos(a)) / k; nx = Math.sin(a); nz = Math.cos(a);
+    }
+    const off = nW + v * Math.sin(tw);
+    out.x = cx + nx * off;
+    out.y = yW + v * Math.cos(tw) + .12 * Math.sin(t * .5 + u * .2);
+    out.z = cz + nz * off;
+    if (n) { n.x = nx; n.y = 0; n.z = nz; }
+    return out;
+}
+
+function wrap(g, text, maxW) {
+    const words = text.split(' '); const lines = []; let line = '';
+    for (const wd of words) {
+        const tryL = line ? `${line} ${wd}` : wd;
+        if (g.measureText(tryL).width > maxW && line) { lines.push(line); line = wd; } else line = tryL;
+    }
+    if (line) lines.push(line);
+    return lines;
+}
+
+const HOME = { position: [-4, 2.4, 22], target: [-6, 0, 0], fov: FOV };
 
 export default {
     id: 's09-sdlc',
     title: 'How I work: my SDLC',
-    continuesFrom: true, // begins on Part 8's final credits list, then tilts it away into the loop
+    continuesFrom: true, // begins on Part 8's final credits list, which tips away as the tape flies in
     camera: { home: HOME, handoff: 'zoomIn' },
 
     mount(ctx) {
-        const { gsap, stage, director, root: section } = ctx;
+        const { gsap, THREE, stage, director, scene, theme, onTheme, onFrame, renderer, world, camera, root: section } = ctx;
         const root = stage.querySelector('.s09-sdlc');
         const $$ = (s) => [...root.querySelectorAll(s)];
         const stages = $$('.s09-sdlc__stage');
-        const halos = $$('.s09-sdlc__halo');
-        const marker = root.querySelector('.s09-sdlc__marker');
-        const progress = root.querySelector('.s09-sdlc__progress');
+        const nodes = $$('.s09-sdlc__node');
         const note = root.querySelector('.s09-sdlc__loop');
-        const n = stages.length;
-        root.classList.add('is-stepped');
         const head = root.querySelector('.s09-sdlc__head');
-        const ring = root.querySelector('.s09-sdlc__ring');
+        const flat = ctx.isStatic || ctx.reducedMotion || !renderer;
 
-        // Replica layer: holds Part 8's end UI (the full credits list) for the opening frame.
+        // Replica layer: Part 8's end UI (the full credits list) for the opening frame.
         const ghost = document.createElement('div');
         ghost.className = 's09-ghost';
         ghost.setAttribute('aria-hidden', 'true');
@@ -66,87 +103,311 @@ export default {
             if (src) ghost.appendChild(replicaOf(src, section));
         };
 
-        // start state (stage 0 hidden; the timeline end state shows stage 01 + note)
-        gsap.set(stages, { autoAlpha: 0 });
-        gsap.set(halos, { autoAlpha: 0 });
-        gsap.set(note, { autoAlpha: 0 });
-        gsap.set(progress, { strokeDashoffset: 100 });
-        gsap.set(marker, { rotation: 0, svgOrigin: '200 200' });
-
-        const tl = gsap.timeline();
-        const T0 = 1.1; // hand-over length
-        const E = MOVE;
-        // Hand-over: the credits list tips back and sinks away like the last frame of a film reel, while the
-        // loop swings forward out of depth and the title rises in its place.
-        tl.fromTo(ghost, { autoAlpha: 1, rotationX: 0, z: 0, yPercent: 0 },
-            { autoAlpha: 0, rotationX: 38, z: -260, yPercent: -12, transformOrigin: '50% 40%', duration: T0, ease: E }, 0)
-            .fromTo(ring, { autoAlpha: 0, scale: .55, rotation: -120, transformPerspective: 1100, rotationY: 50 },
-                { autoAlpha: 1, scale: 1, rotation: 0, rotationY: 0, duration: T0, ease: E }, .2)
-            .fromTo(head, { autoAlpha: 0, y: 28, scale: .96, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, .45);
-        const show = (i, at) => {
-            tl.fromTo(stages[i], { autoAlpha: 0, y: 16, scale: .94, transformOrigin: '50% 50%' },
-                { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, at);
-            tl.fromTo(halos[i], { autoAlpha: 0, scale: .7, svgOrigin: '200 200' },
-                { autoAlpha: 1, scale: 1, duration: DUR.base, ease: SPRING_POP, immediateRender: false }, at);
-        };
-        const hide = (i, at) => {
-            tl.fromTo(stages[i], { autoAlpha: 1, y: 0 },
-                { autoAlpha: 0, y: -12, scale: .96, duration: DUR.fast, ease: EXIT, immediateRender: false }, at);
-            tl.fromTo(halos[i], { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: EXIT, immediateRender: false }, at);
+        let current = -1;
+        const mark = (i) => {
+            if (i === current) return;
+            current = i;
+            nodes.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
         };
 
-        tl.add(director.to(HOME, { duration: .01 }), 0);
-        // Item 62: no per-stage steps; > skips the whole part. Short holds keep each stage readable.
-        const stop = () => { tl.to({}, { duration: .9 }); };
-        show(0, T0 + .2);
-        tl.to({}, { duration: .6 });
-        stop(0);
-        for (let i = 1; i < n; i++) {
-            const label = `s${i}`;
-            tl.addLabel(label);
-            hide(i - 1, label);
-            tl.fromTo(marker, { rotation: (i - 1) * 60 }, { rotation: i * 60, svgOrigin: '200 200', duration: DUR.slow, ease: SPRING, immediateRender: false }, label);
-            tl.fromTo(progress, { strokeDashoffset: 100 - ((i - 1) / n) * 100 },
-                { strokeDashoffset: 100 - (i / n) * 100, duration: DUR.slow, ease: SPRING, immediateRender: false }, label);
-            show(i, `${label}+=.6`);
-            stop(i);
+        // ---------- flat fallback: the readable list, no 3D ----------
+        if (flat) {
+            const tl = gsap.timeline();
+            tl.fromTo(ghost, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.base }, 0)
+                .fromTo([head, ...stages, note], { autoAlpha: 0 }, { autoAlpha: 1, duration: DUR.base, stagger: .05, immediateRender: false }, 0);
+            nodes.forEach((b, i) => b.addEventListener('click', () => { mark(i); stages[i].scrollIntoView({ block: 'nearest' }); }));
+            return {
+                timeline: tl, onEnter,
+                static() { mark(0); ghost.replaceChildren(); gsap.set([head, ...stages, note], { clearProps: 'all' }); },
+                dispose() { ghost.remove(); },
+            };
         }
-        // back to 01: close the loop
-        tl.addLabel('loop');
-        hide(n - 1, 'loop');
-        tl.fromTo(marker, { rotation: (n - 1) * 60 }, { rotation: 360, svgOrigin: '200 200', duration: DUR.camera, ease: MOVE, immediateRender: false }, 'loop');
-        tl.fromTo(progress, { strokeDashoffset: 100 - ((n - 1) / n) * 100 },
-            { strokeDashoffset: 0, duration: DUR.camera, ease: MOVE, immediateRender: false }, 'loop');
-        show(0, 'loop+=.9');
-        tl.fromTo(note, { autoAlpha: 0, y: 12, scale: .94, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'loop+=1.3');
 
-        // Item 62: the visitor can click any station to jump to that stage (outside the timeline).
-        const nodes = $$('.s09-sdlc__node');
-        let current = 0;
-        const mark = (i) => nodes.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
-        const jump = (i) => {
-            if (tl.progress() < 1) tl.progress(1);
-            if (i === current && gsap.getProperty(stages[i], 'autoAlpha') > .5) return;
-            current = i; mark(i);
-            gsap.killTweensOf([...stages, ...halos, marker, progress]);
-            stages.forEach((s, k) => { if (k !== i) gsap.to(s, { autoAlpha: 0, y: -12, scale: .96, duration: DUR.fast, ease: EXIT }); });
-            halos.forEach((h, k) => { if (k !== i) gsap.to(h, { autoAlpha: 0, duration: DUR.fast, ease: EXIT }); });
-            gsap.fromTo(stages[i], { autoAlpha: 0, y: 16, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, delay: .12 });
-            gsap.fromTo(halos[i], { autoAlpha: 0, scale: .7, svgOrigin: '200 200' }, { autoAlpha: 1, scale: 1, duration: DUR.base, ease: SPRING_POP, delay: .12 });
-            const from = gsap.getProperty(marker, 'rotation') % 360;
-            const to = i * 60;
-            gsap.fromTo(marker, { rotation: from }, { rotation: to, svgOrigin: '200 200', duration: DUR.slow, ease: SPRING });
-            gsap.to(progress, { strokeDashoffset: i === 0 ? 0 : 100 - (i / n) * 100, duration: DUR.slow, ease: SPRING });
+        root.classList.add('is-tape');
+        const steps = stages.map((li) => ({
+            num: li.querySelector('.s09-sdlc__num').textContent.trim(),
+            kicker: li.querySelector('.s09-sdlc__kicker').textContent.trim(),
+            heading: li.querySelector('.s09-sdlc__heading').textContent.trim(),
+            outcome: li.querySelector('.s09-sdlc__outcome').textContent.trim(),
+        }));
+
+        // ---------- frame textures (canvas, DPR-aware) ----------
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const CW = Math.round(Math.min(2048, (ctx.isMobile ? 640 : 900) * dpr));
+        const CH = Math.round(CW * H / SEG);
+        const maxAniso = renderer.capabilities.getMaxAnisotropy();
+        function makeTex() {
+            const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, maxAniso);
+            return tex;
+        }
+        const filmBase = () => (theme.dark ? theme.css.surface2 : theme.css.ink);
+        function drawFrame(tex, s, wiser) {
+            const c = tex.image, g = c.getContext('2d'), css = theme.css;
+            const W = CW, Hc = CH, band = Hc * .115;
+            g.clearRect(0, 0, W, Hc);
+            g.fillStyle = filmBase(); g.fillRect(0, 0, W, Hc);
+            // perforations (sprocket holes) on both edges
+            g.fillStyle = css.bg;
+            const holeW = W * .028, holeH = band * .46, step = W / 12;
+            for (let x = step / 2; x < W; x += step) {
+                for (const y of [band / 2, Hc - band / 2]) { g.beginPath(); g.roundRect(x - holeW / 2, y - holeH / 2, holeW, holeH, holeH * .3); g.fill(); }
+            }
+            // the frame window (the "picture")
+            const fx = W * .035, fy = band * 1.15, fw = W - fx * 2, fh = Hc - fy * 2;
+            g.fillStyle = css.surfaceSolid; g.beginPath(); g.roundRect(fx, fy, fw, fh, W * .012); g.fill();
+            if (wiser) {
+                g.save(); g.globalAlpha = theme.dark ? .22 : .12; g.fillStyle = css.machine;
+                g.beginPath(); g.roundRect(fx, fy, fw, fh, W * .012); g.fill(); g.restore();
+                g.strokeStyle = css.machine; g.lineWidth = W * .006;
+                g.beginPath(); g.roundRect(fx + g.lineWidth / 2, fy + g.lineWidth / 2, fw - g.lineWidth, fh - g.lineWidth, W * .012); g.stroke();
+            }
+            const px = fx + W * .055, maxW = fw - W * .11;
+            let y = fy + fh * .1;
+            g.textBaseline = 'top';
+            g.fillStyle = css.machine;
+            g.font = `300 ${Math.round(Hc * .17)}px Fraunces, Georgia, serif`;
+            g.fillText(s.num, px, y);
+            const kick = (wiser ? `${s.kicker} · cycle 2` : s.kicker).toUpperCase();
+            g.font = `600 ${Math.round(Hc * .042)}px Inter, system-ui, sans-serif`;
+            g.textAlign = 'right';
+            if ('letterSpacing' in g) g.letterSpacing = `${Math.round(Hc * .006)}px`;
+            g.fillText(kick, fx + fw - W * .055, y + Hc * .02);
+            if ('letterSpacing' in g) g.letterSpacing = '0px';
+            g.textAlign = 'left';
+            y += Hc * .22;
+            g.fillStyle = css.ink;
+            const hs = Math.round(Hc * .085);
+            g.font = `500 ${hs}px Fraunces, Georgia, serif`;
+            for (const ln of wrap(g, s.heading, maxW).slice(0, 2)) { g.fillText(ln, px, y); y += hs * 1.15; }
+            y += Hc * .025;
+            const os = Math.round(Hc * .05);
+            g.fillStyle = css.ink2;
+            g.font = `400 ${os}px Inter, system-ui, sans-serif`;
+            const out = wiser ? 'Fed by 06: what the launch taught me becomes the next requirements.' : s.outcome;
+            for (const ln of wrap(g, out, maxW).slice(0, 3)) { g.fillText(ln, px, y); y += os * 1.45; }
+            tex.needsUpdate = true;
+        }
+
+        // ---------- meshes ----------
+        const pivot = new THREE.Group(); pivot.position.set(0, 0, -R);
+        const tape = new THREE.Group(); tape.position.set(0, 0, R);
+        pivot.add(tape); scene.add(pivot);
+        const frames = [];
+        const disposables = [];
+        const backMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true });
+        disposables.push(backMat);
+        for (let i = 0; i < N; i++) {
+            const geo = new THREE.PlaneGeometry(SEG, H, COLS, ROWS);
+            const base = geo.attributes.position.array.slice();
+            geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
+            const tex = makeTex();
+            const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, vertexColors: true });
+            const front = new THREE.Mesh(geo, mat);
+            const back = new THREE.Mesh(geo, backMat);
+            front.frustumCulled = back.frustumCulled = false;
+            tape.add(front, back);
+            frames.push({ geo, base, tex, mat, u0: i * SEG - L / 2 });
+            disposables.push(geo, tex, mat);
+        }
+        // Frame 01, reinforced by 06: an overlay that fades in when the loop closes.
+        const wiseTex = makeTex();
+        const wiseMat = new THREE.MeshBasicMaterial({ map: wiseTex, transparent: true, opacity: 0, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        const wise = new THREE.Mesh(frames[0].geo, wiseMat); wise.frustumCulled = false; wise.renderOrder = 2;
+        tape.add(wise);
+        disposables.push(wiseTex, wiseMat);
+        // The glow that runs round the closed loop.
+        const glowC = document.createElement('canvas'); glowC.width = glowC.height = 128;
+        const glowTex = new THREE.CanvasTexture(glowC); glowTex.colorSpace = THREE.SRGBColorSpace;
+        const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false, depthTest: false });
+        const glow = new THREE.Sprite(glowMat); glow.scale.set(.9, .9, 1); glow.renderOrder = 3;
+        tape.add(glow);
+        disposables.push(glowTex, glowMat);
+        function drawGlow() {
+            const g = glowC.getContext('2d'); g.clearRect(0, 0, 128, 128);
+            const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+            grd.addColorStop(0, theme.css.machine); grd.addColorStop(.25, theme.css.machine); grd.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = grd; g.fillRect(0, 0, 128, 128); glowTex.needsUpdate = true;
+        }
+        function paint() {
+            frames.forEach((f, i) => drawFrame(f.tex, steps[i], false));
+            drawFrame(wiseTex, steps[0], true);
+            backMat.color.set(filmBase());
+            drawGlow();
+        }
+        paint();
+        document.fonts?.ready.then(paint);
+        const offTheme = onTheme(paint);
+
+        // ---------- per-frame deformation ----------
+        const S = { loop: 0, spin: 0, tint: 0, pu: -L / 2, pa: 0, enter: 0 };
+        const p = new THREE.Vector3(), q = new THREE.Vector3(), nrm = new THREE.Vector3();
+        const LIGHT = new THREE.Vector3(-.35, .55, .76).normalize();
+        function deform(t) {
+            for (const f of frames) {
+                const pos = f.geo.attributes.position, arr = pos.array, b = f.base;
+                for (let j = 0; j < arr.length; j += 3) {
+                    tapePoint(f.u0 + b[j] + SEG / 2, b[j + 1], t, S.loop, p);
+                    arr[j] = p.x; arr[j + 1] = p.y; arr[j + 2] = p.z;
+                }
+                pos.needsUpdate = true;
+                f.geo.computeVertexNormals();
+                const nA = f.geo.attributes.normal.array, col = f.geo.attributes.color.array;
+                for (let j = 0; j < nA.length; j += 3) {
+                    const d = Math.abs(nA[j] * LIGHT.x + nA[j + 1] * LIGHT.y + nA[j + 2] * LIGHT.z);
+                    const s = .74 + .26 * d;
+                    col[j] = col[j + 1] = col[j + 2] = s;
+                }
+                f.geo.attributes.color.needsUpdate = true;
+            }
+            pivot.rotation.y = S.spin;
+            // fly-in from the right and from depth
+            const e = S.enter;
+            tape.position.set((1 - e) * 16, (1 - e) * -2.5, R - (1 - e) * 12);
+            tape.rotation.set(0, (1 - e) * -.6, (1 - e) * .12);
+            wiseMat.opacity = S.tint;
+            glowMat.opacity = S.pa;
+            if (S.pa > .001) {
+                tapePoint(S.pu, H / 2 + .02, t, S.loop, q);
+                glow.position.copy(q);
+            }
+        }
+
+        // ---------- camera shots ----------
+        const aspect = () => Math.max(.3, window.innerWidth / Math.max(1, window.innerHeight));
+        const frameDist = () => {
+            const a = aspect();
+            const fill = a < .8 ? .86 : a < 1.2 ? .72 : .58;
+            return Math.max(SEG / (fill * 2 * TAN * a), H / ((a < .8 ? .42 : .52) * 2 * TAN));
         };
-        nodes.forEach((b, i) => b.addEventListener('click', () => jump(i)));
-        tl.eventCallback('onComplete', () => { current = 0; mark(0); });
-        tl.eventCallback('onUpdate', () => { if (tl.progress() < 1) nodes.forEach((b) => b.removeAttribute('aria-current')); });
+        const r3 = (v) => v.toArray().map((x) => +x.toFixed(3));
+        function lineShot(i) {
+            tapePoint(uOf(i), 0, 0, 0, p);
+            const d = frameDist();
+            const side = (i % 2 ? .45 : -.45);
+            p.y += .25;
+            return { position: [p.x + side, p.y + .35, p.z + d], target: r3(p), fov: FOV };
+        }
+        function ringShot(i) {
+            tapePoint(uOf(i), 0, 0, 1, p, nrm);
+            // tape coords -> scene coords with the ring turned half way round (spin = PI)
+            p.set(-p.x, p.y, -p.z - 2 * R); nrm.set(-nrm.x, 0, -nrm.z);
+            const d = frameDist();
+            return { position: [p.x + nrm.x * d, p.y + .5, p.z + nrm.z * d], target: r3(p), fov: FOV };
+        }
+        function wideShot() {
+            const a = aspect();
+            const el = .16;
+            const d = Math.max((2 * R + .6) / ((a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / (.5 * 2 * TAN)) + R;
+            return { position: [0, d * Math.sin(el), -R + d * Math.cos(el)], target: [0, -.1, -R], fov: FOV };
+        }
+
+        // ---------- the timeline ----------
+        const tl = gsap.timeline();
+        const T0 = 1.1;
+        tl.fromTo(ghost, { autoAlpha: 1, rotationX: 0, z: 0, yPercent: 0 },
+            { autoAlpha: 0, rotationX: 38, z: -260, yPercent: -12, transformOrigin: '50% 40%', duration: T0, ease: MOVE }, 0)
+            .fromTo(S, { enter: 0 }, { enter: 1, duration: 1.6, ease: MOVE, immediateRender: false }, .1)
+            .fromTo(head, { autoAlpha: 0, y: 28, scale: .96, transformOrigin: '0% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, .45)
+            .fromTo(root.querySelector('.s09-sdlc__steps'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, immediateRender: false }, 1.1)
+            .add(director.to(HOME, { duration: .01 }), 0)
+            .add(director.to(lineShot(0), { duration: 1.7, ease: MOVE }), .35);
+        const labels = ['at0'];
+        tl.addLabel('at0', '+=.15');
+        for (let i = 1; i < N; i++) {
+            tl.add(director.to(lineShot(i), { duration: 1.25, ease: MOVE }), `at${i - 1}`);
+            tl.addLabel(`at${i}`, `at${i - 1}+=1.3`);
+            labels.push(`at${i}`);
+        }
+        // the end curls round: 06 meets 01, the ring turns the joint to face us
+        tl.addLabel('loop', 'at5');
+        tl.fromTo(S, { loop: 0, spin: 0 }, { loop: 1, spin: Math.PI, duration: 2.6, ease: 'power2.inOut', immediateRender: false }, 'loop+=.05')
+            .add(director.to(wideShot(), { duration: 2.6, ease: MOVE }), 'loop+=.05')
+            .fromTo(S, { pa: 0, pu: -L / 2 }, { pa: 1, duration: .3, ease: 'none', immediateRender: false }, 'loop+=2.5')
+            .fromTo(S, { tint: 0 }, { tint: 1, duration: .9, ease: SPRING, immediateRender: false }, 'loop+=2.55')
+            .fromTo(S, { pu: -L / 2 }, { pu: L / 2, duration: 2.4, ease: 'power1.inOut', immediateRender: false }, 'loop+=2.5')
+            .fromTo(S, { pa: 1 }, { pa: 0, duration: .4, ease: 'none', immediateRender: false }, 'loop+=4.6')
+            .fromTo(note, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'loop+=2.9');
+        gsap.set(note, { autoAlpha: 0 });
+
+        // ---------- visitor: click a step to fly to its frame ----------
+        let manual = false;
+        const cam = { p: new THREE.Vector3(), t: new THREE.Vector3() };
+        let camTween = null;
+        const fly = (shot) => {
+            camTween?.kill();
+            const fromP = camera.position.clone();
+            const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+            const fromT = fromP.clone().add(dir.multiplyScalar(10)).sub(scene.getWorldPosition(new THREE.Vector3()));
+            fromP.sub(scene.getWorldPosition(new THREE.Vector3()));
+            const toP = new THREE.Vector3(...shot.position), toT = new THREE.Vector3(...shot.target);
+            const k = { v: 0 };
+            camTween = gsap.to(k, {
+                v: 1, duration: 1.1, ease: MOVE,
+                onUpdate: () => {
+                    cam.p.lerpVectors(fromP, toP, k.v); cam.t.lerpVectors(fromT, toT, k.v);
+                    director.set({ position: cam.p.toArray(), target: cam.t.toArray(), fov: FOV });
+                },
+            });
+        };
+        
+        nodes.forEach((b, i) => b.addEventListener('click', () => {
+            if (tl.progress() < 1) tl.progress(1);
+            manual = true; mark(i);
+            fly(ringShot(i));
+        }));
+
+        // ---------- hand-over to Part 10: freeze the live render into the DOM so its replica carries the loop ----------
+        const snap = document.createElement('img');
+        snap.className = 's09-sdlc__snap'; snap.alt = ''; snap.setAttribute('aria-hidden', 'true');
+        root.appendChild(snap);
+        let live = false, snapTimer = 0;
+        function capture() {
+            if (!live || tl.progress() < 1) return;
+            try {
+                renderer.render(world, camera);
+                snap.src = renderer.domElement.toDataURL('image/jpeg', .9);
+            } catch { return; }
+            const rr = root.getBoundingClientRect();
+            Object.assign(snap.style, { display: 'block', left: `${-rr.left}px`, top: `${-rr.top}px`, width: `${window.innerWidth}px`, height: `${window.innerHeight}px` });
+            clearTimeout(snapTimer);
+            snapTimer = setTimeout(() => { snap.style.display = 'none'; }, 1500);
+        }
+        const onIntent = (e) => {
+            if (e.type === 'keydown' && !['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) return;
+            capture();
+        };
+        window.addEventListener('pointerdown', onIntent, true);
+        window.addEventListener('keydown', onIntent, true);
+
+        const offFrame = onFrame((dt, t) => {
+            deform(t);
+            if (!manual) {
+                const time = tl.time();
+                let idx = 0;
+                labels.forEach((lb, k) => { if (time >= tl.labels[lb] - .35) idx = k; });
+                if (time >= tl.labels.loop + 2.5) idx = 0;
+                mark(idx);
+            }
+            if (tl.progress() < 1 && manual) { manual = false; camTween?.kill(); }
+        });
+        deform(0);
 
         return {
             timeline: tl,
+            steps: labels,
             onEnter,
-            static() { mark(0); director.set(HOME); ghost.replaceChildren(); gsap.set([ring, head], { clearProps: 'all' }); },
-            dispose() { root.classList.remove('is-stepped'); ghost.remove(); },
+            onActive(on) { live = on; if (on) { snap.style.display = 'none'; } },
+            static() { mark(0); ghost.replaceChildren(); },
+            dispose() {
+                offFrame(); offTheme();
+                window.removeEventListener('pointerdown', onIntent, true);
+                window.removeEventListener('keydown', onIntent, true);
+                clearTimeout(snapTimer); camTween?.kill();
+                root.classList.remove('is-tape'); ghost.remove(); snap.remove();
+                scene.remove(pivot); disposables.forEach((d) => d.dispose());
+            },
         };
     },
 };

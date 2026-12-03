@@ -1,59 +1,56 @@
 /* s09-sdlc styles. Every rule scoped under .s09-sdlc. */
 .s09-sdlc {
     position: relative; z-index: 1; width: 100%; max-width: 72rem; min-width: 0; margin-inline: auto;
-    display: grid; gap: var(--space-4); align-items: center;
-    grid-template-areas: "head" "ring" "panel";
+    display: grid; gap: var(--space-4); align-content: center;
 }
-.s09-sdlc__head { grid-area: head; display: grid; gap: var(--space-2); }
+.s09-sdlc__head { display: grid; gap: var(--space-2); }
 .s09-sdlc .scene-title { line-height: 1.05; margin: 0; font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.4rem); text-wrap: balance; }
-.s09-sdlc__panel { grid-area: panel; display: grid; gap: var(--space-4); min-width: 0; }
-.s09-sdlc__list { list-style: none; margin: 0; padding: 0; }
-.s09-sdlc__stage {
-    display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: var(--space-3);
-    align-items: baseline; padding-block: var(--space-2);
-}
+.s09-sdlc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.s09-sdlc__stage { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline; }
 .s09-sdlc__num {
-    font: 300 clamp(1.9rem, 1.4rem + 2.4vw, 3.6rem)/1 var(--serif);
+    font: 300 clamp(1.6rem, 1.3rem + 1.6vw, 2.6rem)/1 var(--serif);
     color: var(--machine); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em;
 }
-.s09-sdlc__body { display: grid; gap: var(--space-1); min-width: 0; }
+.s09-sdlc__body { display: grid; gap: 2px; min-width: 0; }
 .s09-sdlc__kicker { margin: 0; font-size: .7rem; }
-.s09-sdlc__heading { margin: 0; font: 500 clamp(1.15rem, 1rem + .9vw, 1.75rem)/1.2 var(--serif); color: var(--ink); text-wrap: balance; }
-.s09-sdlc__outcome { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink-2); max-width: 32rem; }
-.s09-sdlc__loop { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
+.s09-sdlc__heading { margin: 0; font: 500 clamp(1.05rem, .95rem + .6vw, 1.4rem)/1.2 var(--serif); color: var(--ink); text-wrap: balance; }
+.s09-sdlc__outcome { margin: 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-2); max-width: 34rem; }
+.s09-sdlc__loop { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--fs-small); color: var(--ink-2); max-width: 34rem; }
 .s09-sdlc__loop b { color: var(--ink); font-weight: 600; }
 .s09-sdlc__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--machine); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* the cycle */
-.s09-sdlc__wheel { grid-area: ring; position: relative; width: min(100%, 15rem); margin-inline: auto; }
-/* Item 62: visitor-clickable stations, invisible 44px hit targets over the SVG dots. */
+/* Item 84: visitor-clickable steps (44px targets). */
+.s09-sdlc__steps { display: flex; flex-wrap: wrap; gap: 4px; }
 .s09-sdlc__node {
-    position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%;
-    background: transparent; cursor: pointer; pointer-events: auto; transition: box-shadow .2s;
+    min-width: 44px; height: 44px; padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface-solid); color: var(--ink-2); font: 600 .85rem/1 var(--sans); font-variant-numeric: tabular-nums;
+    cursor: pointer; pointer-events: auto; transition: background-color .2s, color .2s, border-color .2s;
 }
-.s09-sdlc__node:hover { box-shadow: 0 0 0 2px var(--machine); }
+.s09-sdlc__node:hover { border-color: var(--machine); color: var(--ink); }
 .s09-sdlc__node:focus-visible { outline: 2px solid var(--machine); outline-offset: 2px; }
-.s09-sdlc__node[aria-current="step"] { cursor: default; }
-.s09-sdlc__ring { display: block; width: 100%; height: auto; margin-inline: auto; overflow: visible; }
-.s09-sdlc__track { fill: none; stroke: var(--line); stroke-width: 2; }
-.s09-sdlc__progress { fill: none; stroke: var(--machine); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 0; }
-.s09-sdlc__dot { fill: var(--surface-solid); stroke: var(--line); stroke-width: 2; }
-.s09-sdlc__halo { fill: none; stroke: var(--machine); stroke-width: 2.5; }
-.s09-sdlc__station text { font: 600 15px/1 var(--sans); fill: var(--ink-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.s09-sdlc__marker circle { fill: var(--machine); stroke: var(--surface-solid); stroke-width: 3; }
+.s09-sdlc__node[aria-current="step"] { background: var(--machine); border-color: var(--machine); color: var(--surface-solid); }
 
-/* with JS: stages share one cell, one visible at a time */
-.s09-sdlc.is-stepped .s09-sdlc__list { display: grid; }
-.s09-sdlc.is-stepped .s09-sdlc__stage { grid-area: 1 / 1; }
+/* With the 3D tape: the frames carry the step text; the list stays for screen readers. Head on top,
+   the loop note and step buttons at the bottom, the middle band left to the tape. */
+.s09-sdlc.is-tape { position: absolute; inset: 0; max-width: none; display: block; align-content: start; padding: var(--space-5) clamp(1rem, 5vw, 4.5rem) calc(var(--controls-h, 4.5rem) + var(--space-2)); pointer-events: none; }
+.s09-sdlc.is-tape .s09-sdlc__head { max-width: 40rem; }
+.s09-sdlc.is-tape .s09-sdlc__list {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.s09-sdlc.is-tape .s09-sdlc__foot {
+    position: absolute; left: 50%; bottom: calc(var(--controls-h, 4.5rem) + var(--space-2)); transform: translateX(-50%);
+    width: min(calc(100% - 9rem), 40rem); display: grid; justify-items: center; gap: var(--space-2); text-align: center;
+}
+.s09-sdlc.is-tape .s09-sdlc__loop { justify-content: center; text-align: left; }
+.s09-sdlc.is-tape .s09-sdlc__steps { justify-content: center; }
+.s09-sdlc__snap { position: absolute; z-index: -1; pointer-events: none; display: none; }
 
 @media (min-width: 768px) {
-    .s09-sdlc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head ring" "panel ring"; column-gap: var(--space-6); }
-    .s09-sdlc__wheel { width: min(100%, 30rem, 62svh); }
-    .s09-sdlc__stage { grid-template-columns: 5rem minmax(0, 1fr); }
+    .s09-sdlc__stage { grid-template-columns: 4rem minmax(0, 1fr); }
     .s09-sdlc__loop { font-size: var(--fs-body); }
 }
-@media (max-height: 700px) and (max-width: 767px) {
-    .s09-sdlc { gap: var(--space-3); }
-    .s09-sdlc__wheel { width: min(100%, 11rem); }
-    .s09-sdlc__kicker { display: none; }
+@media (max-width: 519px) {
+    .s09-sdlc.is-tape .s09-sdlc__foot { width: calc(100% - 2rem); bottom: calc(var(--controls-h, 4.5rem) + var(--space-1)); }
+    .s09-sdlc__steps { gap: 2px; }
+    .s09-sdlc__node { min-width: 44px; padding: 0 6px; }
 }
