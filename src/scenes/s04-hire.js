@@ -8,6 +8,19 @@
 // receipts." (Part 5 starts from it).
 import './s04-hire.css';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
+import { statusBar } from '../shell/ios.js';
+
+const G = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+// Item 95 (mobile only): the news app's chrome. Generic glyphs; the wordmark is plain serif text.
+const APP_TOP = `<div class="s04-app__status">${statusBar('9:41')}</div>
+<div class="s04-app__nav"><span class="s04-app__btn">${G('<path d="M4 7h16M4 12h16M4 17h16"/>')}</span><span class="s04-app__mark">The Hiring Times</span><span class="s04-app__btn">${G('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')}</span></div>
+<div class="s04-app__sections"><span class="s04-app__sec is-on" data-sec="top">Top stories</span><span class="s04-app__sec" data-sec="op">Opinion</span><span class="s04-app__sec">Business</span><span class="s04-app__sec">Metro</span><span class="s04-app__sec">Sports</span></div>`;
+const APP_TABS = [
+    ['Today', '<path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8M8 16h5"/>', true],
+    ['Sections', '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>'],
+    ['Saved', '<path d="M7 4h10v16l-5-4-5 4z"/>'],
+    ['Account', '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>'],
+].map(([t, d, on]) => `<span class="s04-app__tab${on ? ' is-on' : ''}">${G(d)}${t}</span>`).join('');
 
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 const CPS = 46;       // typing speed, characters per second
@@ -31,6 +44,20 @@ export default {
         const fr = { immediateRender: false };
         // Item 77: visitor buttons. "Read the answer" = > at the headline stop; "with receipts" = > to Part 5.
         const more = $('.s04-news__more'), receipts = $('.s04-ed__last');
+        // Item 95: on a phone the tab is a news APP (status bar, wordmark, section tabs, tab bar), launched from the post.
+        const phone = ctx.device === 'mobile';
+        let secs = [];
+        if (phone) {
+            browser.classList.add('s04-browser--app');
+            const top = document.createElement('div');
+            top.className = 's04-app'; top.setAttribute('aria-hidden', 'true'); top.innerHTML = APP_TOP;
+            top.append(load); // the loading bar runs under the section tabs
+            const tabs = document.createElement('div');
+            tabs.className = 's04-app__tabs'; tabs.setAttribute('aria-hidden', 'true');
+            tabs.innerHTML = `${APP_TABS}<i class="s04-app__home"></i>`;
+            browser.prepend(top); browser.append(tabs);
+            secs = [...top.querySelectorAll('[data-sec]')];
+        }
         const go = () => ctx.next?.();
         more.addEventListener('click', go);
         receipts.addEventListener('click', go);
@@ -81,7 +108,10 @@ export default {
 
         // ---- Page scroll (front page -> Opinion): the CSS `translate` of the two-page site. ----
         const sc = { p: 1 };
-        const renderScroll = () => { site.style.translate = `0 ${-50 * sc.p}%`; };
+        const renderScroll = () => {
+            site.style.translate = `0 ${-50 * sc.p}%`;
+            if (secs.length) { const op = sc.p >= .5; secs[0].classList.toggle('is-on', !op); secs[1].classList.toggle('is-on', op); }
+        };
 
         // ---- Replica of Part 3's end + the origin of the new tab (the shared post). ----
         const ghost = document.createElement('div');

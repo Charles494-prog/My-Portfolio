@@ -8,6 +8,13 @@
 import './s06-tests.css';
 import { createReplica } from './s06-tests.replica.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
+import { statusBar } from '../shell/ios.js';
+
+// Item 95 (mobile only): the code background is a mobile code editor app; the wizard is an iOS progress sheet.
+const IDE_TOP = `<div class="s06-app__status">${statusBar('9:41')}</div>
+<div class="s06-app__nav"><span class="s06-app__back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Files</span>
+<span class="s06-app__title">SmartSchool</span>
+<span class="s06-app__run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></div>`;
 
 const COLS = 25;
 const ROWS = 20;
@@ -115,6 +122,14 @@ export default {
         const count = $('.s06-count');
         const meter = $('.s06-meter');
         const line = $('.s06-line');
+        if (phone) {
+            const top = document.createElement('div');
+            top.className = 's06-app'; top.innerHTML = IDE_TOP;
+            $('.s06-code').prepend(top);
+            $('.s06-boot__frame').insertAdjacentHTML('afterbegin', '<i class="s06-app__grabber"></i>');
+            boot.classList.add('s06-boot--sheet');
+            const nx = $('.s06-win__next'); if (nx) nx.textContent = 'Installing…';
+        }
 
         const load = { v: 0 };
         const showPct = () => { pct.textContent = String(Math.round(load.v)); fill.style.transform = `scaleX(${load.v / 100})`; };

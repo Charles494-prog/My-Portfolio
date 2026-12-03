@@ -6,6 +6,13 @@
 // Every beat is derived from tweened proxies, so scrubbing/Back is exact. HTML/CSS default = end state.
 import './s05-reports.css';
 import { SPRING, SPRING_SOFT, MOVE, EXIT, DUR } from '../shell/motion.js';
+import { statusBar } from '../shell/ios.js';
+
+// Item 95 (mobile only): the notebook is a notes app's note: status bar, "< Notes" back, share + Done, date line.
+const NOTE_TOP = `<div class="s05-app__status">${statusBar('9:41')}</div>
+<div class="s05-app__nav"><span class="s05-app__back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Notes</span>
+<span class="s05-app__acts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v9h14v-9h-1"/></svg><b>Done</b></span></div>
+<p class="s05-app__date">December 3, 2026 at 9:41 AM</p>`;
 
 const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
 const BAR_X0 = 80, BAR_X1 = 590, SHORT = 128, NEW_X0 = 146, NEW_X1 = 330, NAME_X0 = 40, NAME_X1 = 290;
@@ -29,6 +36,13 @@ export default {
         const note = $('.s05-axis-note');
         const eraseRect = $('.s05-erase-rect'), writeRect = $('.s05-write-rect'), nameRect = $('.s05-name-rect');
         const pen = $('.s05-pen'), eraser = $('.s05-eraser');
+        if (ctx.device === 'mobile') {
+            const top = document.createElement('div');
+            top.className = 's05-app'; top.setAttribute('aria-hidden', 'true'); top.innerHTML = NOTE_TOP;
+            const home = document.createElement('i'); home.className = 's05-app__home'; home.setAttribute('aria-hidden', 'true');
+            sheet.classList.add('s05-sheet--app');
+            sheet.prepend(top); sheet.append(home);
+        }
 
         // Replica of Part 4's end (filled in onEnter; empty on deep links / static).
         const ghost = document.createElement('div');
