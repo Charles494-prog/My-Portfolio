@@ -10,7 +10,7 @@ import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../sh
 
 // Item 64: every folder view is rendered from the shared project list (src/scenes/projects.js).
 function itemHTML(n) {
-    const name = `<span class="s10-fname">${esc(n.name)}</span>`;
+    const name = `<span class="s10-fname" title="${esc(n.name)}">${esc(n.name)}</span>`;
     if (n.children) {
         const lock = n.confidential ? `${LOCK.replace('pj-lock', 's10-badge')}<span class="s10-sr">, confidential</span>` : '';
         return `<li><button type="button" class="s10-folder" data-open="${n.id}">${iconOf(n)}${name}${lock}</button></li>`;
