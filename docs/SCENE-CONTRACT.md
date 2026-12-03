@@ -17,6 +17,12 @@
   On entry the timeline plays to the first stop and waits (not busy); each `>` / wheel gesture / key plays to
   the next stop; after the last stop the rest plays to the end; then `>` moves to the next part.
   `>` mid-segment jumps to that segment's stop.
+- **autoNext (item 76)**: return `autoNext: true` from `mount()` and, once the timeline has PLAYED forward to its
+  end (or `>` skipped to the end), the shell waits a short beat (`AUTO_NEXT_BEAT`, .35s) and calls `next()` by
+  itself. Not on scrub parts, not when entered backward (shown at its end), cancelled if the visitor navigates
+  first. Used by s03 (the cursor clicks the shared news post -> Part 4 opens).
+- **ctx.next()**: same as pressing `>`; for `data-visitor` buttons inside a scene (s04 "Read the answer in
+  Opinion" at the headline stop, "Let me show you, with receipts." -> Part 5).
 - **Scrub (item 31)**: return `scrub: true` (optional `scrubDistance`, wheel px for the whole timeline,
   default 2400). The timeline does not autoplay: the wheel / swipe / ArrowUp-Down scrub it (eased
   `power2.inOut`) and a "Scroll to continue" pill with a mouse icon replaces `>` (hidden; `<` stays) until the end (item 63).

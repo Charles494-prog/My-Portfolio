@@ -79,7 +79,7 @@
 /* Item 78: a dense broadsheet Opinion page; the fillers are small and dim, Charles's answer is the hero. */
 .s04-hire .s04-op { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: clamp(.5rem, 1.6vh, 1rem) clamp(1rem, 2vw, 1.75rem); min-height: 0; overflow: hidden; }
 .s04-hire .s04-op__main { position: relative; display: grid; align-content: start; gap: clamp(.5rem, 1.6vh, 1rem); min-width: 0; min-height: 0; }
-.s04-hire .s04-op__main::before { content: ""; position: absolute; inset: -.6rem -.9rem; z-index: -1; border-radius: var(--radius); background: var(--surface-solid); box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.s04-hire .s04-op__main::before { content: none; position: absolute; inset: -.6rem -.9rem; z-index: -1; border-radius: var(--radius); background: var(--surface-solid); box-shadow: 0 0 0 1px var(--line), var(--shadow); }
 .s04-hire .s04-op__main { isolation: isolate; }
 .s04-hire .s04-op__col { display: none; align-content: start; gap: var(--space-3); min-width: 0; min-height: 0; overflow: hidden; opacity: .5; }
 .s04-hire .s04-op__col article h4 { margin: 0 0 .2rem; font: 700 .9rem/1.15 var(--serif); color: var(--ink-2); }
@@ -92,6 +92,7 @@
 .s04-hire .s04-op__foot b { color: var(--ink-2); }
 @media (min-width: 768px) {
     .s04-hire .s04-op { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); }
+    .s04-hire .s04-op__main::before { content: ""; }
     .s04-hire .s04-op__col--l { display: grid; padding-right: clamp(1rem, 2vw, 1.75rem); border-right: 1px solid var(--line); }
 }
 @media (min-width: 1100px) {

@@ -101,9 +101,11 @@ export default {
         };
         // Zoom focus: the headline's centre, as a transform-origin on the front page.
         const focus = () => {
-            const n = news.getBoundingClientRect(), h = head.getBoundingClientRect();
+            const n = news.getBoundingClientRect(), h = head.getBoundingClientRect(), b = more.getBoundingClientRect();
             if (!n.width || !h.width) return '50% 45%';
-            return `${((h.left + h.width / 2 - n.left) / n.width) * 100}% ${((h.top + h.height / 2 - n.top) / n.height) * 100}%`;
+            // Between the headline and the "Read the answer" button, so both stay in frame.
+            const y = b.height ? (h.top + b.bottom) / 2 : h.top + h.height / 2;
+            return `${((h.left + h.width / 2 - n.left) / n.width) * 100}% ${((y - n.top) / n.height) * 100}%`;
         };
         const Z = isMobile ? 1.12 : 1.38;
 
