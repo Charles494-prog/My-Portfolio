@@ -138,8 +138,8 @@ export default {
             .add(cursor.enter(more, { from: 'right' }), 'zoom+=.8')
             .add(cursor.hover({ hold: .2 }))
             .add(cursor.signal((f) => more.classList.toggle('is-hover', f)), '<')
-            .add(cursor.click({ onClick: (f) => { more.classList.remove('is-hover'); setOpen(f); } }))
-            .add('expand')
+            .add(cursor.click({ onClick: (f) => { more.classList.remove('is-hover'); if (f) gsap.set([fullP, sign], { autoAlpha: 0 }); setOpen(f); } })) // hide before it un-collapses, so it never flashes in and then fades
+            .add('expand', '<+=.13')
             .fromTo([fullP, sign], { ...fromOrigin({ y: 8, scale: .98 }), transformOrigin: '0% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, stagger: .1, ease: SPRING, ...F }, 'expand')
             .add(cursor.hover({ hold: .1 }), 'expand+=.1');
 
