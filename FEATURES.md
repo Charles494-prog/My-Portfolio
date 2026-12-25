@@ -41,6 +41,21 @@ Graded by a separate agent on 2026-12-25: see `.verify/report.md`. The three blo
 - [x] **Lo-Fi**: Contact me button, arrow and hint on the toolkit groups. Evidence: `item09-*`. Graded 2026-12-25: `.verify/2026-12-24-round2/live/lofi-group.png`.
 - [x] **"The card in part 09 turned gray"**: the front card is evenly bright at all six steps. Evidence: `item10-*`. Graded 2026-12-25: `.verify/2026-12-24-round2/sheet-09-desktop.png`.
 
+## Lo-Fi redesign (2026-12-25, not graded yet)
+Replaces the first Lo-Fi above. Direction: `docs/LOFI-DIRECTION.md`. Pictures and video: `.verify/2026-12-25-lofi-redesign/`.
+- [ ] **"Lo-Fi must not be the same design as Hi-Fi"**: own font, colours, layout and motion. Hi-Fi is unchanged and still the default. Files: `src/lofi/`, three background rules in `index.html`.
+- [ ] **"Only my credentials, the important details the recruiter needs"**: name, role, availability, location, experience, three results, four projects, skills, degree, certifications, awards, resume, contact. No chapters or story text.
+- [ ] **"Not hard to observe"**: one point per screen, under 420 words before anything is opened.
+- [ ] **"3D elements, but like a designer website"**: models built from blocks that each stand for a month, day, test, person or tool. The number of blocks comes from the data. Drag to turn; point at a job or open a skill group to lift it.
+- [ ] **Closed lists**: the other projects, the tools and rating of each skill group, and other ways to make contact open by tap, mouse or keyboard.
+- [ ] **Phone**: resume, email and a section list stay in a bar at the bottom.
+- [ ] **No WebGL, or WebGL lost while viewing**: the same models appear as flat drawings, and all text stays.
+- [ ] **Reduced motion, light and dark, 320 to 2560 px, sideways phones.**
+- [ ] **Switching keeps your place** both ways, matched to the new Lo-Fi sections.
+- [ ] **"Premium hover effects in buttons"**: buttons rise like a solid block on hover and keyboard focus and sink when pressed; link arrows, plus signs and the theme button move slightly. Files: `src/lofi/lofi.css`. Pictures: `.verify/2026-12-25-lofi-redesign/hover-buttons.png`.
+- [ ] **"Premium scroll"**: mouse-wheel, keyboard and menu scrolling glide, and text rises into place once. Touch scrolling is unchanged; off with reduced motion. File: `src/lofi/scroll.js`.
+- [ ] **`npm run check:data`** also checks Lo-Fi: required facts and links, no story text, block counts, word limit.
+
 ## Left out (would need data the site does not have)
 - Years of experience as a single number. The site lists start years but never states a total, and the roles overlap.
 - Dates for "Administrative Staff (Part-Time)". The site only says "2 years". It is shown as a note, not as a bar.

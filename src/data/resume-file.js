@@ -1,7 +1,7 @@
 export default {
     "size": "98 KB",
     "bytes": 99931,
-    "sha256": "0d072a12452101bf93a2f502908b5b95af46eb67d5e5d6f82c7f7677c2c7a2a3",
+    "sha256": "dd40a64956620259018c88b4511d3713955a9131d8e2d7a3b97c9ea888abe26d",
     "source": "fb4c76e8ff49319d93841f8433850be7e7092a26f82b024e16b4f9f0cb41458e",
     "pages": [
         {

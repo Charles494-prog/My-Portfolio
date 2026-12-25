@@ -36,7 +36,10 @@
         html { background: #f5f7fa; color-scheme: light; }
         html[data-theme="dark"] { background: #0b1220; color-scheme: dark; }
         @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #0b1220; color-scheme: dark; } }
-        html[data-view="lofi"] body > :not(#lofi):not(.lf-nav):not(.view-switch):not(.skip-link):not(.theme-toggle) { display: none !important; }
+        html[data-view="lofi"] { background: #e6e7e8; }
+        html[data-view="lofi"][data-theme="dark"] { background: #1b1c1e; }
+        @media (prefers-color-scheme: dark) { html[data-view="lofi"]:not([data-theme="light"]) { background: #1b1c1e; } }
+        html[data-view="lofi"] body > :not(#lofi):not(.view-switch):not(.skip-link):not(.theme-toggle) { display: none !important; }
     </style>
     <script type="module" src="/src/entry.js"></script>
 </head>

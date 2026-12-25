@@ -95,7 +95,7 @@ export const resume = {
 };
 
 export const resumeProjects = [
-    ...projects.map((p) => {
+    ...projects.filter((p) => !p.noResume).map((p) => {
         const file = (p.children || []).find((c) => c.href);
         const note = resume.projectNotes[p.id] || {};
         return { ...note, name: p.name, desc: note.more ? `${p.desc} ${note.more}` : p.desc, confidential: !!p.confidential, href: file?.href, linkLabel: file && (file.source || (file.type === 'repo' ? 'GitHub' : bare(file.href))) };
