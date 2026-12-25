@@ -243,8 +243,13 @@ export default {
         // ---------- per-frame deformation ----------
         const S = { loop: 0, spin: 0, tint: 0, pu: -L / 2, pa: 0, enter: 0 };
         const p = new THREE.Vector3(), q = new THREE.Vector3(), nrm = new THREE.Vector3();
-        const LIGHT = new THREE.Vector3(-.35, .55, .76).normalize();
+        const view = new THREE.Vector3(), turn = new THREE.Quaternion();
         function deform(t) {
+            pivot.rotation.y = S.spin;
+            const e = S.enter;
+            tape.position.set((1 - e) * 16, (1 - e) * -2.5, R - (1 - e) * 12);
+            tape.rotation.set(0, (1 - e) * -.6, (1 - e) * .12);
+            camera.getWorldDirection(view).applyQuaternion(tape.getWorldQuaternion(turn).invert());
             for (const f of frames) {
                 const pos = f.geo.attributes.position, arr = pos.array, b = f.base;
                 for (let j = 0; j < arr.length; j += 3) {
@@ -255,17 +260,12 @@ export default {
                 f.geo.computeVertexNormals();
                 const nA = f.geo.attributes.normal.array, col = f.geo.attributes.color.array;
                 for (let j = 0; j < nA.length; j += 3) {
-                    const d = Math.abs(nA[j] * LIGHT.x + nA[j + 1] * LIGHT.y + nA[j + 2] * LIGHT.z);
-                    const s = .74 + .26 * d;
+                    const facing = Math.abs(nA[j] * view.x + nA[j + 1] * view.y + nA[j + 2] * view.z);
+                    const s = .74 + .26 * THREE.MathUtils.smoothstep(facing, .1, .78);
                     col[j] = col[j + 1] = col[j + 2] = s;
                 }
                 f.geo.attributes.color.needsUpdate = true;
             }
-            pivot.rotation.y = S.spin;
-            // fly-in from the right and from depth
-            const e = S.enter;
-            tape.position.set((1 - e) * 16, (1 - e) * -2.5, R - (1 - e) * 12);
-            tape.rotation.set(0, (1 - e) * -.6, (1 - e) * .12);
             wiseMat.opacity = S.tint;
             glowMat.opacity = S.pa;
             if (S.pa > .001) {
@@ -284,9 +284,10 @@ export default {
         const r3 = (v) => v.toArray().map((x) => +x.toFixed(3));
         function lineShot(i) {
             tapePoint(uOf(i), 0, 0, 0, p);
-            const d = frameDist();
+            const wide = aspect() > 1.2;
+            const d = frameDist() * (wide ? 1.12 : 1);
             const side = (i % 2 ? .45 : -.45);
-            p.y += .25;
+            p.y += wide ? .54 : .25;
             return { position: [p.x + side, p.y + .35, p.z + d], target: r3(p), fov: FOV };
         }
         function ringShot(i) {
@@ -366,6 +367,7 @@ export default {
         function capture() {
             if (!live || tl.progress() < 1) return;
             try {
+                renderer.clear();
                 renderer.render(world, camera);
                 snap.src = renderer.domElement.toDataURL('image/jpeg', .9);
             } catch { return; }

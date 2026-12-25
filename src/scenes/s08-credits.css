@@ -30,20 +30,21 @@
     overflow: hidden;
     align-self: stretch;
     display: grid;
-    align-items: center;
+    align-content: center;
+    min-height: 0;
 }
 #s08-credits .s08-credits__roll {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: clamp(var(--space-4), 4vh, var(--space-6));
+    gap: var(--space-3);
     will-change: transform;
 }
 #s08-credits .s08-credits__entry {
     display: grid;
     gap: var(--space-1);
-    padding-block: var(--space-2);
+    padding-block: var(--space-2) 0;
     border-top: var(--hairline, 1px) solid var(--line);
 }
 #s08-credits .s08-credits__entry:first-child { border-top: 0; }

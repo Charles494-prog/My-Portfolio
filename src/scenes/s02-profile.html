@@ -19,14 +19,14 @@
             <li class="s01-time"><time class="s01-time__t">Today</time></li>
             <li class="s01-row s01-row--in" data-msg="1">
                 <span class="s01-av s01-av--msg"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-                <p class="s01-bub"><span class="s01-greet">Hello.</span> Hi, I'm Charles Andrei Galvan. Thanks for stopping by.</p>
+                <p class="s01-bub"><span class="s01-greet">Hello.</span> Hi, I’m Charles Andrei Galvan. Thanks for stopping by.</p>
             </li>
             <li class="s01-row s01-row--out" data-msg="2">
                 <p class="s01-bub">What do you do?</p>
             </li>
             <li class="s01-row s01-row--in" data-msg="3">
                 <span class="s01-av s01-av--msg"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-                <p class="s01-bub">I'm a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air.</p>
+                <p class="s01-bub">{{person.whatIDo}}</p>
             </li>
             <li class="s01-row s01-row--in s02-chat__row--last" data-msg="4">
                 <span class="s01-av s01-av--msg s02-chat__av--last"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
@@ -91,11 +91,11 @@
                         <div class="s02-avatar has-story" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></div>
             <div class="s02-id__text">
                 <p class="s02-name">Charles Andrei Galvan</p>
-                <p class="s02-headline">BS Information Technology graduate. Software, networks and live broadcast.</p>
+                <p class="s02-headline">{{person.headline}}</p>
                 <ul class="s02-meta">
-                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Metro Manila, Philippines</li>
-                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>BS Information Technology</li>
-                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Open to entry-level roles</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{person.location}}</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>{{person.degree}}</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>{{person.status}}</li>
                 </ul>
             </div>
         </div>
@@ -113,7 +113,7 @@
         </header>
         <div class="s02-bio">
             <p class="s02-bio__preview" aria-hidden="true">I don’t believe machines will replace people. I believe they are the most reliable… <button type="button" class="s02-more" tabindex="-1" data-narrated aria-expanded="false" aria-controls="s02-bio-full">See more</button></p>
-            <p class="s02-bio__full" id="s02-bio-full"><span class="s02-bio__text">I don’t believe machines will replace people. I believe they are the most reliable tools we have ever had. So I give them the repetitive work, the counting and checking and copying, and give people their time back for the work that really matters.</span></p>
+            <p class="s02-bio__full" id="s02-bio-full"><span class="s02-bio__text">{{person.bio}}</span></p>
             <p class="s02-sign">Charles</p>
         </div>
         <div class="s02-post__stats">

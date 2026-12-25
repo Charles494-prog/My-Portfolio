@@ -24,10 +24,21 @@
                 var dv = localStorage.getItem('device');
                 if (dv !== 'mobile' && dv !== 'desktop') { d.classList.add('needs-device'); dv = matchMedia('(pointer: coarse)').matches && innerWidth < 768 ? 'mobile' : 'desktop'; }
                 d.dataset.device = dv;
-            } catch (e) {}
+                var q = new URLSearchParams(location.search).get('view');
+                var v = q === 'lofi' || q === 'hifi' ? q : localStorage.getItem('view');
+                if (q === 'lofi' || q === 'hifi') localStorage.setItem('view', q);
+                d.dataset.view = v === 'lofi' ? 'lofi' : 'hifi';
+                if (d.dataset.view === 'lofi') d.classList.remove('needs-device');
+            } catch (e) { d.dataset.view = /[?&]view=lofi(&|$)/.test(location.search) ? 'lofi' : 'hifi'; }
         })();
     </script>
-    <script type="module" src="/src/main.js"></script>
+    <style>
+        html { background: #f5f7fa; color-scheme: light; }
+        html[data-theme="dark"] { background: #0b1220; color-scheme: dark; }
+        @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #0b1220; color-scheme: dark; } }
+        html[data-view="lofi"] body > :not(#lofi):not(.lf-nav):not(.view-switch):not(.skip-link):not(.theme-toggle) { display: none !important; }
+    </style>
+    <script type="module" src="/src/entry.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#story">Skip to content</a>
@@ -39,7 +50,6 @@
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
     </button>
 
-'    <!-- Item 92: device toggle (next to the theme toggle); switching reloads into the other layout at the same part. -->
     <button class="device-toggle" id="deviceToggle" type="button" aria-label="Switch to mobile layout">
         <svg class="i-phone" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
         <svg class="i-monitor" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M9 21h6M12 17v4"/></svg>
@@ -48,8 +58,10 @@
     <!-- Item 92: first screen, "How are you viewing?" (only until a choice is stored). -->
     <section class="device-chooser" id="deviceChooser" aria-labelledby="device-title" hidden>
         <div class="dc-inner">
+            <p class="hello-name">{{person.name}}</p>
+            <p class="hello-what">{{person.headline}}</p>
             <h1 class="dc-title" id="device-title">How are you viewing?</h1>
-            <p class="dc-lead">Pick one. You can switch any time with the button at the top right.</p>
+            <p class="dc-lead">Pick one. You can change it later.</p>
             <div class="dc-cards">
                 <button type="button" class="dc-card" data-device-choice="desktop">
                     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="25" rx="3"/><path d="M18 41h12M24 33v8"/></svg>
@@ -68,6 +80,7 @@
     <!-- Intro (items 33, 82): shown before Part 1; > / Enter starts the story. Any click or key unlocks audio. -->
     <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
         <div class="intro-inner">
+            <p class="hello-name">{{person.name}}</p>
             <h1 class="intro-title" id="intro-title">This portfolio tells a story.</h1>
             <svg class="intro-phones" viewBox="0 0 120 80" aria-hidden="true">
                 <path class="ip-wave ip-wave--l2" d="M14 26q-8 14 0 28"/><path class="ip-wave ip-wave--l1" d="M22 31q-5 9 0 18"/>
@@ -76,6 +89,7 @@
                 <rect class="ip-cup" x="30" y="44" width="12" height="20" rx="5"/><rect class="ip-cup" x="78" y="44" width="12" height="20" rx="5"/></g>
             </svg>
             <p class="intro-lead" id="introLead">Better experience with headphones and a mouse.</p>
+            <button type="button" class="intro-lofi" id="introLofi">Short on time? See it all at a glance in <b>Lo-Fi</b></button>
         </div>
     </section>
 
@@ -85,7 +99,11 @@
 
     <!-- Step controls: Back, step indicator, Next. Keys: Enter/Space/ArrowRight/ArrowDown = Next, ArrowLeft/ArrowUp = Back. Item 80: the wheel/swipe only scrubs scrub parts; < > sit at the vertical middle, left and right edges. -->
     <div class="stepper">
-        <p class="step-count" aria-hidden="true"><span id="stepNow">01</span><span class="step-sep">/</span><span id="stepTotal">13</span></p>
+        <div class="story-rail" aria-hidden="true">
+            <p class="step-count"><span id="stepNow">01</span><span class="step-sep">/</span><span id="stepTotal">13</span></p>
+            <p class="rail-label"><span class="rail-chapter" id="railChapter"></span><span class="rail-beat" id="railBeat"></span></p>
+        </div>
+        <div class="rail-line" aria-hidden="true"><span class="rail-line__fill" id="railFill"></span><span class="rail-line__ticks" id="railTicks"></span></div>
         <button type="button" class="step-back" id="prevScene" aria-label="Back" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
@@ -93,7 +111,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
     </div>
-    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span><span class="swipe-up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span id="scrubLabel">Scroll to play</span></p>
+    <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span><span class="swipe-up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span id="scrubLabel">Scroll, or press Next</span></p>
     <p class="sr-only" id="sceneAnnouncer" aria-live="polite"></p>
 </body>
 </html>

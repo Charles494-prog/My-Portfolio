@@ -128,6 +128,12 @@ export default {
             if (c) {
                 Object.assign(c.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px`, maxWidth: 'none' });
                 ghost.appendChild(c);
+                ['.s02-profile', '.s02-ios__top', '.s02-ios__tabs', '.s02-ios__home'].forEach((sel) => {
+                    const was = from.rectOf(sel), el = c.querySelector(sel);
+                    if (!was?.height || !el) return;
+                    const now = el.getBoundingClientRect();
+                    el.style.translate = `${was.left - now.left}px ${was.top - now.top}px`;
+                });
             }
             // The tab grows out of the clicked shared post (falls back to Part 3's article, then the centre).
             const src = (from && (from.rectOf('.s02-share') || r)) || null;

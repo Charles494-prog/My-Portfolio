@@ -70,6 +70,10 @@ html.cl-locked { overflow: hidden; }
 .cl-email__copy { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
 .cl-email__copy .cl-ico-check, .cl-email__copy.is-copied .cl-ico-copy { display: none; }
 .cl-email__copy.is-copied .cl-ico-check { display: block; color: var(--good, var(--ink)); }
+.cl-file { display: flex; align-items: stretch; }
+.cl-file .cl-row { flex: 1; min-width: 0; }
+.cl-file__down { display: grid; place-items: center; width: 56px; flex: none; color: var(--ink); transition: background .2s; }
+.cl-file__down:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--ink)); }
 .cl-phone { margin: 0; padding: .1rem .9rem .5rem; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cl-phone__acts { border-top: 0; }
 .cl-pop :focus-visible { outline: 2px solid var(--ring, var(--ink)); outline-offset: -2px; }

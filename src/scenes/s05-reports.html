@@ -5,11 +5,11 @@
 <div class="s05-reports">
     <figure class="s05-sheet" aria-labelledby="s05-reports-title">
         <figcaption class="s05-sheet__cap">
-            <span class="eyebrow s05-eyebrow">Receipt 1 &middot; Church secretariat office</span>
-            <h2 class="scene-title s05-title" id="s05-reports-title"><span class="s05-title__ink">Let me show you, with receipts.</span></h2>
+            <span class="eyebrow s05-eyebrow">{{beats.s05-reports}} &middot; {{reports.place}}</span>
+            <h2 class="scene-title s05-title" id="s05-reports-title"><span class="s05-title__ink">{{hire.cta}}</span></h2>
         </figcaption>
         <svg class="s05-graph" viewBox="0 0 640 290" role="img" aria-labelledby="s05-graph-desc">
-            <desc id="s05-graph-desc">Hand-drawn graph, Monthly report: it used to take 30 days, now it takes 1 to 2 hours.</desc>
+            <desc id="s05-graph-desc">Hand-drawn graph, Monthly report: it used to take {{reports.before.text}}, now it takes {{reports.after.text}}.</desc>
             <defs>
                 <pattern id="s05-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
                     <line x1="0" y1="0" x2="0" y2="9" class="s05-hatch-line"/>
@@ -26,16 +26,16 @@
                 <clipPath id="s05-write-clip"><rect class="s05-write-rect" x="0" y="0" width="640" height="290"/></clipPath>
                 <clipPath id="s05-name-clip"><rect class="s05-name-rect" x="0" y="0" width="640" height="290"/></clipPath>
             </defs>
-            <text class="s05-hand s05-name" x="40" y="54" clip-path="url(#s05-name-clip)">Monthly report</text>
+            <text class="s05-hand s05-name" x="40" y="54" clip-path="url(#s05-name-clip)">{{reports.label}}</text>
             <path class="s05-ink s05-axes" pathLength="1" d="M70 82 C69 140 72 200 70 252 C220 250 420 254 612 249"/>
             <text class="s05-hand s05-axis-note" x="78" y="276">time it takes &rarr;</text>
             <g clip-path="url(#s05-erase-clip)">
                 <path class="s05-fill" d="M80 142 C200 139 420 145 582 140 C584 160 579 182 583 201 C430 204 230 198 81 202 C78 180 83 160 80 142Z"/>
                 <path class="s05-ink s05-bar" pathLength="1" d="M80 142 C200 139 420 145 582 140 C584 160 579 182 583 201 C430 204 230 198 81 202 C78 180 83 160 80 142"/>
-                <text class="s05-hand s05-label s05-old" x="566" y="184" text-anchor="end">30 days</text>
+                <text class="s05-hand s05-label s05-old" x="566" y="184" text-anchor="end">{{reports.before.text}}</text>
             </g>
             <path class="s05-ink s05-cap" pathLength="1" d="M127 141 C129 160 125 182 128 202"/>
-            <text class="s05-hand s05-label s05-new" x="146" y="184" clip-path="url(#s05-write-clip)">1&ndash;2 hours</text>
+            <text class="s05-hand s05-label s05-new" x="146" y="184" clip-path="url(#s05-write-clip)">{{reports.after.text}}</text>
             <g class="s05-eraser" aria-hidden="true" opacity="0">
                 <g transform="rotate(-24)">
                     <rect x="-20" y="-46" width="40" height="58" rx="7" class="s05-eraser__body"/>
@@ -49,6 +49,6 @@
                 </g>
             </g>
         </svg>
-        <p class="s05-line">A whole team used to type every monthly report by hand: 30 days. I automated it, so one person now finishes in 1&ndash;2 hours.</p>
+        <p class="s05-line">{{reports.line}}</p>
     </figure>
 </div>

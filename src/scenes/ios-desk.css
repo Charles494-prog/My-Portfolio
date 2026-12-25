@@ -247,3 +247,16 @@
     :root[data-device="mobile"] .ios-desk .s11b-kbar { gap: 4px; font-size: 12px; }
     :root[data-device="mobile"] .ios-desk .s11b-kbar > :nth-child(5), :root[data-device="mobile"] .ios-desk .s11b-kbar > :nth-child(6) { display: none; }
 }
+
+:root[data-device="mobile"] .ios-desk__ind { z-index: 7; opacity: 1; background: color-mix(in srgb, var(--ink) 70%, var(--surface-2)); }
+:root[data-device="mobile"] .ios-desk__ind::before { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; bottom: -8px; height: 34px; background: linear-gradient(to bottom, transparent, var(--surface-2) 55%); }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__head::before,
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__composer::before { display: none; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__send { width: 44px; height: 44px; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__mail { font-size: 13px; }
+:root[data-device="mobile"] .ios-desk__ind::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; }
+:root[data-device="mobile"] #s10-built .ios-desk .s10-drive:has(.s10-viewer:not([hidden])) { transform: none !important; }
+:root[data-device="mobile"] .ios-desk.is-dark-app .ios-desk__ind { background: #c9d1dc; }
+:root[data-device="mobile"] .ios-desk.is-dark-app .ios-desk__ind::before { background: linear-gradient(to bottom, transparent, #0e1016 55%); }
+:root[data-device="mobile"] .s12-contact.has-desk .ios-desk .s12-chat { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
+:root[data-device="mobile"] .s12-contact .ios-desk .s12-chat__field { width: 0; flex: 1 1 0; }

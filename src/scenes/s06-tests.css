@@ -206,3 +206,8 @@
 :root[data-device="mobile"] .s06-tests .s06-boot--sheet .s06-done__title { font: 600 20px/1.25 var(--app-font); }
 :root[data-device="mobile"] .s06-tests .s06-boot--sheet .s06-done__sub { font: 400 15px/1.35 var(--app-font); }
 :root[data-device="mobile"] .s06-tests .s06-boot--sheet .s06-log__row { grid-template-columns: 3.4em 1fr; }
+
+.s06-tests .s06-intro { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; width: min(34rem, 100%); display: grid; gap: var(--space-2); padding: var(--space-5) var(--space-4); text-align: center; border: var(--hairline); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow); visibility: hidden; }
+.s06-tests .s06-intro__title { font: 400 clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem)/1.12 var(--serif); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.s06-tests .s06-intro__text { font-size: var(--fs-body); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+:root[data-device="mobile"] .s06-tests .s06-intro { position: fixed; top: 46%; width: calc(100% - 2rem); padding: var(--space-4) var(--space-3); }

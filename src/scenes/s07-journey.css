@@ -107,3 +107,14 @@
 /* Item 93 (mobile): the hint stays on one line at 320. */
 :root[data-device="mobile"] .s07-journey .s07-hint { white-space: nowrap; font-size: 1rem; }
 .s07-journey .s07-fader__track { touch-action: none; } /* finger drags move the fader, not the page */
+
+.s07-replica .replica__plate > canvas { opacity: var(--pc, 1); }
+.s07-replica .replica__plate > .scene-stage { opacity: var(--pd, 1); }
+.s07-journey .s07-bridge { position: absolute; z-index: 1; left: 0; top: 42%; margin: 0; display: grid; gap: var(--space-3); max-width: min(30rem, 100%); }
+.s07-journey .s07-bridge__n { font: 400 var(--fs-display)/.9 var(--serif); color: var(--machine); font-variant-numeric: tabular-nums; }
+.s07-journey .s07-bridge__line { font: 400 clamp(1.25rem, 1rem + 1vw, 1.75rem)/1.3 var(--serif); color: var(--ink); text-wrap: balance; }
+@media (max-width: 767px) {
+    .s07-journey .s07-bridge::before { content: ""; position: absolute; z-index: -1; inset: -2.5rem -100vw -50vh; background: linear-gradient(to bottom, transparent, var(--bg) 2.5rem); }
+}
+
+#s07-journey .scene-stage { overflow: clip; }

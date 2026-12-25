@@ -34,6 +34,8 @@
    the loop note and step buttons at the bottom, the middle band left to the tape. */
 .s09-sdlc.is-tape { position: absolute; inset: 0; max-width: none; display: block; align-content: start; padding: var(--space-5) clamp(1rem, 5vw, 4.5rem) calc(var(--controls-h, 4.5rem) + var(--space-2)); pointer-events: none; }
 .s09-sdlc.is-tape .s09-sdlc__head { max-width: 40rem; }
+@media (min-width: 1000px) { .s09-sdlc.is-tape .s09-sdlc__head { max-width: none; } }
+@media (max-width: 379px) { .s09-sdlc.is-tape { padding-top: 4rem; } }
 .s09-sdlc.is-tape .s09-sdlc__list {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }

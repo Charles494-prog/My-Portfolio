@@ -1,7 +1,6 @@
 // s11-toolkit: Toolkit (Round 4 item 34). The cursor closes the browser, a macOS-like desktop with a Dock shows,
 // the cursor clicks the 3D toolbox in the Dock, MyTools opens: stars fill, Software expands, the cursor hovers the
 // opt-in Tech Stack button. Achievements live in s11b-trophies (terminal).
-// TODO(open-question): star ratings in s11-toolkit.html are placeholders (only Software = 5 is from the storyboard).
 import './s11-toolkit.css';
 import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
 import { PROJECTS, byId, pathTo, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
@@ -119,9 +118,9 @@ export default {
                 return `<li class="s11-proj">${iconOf(n)}<div>${name}<p class="s11-proj__desc">${TYPE_LABEL[n.type] || 'File'}</p><span class="s11-muted">${esc(CONFIDENTIAL_NOTE)}</span></div></li>`;
             }
             const link = n.children?.find((c) => c.href);
-            const tail = link ? `<a class="s11-link" href="${esc(link.href)}" target="_blank" rel="noopener">Open ${esc(link.meta.replace(/^Opens /, ''))}</a>`
+            const tail = link ? `<a class="s11-link" href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.action || link.meta.replace(/^Opens /, 'Open '))}</a>`
                 : n.confidential ? `<span class="s11-muted">${esc(CONFIDENTIAL_NOTE)}${n.context ? ` ${esc(n.context)}` : ''}</span>`
-                : '<span class="s11-muted">Public link coming soon.</span>';
+                : '<span class="s11-muted">Download link coming soon.</span>';
             return `<li class="s11-proj">${iconOf(n)}<div>${name}<p class="s11-proj__desc">${esc(n.desc)}</p>${tail}</div></li>`;
         };
         const showFiles = (id) => {

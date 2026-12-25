@@ -37,7 +37,7 @@ function infoHTML(id) {
     const i = infoOf(id);
     const tail = i.locked
         ? `<p class="s10-note">${LOCK.replace('pj-lock', 's10-badge')}<span>${esc(CONFIDENTIAL_NOTE)}</span></p>${i.context ? `<p class="s10-muted">${esc(i.context)}</p>` : ''}`
-        : i.launcher ? `<p>Open <strong>${esc(i.launcher)}</strong> to visit the project.</p>` : '<p class="s10-muted">Public link coming soon.</p>';
+        : i.launcher ? `<p>Open <strong>${esc(i.launcher)}</strong> to visit the project.</p>` : '<p class="s10-muted">Download link coming soon.</p>';
     return `<p class="s10-viewer__title">${esc(i.title)}</p><p>${esc(i.desc)}</p>${tail}`;
 }
 

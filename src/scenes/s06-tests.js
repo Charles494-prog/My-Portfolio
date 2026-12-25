@@ -13,7 +13,7 @@ import { statusBar } from '../shell/ios.js';
 // Item 95 (mobile only): the code background is a mobile code editor app; the wizard is an iOS progress sheet.
 const IDE_TOP = `<div class="s06-app__status">${statusBar('9:41')}</div>
 <div class="s06-app__nav"><span class="s06-app__back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Files</span>
-<span class="s06-app__title">SmartSchool</span>
+<span class="s06-app__title">E-Skwela</span>
 <span class="s06-app__run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></div>`;
 
 const COLS = 25;
@@ -21,9 +21,21 @@ const ROWS = 20;
 const N = COLS * ROWS; // 500
 const STEP = .5;       // tile pitch in world units
 
+export function wallPlace(ctx) {
+    const phone = ctx.device === 'mobile';
+    const visH = 2 * 16 * Math.tan((40 / 2) * Math.PI / 180);
+    const visW = visH * (innerWidth / Math.max(1, innerHeight));
+    return {
+        x: ctx.isMobile ? 0 : 3.6,
+        y: phone ? visH * .235 : (ctx.isMobile ? 2.6 : 0),
+        s: phone ? Math.min(.36, (visW * .78) / (COLS * STEP)) : (ctx.isMobile ? .5 : .78),
+    };
+}
+export const WALL = { COLS, ROWS, N, STEP };
+
 export default {
     id: 's06-tests',
-    title: 'Proof B: 500 tests',
+    title: 'Receipt 2: 500 tests',
     continuesFrom: true, // Round 5 item 40: begins on Part 5's end frame, which sinks into the test machine
     camera: {
         home: { position: [0, 0, 16], target: [0, 0, 0], fov: 40 },
@@ -39,11 +51,8 @@ export default {
         const wall = new THREE.Group();
         // Item 93 (mobile device): fit the wall inside the band between the top toggles and the copy, portrait-wide.
         const phone = ctx.device === 'mobile';
-        const visH = 2 * 16 * Math.tan((40 / 2) * Math.PI / 180);
-        const visW = visH * (innerWidth / Math.max(1, innerHeight));
-        const wallS = phone ? Math.min(.36, (visW * .78) / (COLS * STEP)) : (isMobile ? .5 : .78);
-        const wallY = phone ? visH * .235 : (isMobile ? 2.6 : 0);
-        wall.position.set(isMobile ? 0 : 3.6, wallY, 0);
+        const { x: wallX, y: wallY, s: wallS } = wallPlace(ctx);
+        wall.position.set(wallX, wallY, 0);
         wall.scale.setScalar(wallS);
         scene.add(wall);
 
@@ -163,7 +172,8 @@ export default {
         };
 
         // Pre-roll state (progress 0).
-        gsap.set(boot, { autoAlpha: 1 });
+        const intro = $('.s06-intro');
+        gsap.set([boot, intro], { autoAlpha: 0 });
         boot.classList.remove('is-done');
         gsap.set(rows, { autoAlpha: 0 });
         showFixed();
@@ -225,11 +235,15 @@ export default {
         // Beat 0 (Round 13 item 75): a plain slide. Part 5's end frame slides off to the left while the code
         // background and the setup wizard slide in from the right.
         const MORPH = DUR.camera;
-        tl.shiftChildren(MORPH, true);
+        const READ = 3.4;
+        tl.shiftChildren(MORPH + READ + .55, true);
         tl.fromTo(rep.plate, { xPercent: 0 }, { xPercent: -100, duration: MORPH, ease: MOVE, ...F }, 0)
             .set(rep.wrap, { autoAlpha: 0 }, MORPH)
             .fromTo(codeEl, { autoAlpha: 1, xPercent: 100 }, { xPercent: 0, duration: MORPH, ease: MOVE, ...F }, 0)
-            .fromTo(boot, { autoAlpha: 1, xPercent: 100, scale: 1 }, { xPercent: 0, duration: MORPH, ease: SPRING_SOFT, ...F }, .06);
+            .set(boot, { autoAlpha: 0 }, 0)
+            .fromTo(intro, { autoAlpha: 0, y: 24, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, ...F }, MORPH * .6)
+            .fromTo(intro, { autoAlpha: 1, y: 0, scale: 1 }, { autoAlpha: 0, y: -18, scale: .98, duration: DUR.fast, ease: EXIT, ...F }, MORPH + READ)
+            .fromTo(boot, phone ? { autoAlpha: 1, yPercent: 110, scale: 1 } : { autoAlpha: 0, y: 30, scale: .9 }, { autoAlpha: 1, y: 0, yPercent: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, MORPH + READ + .1);
 
         // Beat 5: the closing line lands.
         tl.fromTo(line, { autoAlpha: 0, y: 14, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING, ...F }, '+=0') // after everything else (the '>' anchor pointed at an early tween)

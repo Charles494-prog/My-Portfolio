@@ -11,6 +11,8 @@
 // End state: notification read, chat open, all actions visible.
 import './s12-contact.css';
 import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
+import { person, contact } from '../data/portfolio.js';
+import { openResume } from '../shell/resume-viewer.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 export default {
@@ -36,6 +38,20 @@ export default {
             thread.insertAdjacentHTML('beforeend', `<div class="s12-chat__row s12-chat__msg" data-action="links">${mini}${linksBubbleHTML()}</div>`);
         }
         const unbindPopup = bindContactPopup(thread);
+        const form = q('.s12-chat__composer');
+        const field = q('.s12-chat__field');
+        const mailNote = q('.s12-chat__mail');
+        const onSend = (e) => {
+            e.preventDefault();
+            const text = field.value.trim();
+            form.classList.toggle('is-empty', !text);
+            if (!text) { mailNote.textContent = 'Write a message first.'; field.focus(); return; }
+            mailNote.innerHTML = `Opening your email app. Nothing is sent until you press send there. No email app? Write to <a href="mailto:${contact.email}">${contact.email}</a>.`;
+            const a = document.createElement('a');
+            a.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Message for ${person.first}, from your portfolio`)}&body=${encodeURIComponent(text)}`;
+            a.click();
+        };
+        form.addEventListener('submit', onSend);
         const msgs = [...stage.querySelectorAll('.s12-chat__msg')];
 
         // Desktop backdrop: clone s11b's finished desk, keep terminal + Dock + menu bar, drop its MyTools and banner.
@@ -54,7 +70,31 @@ export default {
             if (ctx.device === 'mobile') desk.classList.add('is-dark-app'); // item 95: terminal app is up, light status bar
             const deskTerm = desk.querySelector('.s11b-term');
             deskTerm?.classList.add('s12-desk-term');
-            [deskTerm, desk.querySelector('.mac-menubar'), desk.querySelector('.mac-dock')].forEach((el) => {
+            const dock = desk.querySelector('.mac-dock');
+            dock.removeAttribute('aria-hidden');
+            dock.setAttribute('aria-label', 'Dock');
+            const apps = [
+                ['files', 'Files: my projects', () => { location.hash = 's10-built'; }],
+                ['chat', 'Messages: write to me', () => field.focus()],
+                ['notes', 'Notes: my resume', (b) => openResume(b)],
+                ['term', 'Terminal: trophy case', () => { location.hash = 's11b-trophies'; }],
+                ['tools', 'MyTools: my toolkit', () => { location.hash = 's11-toolkit'; }],
+            ];
+            apps.forEach(([key, label, run]) => {
+                const old = dock.querySelector(`.mac-app--${key}`);
+                const li = document.createElement('li');
+                li.dataset.visitor = '';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = old.className;
+                btn.setAttribute('aria-label', label);
+                btn.append(old.querySelector('svg'));
+                btn.insertAdjacentHTML('beforeend', `<span class="mac-tip">${label.split(':')[0]}</span>`);
+                btn.addEventListener('click', () => run(btn));
+                li.append(btn);
+                old.replaceWith(li);
+            });
+            [deskTerm, desk.querySelector('.mac-menubar')].forEach((el) => {
                 if (!el) return;
                 el.setAttribute('aria-hidden', 'true');
                 el.inert = true;
@@ -70,6 +110,8 @@ export default {
         const revealed = [chat, ...msgs];
 
         const setOpen = (on) => {
+            const dock = wrap.querySelector('.mac-dock');
+            if (dock) dock.inert = !on;
             wrap.classList.toggle('is-open', on);
             if (ctx.device === 'mobile') wrap.querySelector('.ios-desk')?.classList.toggle('is-dark-app', !on);
             note.setAttribute('aria-expanded', String(on));
@@ -139,6 +181,7 @@ export default {
             static() { setOpen(true); clearInline(); },
             dispose() {
                 note.removeEventListener('click', onNote);
+                form.removeEventListener('submit', onSend);
                 unbindPopup();
                 clearInline();
                 setOpen(true);

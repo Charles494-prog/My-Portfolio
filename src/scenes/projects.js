@@ -4,7 +4,7 @@
 // `nested: true` = a real folder of several systems (opens like a folder in both windows).
 // `confidential: true` = no link, no download; the polite note is shown instead.
 
-export const CONFIDENTIAL_NOTE = "This project is confidential, so I can't share the code or a live link. Thank you for understanding.";
+export const CONFIDENTIAL_NOTE = "This project is confidential, so I can’t share the code or a live link. Thank you for understanding.";
 
 const readme = (id) => ({ id: `${id}-readme`, name: 'README.txt', type: 'txt', readme: id });
 const locked = (id, name, type = 'exe') => ({ id, name, type, confidential: true });
@@ -12,9 +12,9 @@ const host = (href) => href.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 function project(p) {
     const files = [readme(p.id)];
-    if (p.href) files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', href: p.href, meta: `Opens ${host(p.href)}` });
+    if (p.href) files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', href: p.href, action: p.action, source: p.source, meta: p.action || `Opens ${host(p.href)}` });
     else if (p.confidential) files.push(locked(`${p.id}-file`, p.file, p.fileType));
-    else files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', meta: 'No public link yet', nolink: true });
+    else files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', meta: 'Download link coming soon', nolink: true });
     return { ...p, children: p.children ? [readme(p.id), ...p.children] : files };
 }
 
@@ -27,23 +27,23 @@ export const PROJECTS = [
         desc: 'Capstone: patient records, scheduling and inventory with restock alerts and 2FA.',
         context: 'Built for SmileSpace, who now hold all the rights to it.' }),
     project({ id: 'records', name: 'Records & Reporting Platform', confidential: true, nested: true,
-        desc: 'In-house systems built for a company that hired me: LTSVSS (web, desktop and mobile) and LSPDMS (web and spreadsheet).',
-        context: 'Built for and owned by the company that hired me.',
+        desc: 'In-house records and reporting systems for a nonprofit organization I volunteer for: web, desktop, mobile and spreadsheet.',
+        context: 'Built as a volunteer. The organization owns it.',
         children: [
-            locked('ltsvss-web', 'LTSVSS Web', 'web'),
-            locked('ltsvss-exe', 'LTSVSS Desktop.exe', 'exe'),
-            locked('ltsvss-sh', 'LTSVSS Desktop.sh', 'sh'),
-            locked('ltsvss-apk', 'LTSVSS Mobile.apk', 'apk'),
-            locked('lspdms-web', 'LSPDMS Web', 'web'),
-            locked('lspdms-xlsx', 'LSPDMS.xlsx', 'xlsx'),
+            locked('records-web', 'Records Web', 'web'),
+            locked('records-exe', 'Records Desktop.exe', 'exe'),
+            locked('records-sh', 'Records Desktop.sh', 'sh'),
+            locked('records-apk', 'Records Mobile.apk', 'apk'),
+            locked('reports-web', 'Reports Web', 'web'),
+            locked('reports-xlsx', 'Reports.xlsx', 'xlsx'),
         ] }),
     project({ id: 'events', name: 'Event systems', confidential: true, nested: true,
-        desc: 'Systems for events: online RSVP, reservations and a main hall attendance portal.',
+        desc: 'Systems for events: online RSVP, reservations and a venue attendance portal.',
         context: 'Proprietary: bought by a private company.',
         children: [
             locked('rsvp', 'Online RSVP System', 'web'),
             locked('reserve', 'Reservation System', 'web'),
-            locked('mainhall', 'Main Hall Attendance Portal', 'web'),
+            locked('venue', 'Venue Attendance Portal', 'web'),
         ] }),
     project({ id: 'loan', name: 'Loan Management System', file: 'LoanManagement.exe', confidential: true,
         desc: 'Loan records, schedules and payments in one system.',
@@ -62,10 +62,13 @@ export const PROJECTS = [
         desc: 'An abandoned Flash game made playable again, offline and single-player.' }),
     project({ id: 'soundboard', name: 'SoundBoard', file: 'GitHub repository', fileType: 'repo',
         href: 'https://github.com/Charles494-prog/SoundBoard',
-        desc: 'A soundboard app for playing sound clips at the press of a button.' }),
-    project({ id: 'bluff', name: 'Celebrity Bluff PowerPoint Game', file: 'CelebrityBluff.pptx', fileType: 'pptx', confidential: true,
-        desc: 'A playable celebrity game show built entirely in PowerPoint.',
-        context: 'The game is copyrighted, so there is no public link.' }),
+        desc: 'A free soundboard for Windows and Ubuntu: add an MP3, get a button, play it with a click or a hotkey. No payment, no freemium.' }),
+    project({ id: 'stride', name: 'Stride', file: 'GitHub repository', fileType: 'repo',
+        href: 'https://github.com/Charles494-prog/Stride-App',
+        desc: 'An Android music player that looks and works like Spotify but is completely offline, made for gym goers and cardio. Your own songs keep playing with the screen off.' }),
+    project({ id: 'bluff', name: 'Celebrity Bluff PowerPoint Game', file: 'Celebrity Bluff', fileType: 'pptx',
+        href: 'https://drive.google.com/drive/folders/1QUCfjQ6FZ_8ziCTF3bZgD3Q-8Ez4R9-k?usp=sharing', action: 'Get the game (Google Drive)', source: 'Google Drive',
+        desc: 'An open-source study game for students, played like a TV game show. Works only on Windows with Microsoft PowerPoint.' }),
 ];
 
 const index = new Map();

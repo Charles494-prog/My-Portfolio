@@ -2,71 +2,19 @@
      (WebGL, canvas-texture frames). This list is the accessible copy and the flat static / reduced-motion layout. -->
 <div class="s09-sdlc">
     <header class="s09-sdlc__head">
-        <span class="eyebrow scene-index">How I work</span>
-        <h2 class="scene-title" id="s09-sdlc-title">My SDLC is a loop, not a line.</h2>
+        <span class="eyebrow scene-index">{{chapters.4.name}}</span>
+        <h2 class="scene-title" id="s09-sdlc-title">{{sdlc.title}}</h2>
     </header>
     <ol class="s09-sdlc__list">
-        <li class="s09-sdlc__stage">
-            <span class="s09-sdlc__num" aria-hidden="true">01</span>
-            <div class="s09-sdlc__body">
-                <p class="s09-sdlc__kicker eyebrow">Step 01 &middot; I listen</p>
-                <h3 class="s09-sdlc__heading">Listen and gather requirements</h3>
-                <p class="s09-sdlc__outcome">Clear requirements and the real rules behind them.</p>
-            </div>
-        </li>
-        <li class="s09-sdlc__stage">
-            <span class="s09-sdlc__num" aria-hidden="true">02</span>
-            <div class="s09-sdlc__body">
-                <p class="s09-sdlc__kicker eyebrow">Step 02 &middot; I plan</p>
-                <h3 class="s09-sdlc__heading">Plan the route</h3>
-                <p class="s09-sdlc__outcome">A prioritized plan with small, deliverable steps.</p>
-            </div>
-        </li>
-        <li class="s09-sdlc__stage">
-            <span class="s09-sdlc__num" aria-hidden="true">03</span>
-            <div class="s09-sdlc__body">
-                <p class="s09-sdlc__kicker eyebrow">Step 03 &middot; I design</p>
-                <h3 class="s09-sdlc__heading">Design the data, screens and security</h3>
-                <p class="s09-sdlc__outcome">A data model, screen layouts and access rules.</p>
-            </div>
-        </li>
-        <li class="s09-sdlc__stage">
-            <span class="s09-sdlc__num" aria-hidden="true">04</span>
-            <div class="s09-sdlc__body">
-                <p class="s09-sdlc__kicker eyebrow">Step 04 &middot; I build</p>
-                <h3 class="s09-sdlc__heading">Build backend and frontend, with tests alongside</h3>
-                <p class="s09-sdlc__outcome">Working screens on a backend already protected by tests.</p>
-            </div>
-        </li>
-        <li class="s09-sdlc__stage">
-            <span class="s09-sdlc__num" aria-hidden="true">05</span>
-            <div class="s09-sdlc__body">
-                <p class="s09-sdlc__kicker eyebrow">Step 05 &middot; I test</p>
-                <h3 class="s09-sdlc__heading">Test everything, together</h3>
-                <p class="s09-sdlc__outcome">About 500 automated tests and a real-browser run: proof, not a feeling.</p>
-            </div>
-        </li>
-        <li class="s09-sdlc__stage">
-            <span class="s09-sdlc__num" aria-hidden="true">06</span>
-            <div class="s09-sdlc__body">
-                <p class="s09-sdlc__kicker eyebrow">Step 06 &middot; I launch</p>
-                <h3 class="s09-sdlc__heading">Deploy safely, then listen again</h3>
-                <p class="s09-sdlc__outcome">A live system, no data lost, and feedback that becomes the next requirements.</p>
-            </div>
-        </li>
+        {{render:sdlc}}
     </ol>
     <div class="s09-sdlc__foot">
     <p class="s09-sdlc__loop">
         <svg class="s09-sdlc__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
-        <span><b>Then 06 feeds 01,</b> and the cycle starts again, a little wiser each time.</span>
+        <span><b>Then 06 feeds 01,</b> {{sdlc.loop}}</span>
     </p>
     <nav class="s09-sdlc__steps" aria-label="SDLC steps" data-visitor>
-        <button type="button" class="s09-sdlc__node" data-stage="0" aria-label="Show step 01, I listen">01</button>
-        <button type="button" class="s09-sdlc__node" data-stage="1" aria-label="Show step 02, I plan">02</button>
-        <button type="button" class="s09-sdlc__node" data-stage="2" aria-label="Show step 03, I design">03</button>
-        <button type="button" class="s09-sdlc__node" data-stage="3" aria-label="Show step 04, I build">04</button>
-        <button type="button" class="s09-sdlc__node" data-stage="4" aria-label="Show step 05, I test">05</button>
-        <button type="button" class="s09-sdlc__node" data-stage="5" aria-label="Show step 06, I launch">06</button>
+        {{render:sdlcNodes}}
     </nav>
     </div>
 </div>

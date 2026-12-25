@@ -34,7 +34,7 @@ export default {
         const frameGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(2, 1.5));
         const frameMat = new THREE.LineBasicMaterial({ color: theme.colors.machine, transparent: true, opacity: .35 });
         const strips = [];
-        const xs = isMobile ? [-3.2, 3.2] : [-9, 9];
+        const xs = isMobile ? [-3.75, 3.75] : [-9, 9];
         for (let s = 0; s < 2; s++) {
             const g = new THREE.Group();
             g.position.set(xs[s], 0, -3);
@@ -95,8 +95,8 @@ export default {
             gsap.set(fin, { autoAlpha: 0 });
         }
 
-        tl.fromTo(curtain, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1, ease: SPRING_SOFT })
-            .fromTo(head, { autoAlpha: 0, y: 16, scale: .96, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, '-=.5')
+        gsap.set(curtain, { autoAlpha: 0 });
+        tl.fromTo(head, { autoAlpha: 0, y: 16, scale: .96, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, .5)
             .fromTo(film, { p: 0 }, { p: 1, duration: 1, ease: 'none', onUpdate: placeFilm }, 0)
             .add(director.to({ position: [0, 0, 13], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), 0);
 
@@ -149,17 +149,18 @@ export default {
         // Beat 0 (Round 5 item 40): Part 7's end frame (the lit stage) is on screen at progress 0. It shrinks into
         // a single film frame and rolls up and away over the dark curtain, and the credits begin.
         const rep = createReplica(ctx, 's08-replica');
-        const MORPH = 1.2;
+        const MORPH = .45;
         tl.shiftChildren(MORPH, true);
-        tl.fromTo(rep.plate, { scale: 1, yPercent: 0, rotationX: 0 }, { scale: .4, rotationX: -10, duration: .55, ease: MOVE }, 0)
-            .fromTo(rep.plate, { yPercent: 0, rotationX: -10 }, { yPercent: -190, rotationX: -18, duration: .65, ease: MOVE }, .55)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ease: EXIT }, MORPH - .3);
+        tl.fromTo(rep.plate, { scale: 1, yPercent: 0, borderRadius: 0 }, { scale: .4, yPercent: -6, borderRadius: 18, duration: .7, ease: MOVE }, 0)
+            .fromTo(rep.plate, { yPercent: -6 }, { yPercent: -125, duration: 1.1, ease: 'power1.in' }, .7)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }, 1.81);
 
         // Layout-dependent values (roll offsets) must be re-measured when the viewport changes.
-        let rt = 0;
+        let rt = 0, settled = false;
+        const fitRoll = () => { if (!isStatic) gsap.set(roll, { y: 0, scale: fit() }); };
         const onResize = () => {
             clearTimeout(rt);
-            rt = setTimeout(() => { const p = tl.progress(); tl.invalidate(); tl.progress(p); }, 150);
+            rt = setTimeout(() => { if (settled) { fitRoll(); return; } const p = tl.progress(); tl.invalidate(); tl.progress(p); }, 150);
         };
         window.addEventListener('resize', onResize);
 
@@ -167,11 +168,14 @@ export default {
 
         return {
             timeline: tl,
-            onEnter({ from }) { rep.build(from); },
+            onEnter({ from }) { rep.build(from); if (settled) fitRoll(); },
             static() {
                 gsap.set(rep.wrap, { autoAlpha: 0 });
                 // Plain flow: nothing clipped, nothing scaled, film black gone.
                 clearInline();
+                settled = true;
+                fitRoll();
+                document.fonts?.ready.then(() => { if (settled) fitRoll(); });
             },
             dispose() {
                 window.removeEventListener('resize', onResize);

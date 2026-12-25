@@ -63,7 +63,7 @@
 #s10-built .s10-hint { margin: 0; font: 400 var(--fs-small)/1.2 var(--sans); color: var(--muted); }
 
 #s10-built .s10-view { position: relative; min-width: 0; }
-#s10-built .s10-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--space-3); }
+#s10-built .s10-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: var(--space-3); }
 #s10-built .s10-folder, #s10-built .s10-file { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); font: 500 var(--fs-small)/1.3 var(--sans); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; transition: background-color .2s var(--ease-spring), border-color .2s var(--ease-spring), transform .2s var(--ease-spring); }
 #s10-built .s10-folder:hover, #s10-built .s10-file:hover { background: var(--surface-2); border-color: var(--machine); }
 #s10-built .s10-folder:active, #s10-built .s10-file:active { transform: scale(.98); }
@@ -73,10 +73,10 @@
 #s10-built .s10-ficon--txt { color: var(--ink-2); }
 #s10-built .s10-ficon--exe { color: var(--good); }
 #s10-built .s10-file { flex-wrap: wrap; row-gap: 0; }
-#s10-built .s10-fname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* Drive-style: one line, ellipsis, fixed tile size */
-#s10-built .s10-folder, #s10-built .s10-file { height: 56px; min-height: 56px; }
-#s10-built .s10-fmeta { flex-basis: 100%; padding-left: calc(1.75rem + var(--space-3)); font-weight: 400; color: var(--muted); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#s10-built .s10-file { height: 64px; min-height: 64px; align-content: center; row-gap: 0; }
+#s10-built .s10-fname { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+#s10-built .s10-folder, #s10-built .s10-file { height: 100%; min-height: 56px; }
+#s10-built .s10-fmeta { flex-basis: 100%; padding-left: calc(1.75rem + var(--space-3)); font-weight: 400; color: var(--muted); min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+#s10-built .s10-file { height: 100%; min-height: 64px; align-content: center; row-gap: 0; }
 #s10-built .s10-badge { width: 1rem; height: 1rem; color: var(--muted); }
 #s10-built .s10-exe[data-nolink] { cursor: not-allowed; }
 #s10-built .s10-exe[data-nolink] .s10-ficon--exe { color: var(--muted); }

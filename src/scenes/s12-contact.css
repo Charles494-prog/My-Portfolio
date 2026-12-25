@@ -10,7 +10,7 @@
 
 /* Desktop mode (JS): the chat opens over Part 12's desktop and terminal */
 .s12-contact.has-desk { max-width: 80rem; height: 100%; min-height: 0; display: grid; align-content: stretch; justify-items: stretch; }
-.s12-contact.has-desk .s12-desk-term, .s12-contact.has-desk .mac-menubar, .s12-contact.has-desk .mac-dock { pointer-events: none; }
+.s12-contact.has-desk .s12-desk-term, .s12-contact.has-desk .mac-menubar { pointer-events: none; }
 .s12-contact.has-desk .s12-chat {
     z-index: 6; justify-self: center; align-self: center; width: min(100%, 30rem); max-height: 100%; min-height: 0;
 }
@@ -55,6 +55,10 @@
 .s12-contact .s12-chat__file-name { font-weight: 600; }
 .s12-contact .s12-chat__file-size { font-size: .78rem; color: var(--muted); }
 
+.s12-contact .s12-chat__down { display: grid; place-items: center; align-self: center; width: 44px; height: 44px; flex: none; border-radius: 50%; color: var(--ink-2); transition: background .2s var(--ease-spring); }
+.s12-contact .s12-chat__down:hover { background: var(--surface-2); color: var(--ink); }
+.s12-contact .s12-chat__down:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
 /* Item 60: links & contact bubble (styles in contact-links.css); hover matches the other bubbles. */
 .s12-contact .cl-links:hover { background: var(--line); }
 
@@ -67,7 +71,7 @@
     .s12-contact .s12-chat__thread { padding: .75rem; }
 }
 @media (max-height: 700px) {
-    .s12-contact .s12-chat__composer, .s12-contact .s12-chat__stamp { display: none; }
+    .s12-contact .s12-chat__stamp { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .s12-contact .s12-note, .s12-contact .s12-desk-term, .s12-contact a.s12-chat__bubble { transition: none; }
@@ -77,3 +81,17 @@
 /* Item 93 mobile: no visible scrollbar in the thread. */
 :root[data-device="mobile"] .s12-contact .s12-chat__thread { scrollbar-width: none; padding: .75rem; grid-template-columns: minmax(0, 1fr); }
 :root[data-device="mobile"] .s12-contact .s12-chat__thread::-webkit-scrollbar { display: none; }
+
+.s12-contact .s12-chat__composer { flex-wrap: wrap; }
+.s12-contact .s12-chat__field { min-width: 0; min-height: 44px; border: 1px solid transparent; color: var(--ink); font-family: inherit; line-height: 1.3; outline: none; transition: border-color .2s var(--ease-spring); }
+.s12-contact .s12-chat__field::placeholder { color: var(--muted); opacity: 1; }
+.s12-contact .s12-chat__field:focus-visible { border-color: var(--machine); box-shadow: 0 0 0 3px var(--ring); }
+.s12-contact .is-empty .s12-chat__field { border-color: var(--bad); }
+.s12-contact .s12-chat__send { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: background .2s var(--ease-spring), transform .2s var(--ease-spring-pop); }
+.s12-contact .s12-chat__send:hover { background: var(--surface-2); }
+.s12-contact .s12-chat__send:active { transform: scale(.94); }
+.s12-contact .s12-chat__send:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.s12-contact .s12-chat__mail { flex-basis: 100%; padding: 0 .9rem; font-size: .75rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.s12-contact .is-empty .s12-chat__mail { color: var(--bad); }
+.s12-contact .s12-chat__mail a { color: var(--machine); }
+.s12-contact .mac-dock button { font: inherit; }

@@ -19,7 +19,7 @@ const BAR_X0 = 80, BAR_X1 = 590, SHORT = 128, NEW_X0 = 146, NEW_X1 = 330, NAME_X
 
 export default {
     id: 's05-reports',
-    title: 'Proof A: 30 days to 1-2 hours',
+    title: 'Receipt 1: 30 days to 1-2 hours',
     continuesFrom: true,
     camera: {
         home: { position: [0, 0, 12], target: [0, 0, 0], fov: 40 },
@@ -51,10 +51,12 @@ export default {
         root.appendChild(ghost);
         const fill = (from) => {
             ghost.replaceChildren();
-            const r = from?.rectOf('.s04-hire');
-            const c = r && from.clone('.s04-hire');
+            const c = from?.clone('.s04-hire');
             if (!c) return;
+            const vars = getComputedStyle(from.section);
+            ['--app-top', '--app-font'].forEach((k) => c.style.setProperty(k, vars.getPropertyValue(k)));
             const base = root.getBoundingClientRect();
+            const r = from.section.getBoundingClientRect();
             Object.assign(c.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px`, maxWidth: 'none' });
             ghost.appendChild(c);
         };

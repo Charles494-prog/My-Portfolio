@@ -76,7 +76,6 @@
 
     /* ---------- Chapter 2: story animations ---------- */
     const animations = {
-        // 30+ days counting down to 1–2 hours
         async time(card, run) {
             const num = $('[data-time-num]', card);
             const unit = $('[data-time-unit]', card);
@@ -84,7 +83,7 @@
             const before = $('[data-time-before]', card);
             const after = $('[data-time-after]', card);
             box.classList.remove('done');
-            num.textContent = '30+'; unit.textContent = 'days';
+            num.textContent = '30'; unit.textContent = 'days';
             before.style.width = '0'; after.style.width = '0';
             if (still.matches) {
                 before.style.width = '100%'; after.style.width = '1.5%';
@@ -375,7 +374,7 @@
                 [['$report', 'v'], [' = ', ''], ['Report', 'f'], ['::', ''], ['forMonth', 'f'], ['(', ''], ['$month', 'v'], [');', '']],
                 [['$report', 'v'], ['->', ''], ['members', 'f'], ['()->', ''], ['eligible', 'f'], ['();', '']],
                 [['return ', 'k'], ['$report', 'v'], ['->', ''], ['export', 'f'], ['(', ''], ["'docx'", 's'], [');', '']],
-                [['// 30+ days → 1–2 hours', 'c']],
+                [['// 30 days → 1–2 hours', 'c']],
             ];
             const total = lines.reduce((n, l) => n + l.reduce((m, [t]) => m + t.length, 0) + 1, 0);
             const render = (count) => {

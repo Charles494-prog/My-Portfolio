@@ -186,7 +186,9 @@
 /* 320px phones: grid children may shrink below their min-content width (no sideways overflow). */
 :root[data-device="mobile"] #s02-profile .scene-stage > *,
 :root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile,
-:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile > * { min-width: 0; max-width: 100%; }
+:root[data-device="mobile"] #s04-hire .s04-ghost .s02-profile,
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile > *,
+:root[data-device="mobile"] #s04-hire .s04-ghost .s02-profile > * { min-width: 0; max-width: 100%; }
 :root[data-device="mobile"] .s02-profile .s02-post { padding-inline: var(--space-3); }
 :root[data-device="mobile"] .s02-profile .s02-post__bar > * { min-width: 0; }
 :root[data-device="mobile"] .s02-profile .s02-act { padding: 0 .25rem; gap: .35rem; }
@@ -195,7 +197,8 @@
    indicator at the bottom (fixed to the phone canvas between the top toggles and the 64px bottom bar), the profile
    and posts edge to edge in between. Desktop never shows .s02-ios. */
 .s02-ios { display: none; }
-:root[data-device="mobile"] :is(#s02-profile, #s03-belief) {
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief),
+:root[data-device="mobile"] #s04-hire .s04-ghost {
     --fb-top: calc(max(12px, env(safe-area-inset-top)) + 44px);
     --fb-head: 68px;
     --fb-tabs: 62px;
@@ -228,7 +231,8 @@
 
 /* The profile: full-bleed cover, avatar overlapping its lower-left, bold system-font name, pill tabs; posts edge
    to edge on a grey feed, separated by 8px gaps (no cards, no radius, no shadows). */
-:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile { font-family: var(--fb-font); gap: 8px; max-width: none; align-content: start; background: var(--fb-gap); }
+:root[data-device="mobile"] :is(#s02-profile, #s03-belief) .s02-profile,
+:root[data-device="mobile"] #s04-hire .s04-ghost .s02-profile { font-family: var(--fb-font); gap: 8px; max-width: none; align-content: start; background: var(--fb-gap); }
 :root[data-device="mobile"] .s02-profile .s02-card { background: var(--surface-solid); border-bottom: 0; padding-bottom: 12px; }
 :root[data-device="mobile"] .s02-profile .s02-cover { height: 132px; border-radius: 0; }
 :root[data-device="mobile"] .s02-profile .s02-id { grid-template-columns: 1fr; gap: 6px; padding: 0 16px; }

@@ -2,21 +2,23 @@
 // Fill FACEBOOK_URL to show the Facebook item; empty hides it.
 import './contact-links.css';
 import { BEZIER } from '../shell/motion.js';
+import { person, contact } from '../data/portfolio.js';
+import '../shell/resume-viewer.js';
 
-export const NAME = 'Charles Andrei Galvan';
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/charles-andrei';
-export const GITHUB_URL = 'https://github.com/Charles494-prog';
-export const FACEBOOK_URL = 'https://www.facebook.com/charles.andrei.galvan.2024';
-export const PHONE_DISPLAY = '+63 927 617 9017';
-export const PHONE_E164 = '+639276179017';
+export const NAME = person.name;
+export const LINKEDIN_URL = contact.linkedin;
+export const GITHUB_URL = contact.github;
+export const FACEBOOK_URL = contact.facebook;
+export const PHONE_DISPLAY = contact.phoneDisplay;
+export const PHONE_E164 = contact.phoneE164;
 export const TEL_URL = `tel:${PHONE_E164}`;
-export const WHATSAPP_URL = 'https://wa.me/639276179017';
-export const VIBER_URL = 'viber://chat?number=%2B639276179017';
-export const EMAIL = 'formalcharlesandreigalvan@gmail.com';
+export const WHATSAPP_URL = contact.whatsapp;
+export const VIBER_URL = contact.viber;
+export const EMAIL = contact.email;
 export const GMAIL_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}&su=${encodeURIComponent("Let's talk")}`;
-export const RESUME_URL = '/resume.pdf';
-export const RESUME_NAME = 'Charles-Andrei-Galvan-resume.pdf';
-export const AVATAR = '/img/charles.jpg';
+export const RESUME_URL = contact.resume;
+export const RESUME_NAME = contact.resumeName;
+export const AVATAR = person.photo;
 
 const ICONS = {
     linkedin: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13M7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0"/></svg>',
@@ -28,6 +30,7 @@ const ICONS = {
     copy: '<svg class="cl-ico-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
     check: '<svg class="cl-ico-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     file: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>',
+    download: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>',
     close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     viber: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c5 0 8.5 2 8.5 8.5S17 19.5 12 19.5c-.8 0-1.6-.05-2.3-.15L6.5 22v-3.6C4.3 17.2 3.5 15 3.5 11 3.5 4.5 7 2.5 12 2.5z"/><path d="M9.2 7.4c.3-.3.8-.3 1 .1l.7 1.3c.2.3.1.7-.2.9l-.4.3c.4 1.1 1.3 2 2.4 2.5l.3-.4c.2-.3.6-.4.9-.2l1.3.7c.4.2.4.7.1 1l-.6.6c-.5.5-1.3.6-2 .3a8 8 0 0 1-4-4c-.3-.7-.2-1.5.3-2z" fill="currentColor" stroke="none"/><path d="M13 6.5a4 4 0 0 1 3.5 3.5M13 4.8a5.7 5.7 0 0 1 5.2 5.2"/></svg>',
@@ -106,8 +109,9 @@ function popupHTML() {
         + '</div></section>'
         + `<section class="cl-group" aria-label="Profiles"><h3 class="cl-group__label">Profiles</h3>${socials}</section>`
         + '<section class="cl-group" aria-label="Resume">'
-        + `<a class="cl-row cl-row--file" href="${RESUME_URL}" download="${RESUME_NAME}" data-visitor><span class="cl-row__ico">${ICONS.file}</span>`
-        + '<span class="cl-row__text"><span class="cl-row__title">resume.pdf</span><span class="cl-row__sub">PDF &middot; 120 KB &middot; Download</span></span></a>'
+        + `<div class="cl-file"><a class="cl-row cl-row--file" href="${RESUME_URL}" data-resume-open aria-haspopup="dialog" data-visitor><span class="cl-row__ico">${ICONS.file}</span>`
+        + `<span class="cl-row__text"><span class="cl-row__title">Read my resume</span><span class="cl-row__sub">${esc(contact.resumeMeta)}</span></span></a>`
+        + `<a class="cl-file__down" href="${RESUME_URL}" download="${RESUME_NAME}" data-resume-download data-visitor aria-label="Download resume, ${esc(contact.resumeMeta)}" title="Download">${ICONS.download}</a></div>`
         + '</section></div>'
         + '<p class="cl-sr" role="status" aria-live="polite" data-cl-status></p>'
         + '</div></div>';
@@ -127,6 +131,7 @@ function ensurePopup() {
         if (e.target.closest('[data-cl-close]')) closeContactPopup();
         else if (e.target.closest('[data-cl-copy]')) copyEmail();
     });
+    pop.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
     pop.addEventListener('keydown', (e) => {
         // Keep story keys (arrows, Enter, Space) from paging the story behind the modal.
         e.stopPropagation();

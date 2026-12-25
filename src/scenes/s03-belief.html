@@ -19,24 +19,18 @@
         <div class="s03-belief__story s03-belief__story--machine">
             <img class="s03-belief__photo" src="/scenes/s03/machine.jpg" alt="A gaming PC lit with RGB lights" width="860" height="860" loading="lazy" decoding="async">
             <div class="s03-belief__card">
-                <h3 class="s03-belief__h">Machines are great at</h3>
+                <h3 class="s03-belief__h">{{belief.machines.title}}</h3>
                 <ul class="s03-belief__list">
-                    <li>Repeating the same task perfectly</li>
-                    <li>Counting thousands of records</li>
-                    <li>Checking every rule, every time</li>
-                    <li>Never getting tired</li>
+                    {{render:beliefList:machines}}
                 </ul>
             </div>
         </div>
         <div class="s03-belief__story s03-belief__story--human">
             <img class="s03-belief__photo" src="/scenes/s03/human.jpg" alt="A bodybuilder flexing, in black and white" width="640" height="426" loading="lazy" decoding="async">
             <div class="s03-belief__card">
-                <h3 class="s03-belief__h">People are great at</h3>
+                <h3 class="s03-belief__h">{{belief.people.title}}</h3>
                 <ul class="s03-belief__list">
-                    <li>Judgment when rules don't fit</li>
-                    <li>Caring for the people we serve</li>
-                    <li>Creativity and new ideas</li>
-                    <li>Leading and teaching others</li>
+                    {{render:beliefList:people}}
                 </ul>
             </div>
         </div>

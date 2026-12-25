@@ -1,21 +1,23 @@
 // s07-journey: Journey, 2020 to now. Owned by the s07-journey scene agent (see docs/SCENE-CONTRACT.md).
 // Round 11 item 66: a scroll-driven drive down the road. Each milestone is a 3D checkpoint beside the road with
 // its words on a thick 3D sign; scrolling drives past them and they slide behind us:
-//   2020 joined the church tech volunteer team -> 2020-24 cabling, workstations, first broadcasts, training
 //   -> 2024 Tech Lead -> "...and we're not done yet" (camera zooms in) -> speed up onto the highway, under a
 //   gantry: Lead Organizer of a TEDx-style event, 400 attendees -> the road runs into the venue: the camera glides
 //   low down the aisle between 400 people, rises to the stage, then the switcher cuts Cam 1/2/3 (item 67).
 //   Music (item 68): "Multo" by Cup of Joe plays as two stems through ctx.sound.music; the band fades in as we
 //   approach, swells at the stage, the vocals join on their sync point; a Now Playing pill names the track.
 // End state: desk live on Cam 1, stage lit, every sign standing. Facts are also in an sr-only list.
+import { journey, tests } from '../data/portfolio.js';
+const MS = journey.milestones;
 import './s07-journey.css';
 import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 import { createReplica } from './s06-tests.replica.js';
+import { wallPlace, WALL } from './s06-tests.js';
 
 const ROAD_START = 6;
 const ROAD_LEN = 96;
 const STAGE_Z = -102;
-const CROWD = 400; // storyboard: "a crowd made of 400 small dots"
+const CROWD = journey.event.attendees;
 
 export default {
     id: 's07-journey',
@@ -23,7 +25,7 @@ export default {
     continuesFrom: true, // Round 5 item 40: begins on Part 6's end frame, which tips down into the road
     speed: 1.8,
     camera: {
-        home: { position: [0, 3.2, 14], target: [0, 0, -6], fov: 45 },
+        home: { position: [0, 0, 16], target: [0, 0, 0], fov: 40 },
         handoff: 'push',
     },
 
@@ -41,8 +43,9 @@ export default {
         scene.add(root);
 
         // ---------- materials ----------
-        const roadMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.machine, transparent: true, opacity: .14, depthWrite: false }));
-        const edgeMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.machine }));
+        const roadMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.machine, transparent: true, opacity: 0, depthWrite: false }));
+        const edgeMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.machine, transparent: true, opacity: 0 }));
+        const lampMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.muted, transparent: true, opacity: 0 }));
         const litMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.human }));
         const dimMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.muted }));
         const inkMat = keep(new THREE.MeshStandardMaterial({ color: theme.colors.ink, roughness: .6 }));
@@ -62,18 +65,54 @@ export default {
         const strip = new THREE.Mesh(stripGeo, litMat);
         strip.position.z = ROAD_START;
         strip.scale.z = .001;
+        strip.position.y = .03;
         root.add(strip);
 
         // roadside lamps: one InstancedMesh
         const lampSpacing = quality === 'low' ? 4 : 2.5;
         const lampRows = Math.floor(ROAD_LEN / lampSpacing);
         const lampGeo = keep(new THREE.SphereGeometry(.07, 8, 6));
-        const lamps = new THREE.InstancedMesh(lampGeo, dimMat, lampRows * 2);
+        const lamps = new THREE.InstancedMesh(lampGeo, lampMat, lampRows * 2);
         const m4 = new THREE.Matrix4();
         for (let i = 0; i < lampRows; i++) {
             [-1.6, 1.6].forEach((x, s) => { m4.makeTranslation(x, .12, ROAD_START - i * lampSpacing); lamps.setMatrixAt(i * 2 + s, m4); });
         }
         root.add(lamps);
+
+        const place = wallPlace(ctx);
+        const tileMat = keep(new THREE.MeshStandardMaterial({ color: theme.colors.good, roughness: .55, metalness: 0, transparent: true }));
+        const tiles = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(WALL.STEP * .82, WALL.STEP * .82, .12)), tileMat, WALL.N);
+        tiles.frustumCulled = false;
+        root.add(tiles);
+        const LANES = 5;
+        const wallQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, isMobile ? 0 : -.12, 0));
+        const flatQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+        const paving = Array.from({ length: WALL.N }, (_, i) => {
+            const c = i % WALL.COLS, r = Math.floor(i / WALL.COLS);
+            const from = new THREE.Vector3((c - (WALL.COLS - 1) / 2) * WALL.STEP, ((WALL.ROWS - 1) / 2 - r) * WALL.STEP, 0)
+                .multiplyScalar(place.s).applyQuaternion(wallQ).add(new THREE.Vector3(place.x, place.y, 0));
+            const order = (WALL.ROWS - 1 - r) * WALL.COLS + c;
+            const to = new THREE.Vector3((order % LANES - (LANES - 1) / 2) * WALL.STEP, .012, ROAD_START - 1.5 - Math.floor(order / LANES) * WALL.STEP);
+            return { from, to, delay: .5 * order / WALL.N };
+        });
+        const lay = { p: 0, tone: 0 };
+        const tileP = new THREE.Vector3(), tileQ = new THREE.Quaternion(), tileS = new THREE.Vector3();
+        const drawPaving = () => {
+            paving.forEach((t, i) => {
+                const u = THREE.MathUtils.clamp((lay.p - t.delay) / .5, 0, 1);
+                const e = u * u * (3 - 2 * u);
+                tileP.lerpVectors(t.from, t.to, e); tileP.y += Math.sin(Math.PI * u) * .9;
+                tileQ.slerpQuaternions(wallQ, flatQ, e);
+                const s = THREE.MathUtils.lerp(place.s, 1, e);
+                tiles.setMatrixAt(i, m4.compose(tileP, tileQ, tileS.set(s, s, THREE.MathUtils.lerp(place.s, .1, e))));
+            });
+            tiles.instanceMatrix.needsUpdate = true;
+        };
+        const tintPaving = () => {
+            tileMat.color.copy(ctx.theme.colors.good).lerp(ctx.theme.colors.machine, Math.min(1, lay.tone * .75));
+            tileMat.opacity = 1 - .72 * lay.tone;
+        };
+        drawPaving(); tintPaving();
 
         // ---------- checkpoints: roadside posts with their text in 3D (item 66) ----------
         // Each sign is a thick panel (a box) with its face drawn on a 2x canvas, so the words sit in the
@@ -100,8 +139,10 @@ export default {
                 g.fillText(spec.kicker.toUpperCase(), 64 * k, y + 40 * k); y += 84 * k;
             }
             g.fillStyle = css(col.ink);
-            const size = spec.size * k;
-            g.font = `${spec.italic ? 'italic ' : ''}400 ${size}px Fraunces, Georgia, serif`;
+            const serif = (px) => { g.font = `${spec.italic ? 'italic ' : ''}400 ${px}px Fraunces, Georgia, serif`; };
+            serif(spec.size * k);
+            const size = spec.size * k * Math.min(1, (W - 124 * k) / Math.max(...spec.lines.map((line) => g.measureText(line).width)));
+            serif(size);
             for (const line of spec.lines) { g.fillText(line, 64 * k, y + size * .86); y += size * 1.18; }
             if (spec.foot) {
                 g.fillStyle = css(col.ink);
@@ -137,13 +178,13 @@ export default {
             return sg;
         };
         const sw2 = isMobile ? 2.4 : 3.2;
-        const c2020 = makeSign({ z: -6, side: -1, w: sw2, h: sw2 * .42, spec: { kicker: '2020', lines: ['I joined the church', 'tech volunteer team.'], size: 92 } });
-        const cMoments = makeSign({ z: -17, side: 1, w: sw2, h: sw2 * .5, spec: { kicker: '2020 to 2024', lines: ['Network cabling, workstations,', 'the first live broadcasts,', 'training every new volunteer.'], size: 70 } });
-        const c2024 = makeSign({ z: -28, side: -1, w: sw2 * 1.1, h: sw2 * 1.1 * .36, y: 2.3, spec: { kicker: '2024', lines: ['Promoted to Tech Lead.'], size: 108 } });
-        const cNow = makeSign({ z: -40, side: 1, w: sw2, h: sw2 * .3, yaw: .35, spec: { kicker: 'Now', lines: ['…and we’re not done yet.'], size: 88, italic: true } });
+        const c2020 = makeSign({ z: -6, side: -1, w: sw2, h: sw2 * .42, spec: { kicker: MS[0].when, lines: MS[0].lines, size: 92 } });
+        const cMoments = makeSign({ z: -17, side: 1, w: sw2, h: sw2 * .5, spec: { kicker: MS[1].when, lines: MS[1].lines, size: 70 } });
+        const c2024 = makeSign({ z: -28, side: -1, w: sw2 * 1.1, h: sw2 * 1.1 * .36, y: 2.3, spec: { kicker: MS[2].when, lines: MS[2].lines, size: 108 } });
+        const cNow = makeSign({ z: -40, side: 1, w: sw2, h: sw2 * .3, yaw: .35, spec: { kicker: MS[3].when, lines: MS[3].lines, size: 88, italic: true } });
         // the highway gantry: a big sign spanning the road
         const gw = isMobile ? 3.6 : 5.2;
-        const cTedx = makeSign({ z: -70, side: 0, x: 0, w: gw, h: gw * .5, y: 3.6, yaw: 0, spec: { kicker: 'One of my biggest projects', lines: ['Lead Organizer of a', 'TEDx-style event'], size: 96, foot: '400 attendees', footSize: 64 } });
+        const cTedx = makeSign({ z: -70, side: 0, x: 0, w: gw, h: gw * .5, y: 3.6, yaw: 0, spec: { kicker: journey.event.kicker, lines: journey.event.lines, size: 96, foot: journey.event.foot, footSize: 64 } });
         const gantryGeo = keep(new THREE.BoxGeometry(.18, 1, .18).translate(0, .5, 0));
         [-1, 1].forEach((sd) => { const leg = new THREE.Mesh(gantryGeo, inkMat); leg.scale.y = 3.6 + gw * .25; leg.position.set(sd * (gw / 2 + .2), 0, 0); cTedx.g.add(leg); });
         cTedx.g.children.filter((o) => o.geometry === postGeo).forEach((o) => { o.visible = false; });
@@ -285,7 +326,7 @@ export default {
         const offTheme = ctx.onTheme((th) => {
             roadMat.color.copy(th.colors.machine); edgeMat.color.copy(th.colors.machine);
             litMat.color.copy(th.colors.human); haloMat.color.copy(th.colors.human); beamMat.color.copy(th.colors.human);
-            dimMat.color.copy(th.colors.muted); inkMat.color.copy(th.colors.ink); crowdMat.color.copy(th.colors.ink2);
+            dimMat.color.copy(th.colors.muted); lampMat.color.copy(th.colors.muted); tintPaving(); inkMat.color.copy(th.colors.ink); crowdMat.color.copy(th.colors.ink2);
             redrawSigns(); drawLed();
         });
 
@@ -338,8 +379,34 @@ export default {
         const tl = gsap.timeline();
         const add = (list) => list.forEach(([t, at]) => tl.add(t, at));
 
+        const rep = createReplica(ctx, 's07-replica');
+        rep.plate.style.background = 'color-mix(in srgb, var(--bg) calc(var(--pc, 1) * 100%), transparent)';
+        const head = $('.s07-journey__head');
+        const bridge = $('.s07-bridge'), bridgeN = $('.s07-bridge__n'), bridgeLine = $('.s07-bridge__line');
+        const FIRST = Number(MS[0].from);
+        const roll = { n: tests.passing };
+        const F = { immediateRender: false };
+        gsap.set([head, bridgeLine], { autoAlpha: 0 });
+        const veil = { canvas: 1, dom: 1, bridge: 1 };
+        const drawVeil = () => {
+            rep.plate.style.setProperty('--pc', veil.canvas);
+            rep.plate.style.setProperty('--pd', veil.dom);
+            gsap.set(bridge, { autoAlpha: veil.bridge, y: (veil.bridge - 1) * 24 });
+        };
+        tl.fromTo(veil, { canvas: 1 }, { canvas: 0, duration: .3, ease: 'none', onUpdate: drawVeil, ...F }, .05)
+            .fromTo(veil, { dom: 1 }, { dom: 0, duration: .45, ease: EXIT, onUpdate: drawVeil, ...F }, .2)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01, ...F }, .66)
+            .fromTo(lay, { p: 0 }, { p: 1, duration: 2.6, ease: 'none', onUpdate: drawPaving, ...F }, .4)
+            .fromTo([roadMat, edgeMat, lampMat], { opacity: 0 }, { opacity: (i) => [.14, 1, 1][i], duration: 1.2, ease: 'none', ...F }, .8)
+            .fromTo(roll, { n: tests.passing }, { n: FIRST, duration: 1.5, ease: MOVE, onUpdate: () => { bridgeN.textContent = String(Math.round(roll.n)); }, ...F }, .7)
+            .fromTo(bridgeLine, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, ...F }, .7)
+            .fromTo(head, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, ...F }, .9)
+            .add(director.to({ position: [0, 3.2, 14], target: [0, 0, -6], fov: 45 }, { duration: 2.2, ease: MOVE }), .5)
+            .fromTo(veil, { bridge: 1 }, { bridge: 0, duration: .5, ease: EXIT, onUpdate: drawVeil, ...F }, 4)
+            .fromTo(lay, { tone: 0 }, { tone: 1, duration: 1.4, ease: 'none', onUpdate: tintPaving, ...F }, 4);
+
         // 2020: the first checkpoint rises beside the road
-        tl.addLabel('y2020')
+        tl.addLabel('y2020', 4.1)
             .add(director.to(drive(2, -1, signFov), { duration: DUR.camera, ease: MOVE }), 'y2020')
             .add(travel(10 / ROAD_LEN, 1.2), 'y2020');
         add(arrive(c2020, 'y2020+=.5'));
@@ -378,8 +445,10 @@ export default {
         add(arrive(cTedx, 'highway+=.6'));
         // ease off under the gantry so the sign is read, then pass beneath it
         tl.add(director.to(shot([0, 1.8, -63], [0, 3.3, -70], isMobile ? 62 : 52), { duration: .9, ease: MOVE }), 'highway+=1.6')
+            .addLabel('gantry', 'highway+=2.6')
             .add(director.to(drive(-76, 0, 60), { duration: 1, ease: MOVE }), '+=.35')
-            .add(travel(1, 1), '<');
+            .add(travel(1, 1), '<')
+            .fromTo(lay, { tone: 1 }, { tone: 1.38, duration: 1, ease: 'none', onUpdate: tintPaving, ...F }, '<');
 
         // The venue (item 67): the road becomes the aisle. Lights come up ahead, the band fades in (item 68), the camera
         // glides low between the audience, heads passing on both sides, then rises toward the stage.
@@ -429,15 +498,6 @@ export default {
             .add(cursor.exit({ to: 'right' }), '<')
             .add(director.to(cam1, { duration: DUR.camera, ease: MOVE }))
             .to({}, { duration: .4 }); // hold the finished frame
-
-        // Beat 0 (Round 5 item 40): Part 6's end frame (the wall of 500 passing tests) is on screen at progress 0.
-        // It tips back on its bottom edge and lies down, becoming the road this part travels along.
-        const rep = createReplica(ctx, 's07-replica');
-        const MORPH = 1.3;
-        tl.shiftChildren(MORPH, true);
-        tl.fromTo(rep.plate, { rotationX: 0, yPercent: 0, scale: 1, transformOrigin: '50% 100%' },
-            { rotationX: 76, yPercent: 14, scale: .92, duration: MORPH, ease: MOVE, immediateRender: false }, 0)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .45, ease: EXIT, immediateRender: false }, MORPH - .45);
 
         const showEnd = () => {
             gsap.set(desk, { autoAlpha: 1, y: 0, scale: 1 });
@@ -612,8 +672,18 @@ export default {
             timeline: tl,
             scrub: true,            // item 31: the visitor scrolls through 2020 to now
             scrubDistance: 3200,
+            scrubOpen: 6.4,
+            scrubStops: ['moments', 'y2024', 'present', 'highway', 'gantry', 'switch'],
             static() { showEnd(); gsap.set(rep.wrap, { autoAlpha: 0 }); },
-            onEnter({ from }) { left = false; rep.build(from); ctx.sound?.music?.load(); }, // decode the stems while we drive
+            onEnter({ from }) {
+                left = false;
+                const r = from?.rectOf('.s06-count__n');
+                if (r?.width) {
+                    const b = section.getBoundingClientRect();
+                    Object.assign(bridge.style, { left: `${r.left - b.left}px`, top: `${r.top - b.top}px` });
+                }
+                rep.build(from); ctx.sound?.music?.load();
+            },
             onLeave() { left = true; setInteractive(false); ctx.sound?.music?.stop(); np?.classList.remove('is-playing'); },
             dispose() {
                 ctx.sound?.music?.stop();
@@ -621,7 +691,7 @@ export default {
                 offFrame(); offTheme(); offOrbit();
                 tl.kill();
                 scene.remove(root);
-                lamps.dispose(); ports.dispose(); heads.dispose(); bodies.dispose(); dashes.dispose();
+                tiles.dispose(); lamps.dispose(); ports.dispose(); heads.dispose(); bodies.dispose(); dashes.dispose();
                 disposables.forEach((d) => d.dispose());
             },
         };

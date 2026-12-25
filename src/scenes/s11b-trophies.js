@@ -34,6 +34,7 @@ export default {
             c.removeAttribute('id'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label');
             c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
             [c, ...c.querySelectorAll('[style]')].forEach((n) => n.removeAttribute('style'));
+            c.querySelectorAll('.s11-stars .is-on').forEach((n) => n.removeAttribute('transform'));
             // Item 91: carry the visitor's ACTUAL accordion state (e.g. Networking open), read from Part 11's live
             // DOM, so frame 0 matches what was on screen. Narrated default (Software) only without a source row.
             // Mount runs at page load, so this is re-run in onEnter (forward) to pick up what the visitor changed.

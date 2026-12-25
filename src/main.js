@@ -5,6 +5,7 @@
 // Scene agents must NOT edit this file; see docs/SCENE-CONTRACT.md.
 import './styles/base.css';
 import './styles/ios.css';
+import './styles/view.css';
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { SCENES } from './scenes/index.js';
@@ -13,6 +14,8 @@ import { createSound } from './shell/sound.js';
 import { createDirector, EASE } from './shell/director.js';
 import { motion, SPRING, SPRING_SOFT, DUR } from './shell/motion.js';
 import { createCursor } from './shell/cursor.js';
+import { mountViewSwitch, chapterOfScene, go } from './shell/view.js';
+import { chapters, beats } from './data/portfolio.js';
 
 const html = document.documentElement;
 // Item 92: the visitor's layout choice (set before paint in index.html, stored in localStorage 'device').
@@ -154,7 +157,7 @@ const announcer = document.getElementById('sceneAnnouncer');
 const intro = document.getElementById('intro');
 const scrubHint = document.getElementById('scrubHint');
 if (isPhone) {
-    document.getElementById('scrubLabel').textContent = 'Swipe up to play';
+    document.getElementById('scrubLabel').textContent = 'Swipe up, or tap Next';
     const lead = document.getElementById('introLead'); if (lead) lead.textContent = 'Better experience with headphones.';
 }
 const pad = (n) => String(n).padStart(2, '0');
@@ -265,11 +268,55 @@ function showSection(m, from, direction = 1) {
 /** A scene that begins on the previous part's end UI: `continuesFrom: true` (or the old `transition: 'seamless'`). */
 const continuesFrom = (m) => !!m.mod.continuesFrom || m.mod.transition === 'seamless';
 
+const railChapter = document.getElementById('railChapter');
+const railBeat = document.getElementById('railBeat');
+const railFill = document.getElementById('railFill');
+const railTicks = document.getElementById('railTicks');
+const railEl = document.querySelector('.story-rail');
+const sceneOrder = mounted.map((m) => m.mod.id);
+railTicks.innerHTML = chapters.map((c) => {
+    const at = sceneOrder.indexOf(c.scenes[0]);
+    return at > 0 ? `<i style="left:${(at / sceneOrder.length) * 100}%"></i>` : '';
+}).join('');
+const labelOf = (m) => beats[m.mod.id] ?? m.mod.title;
+let railKey = '';
+function setRailText(chapter, beat, upNext) {
+    const key = `${chapter}|${beat}|${upNext}`;
+    if (key === railKey) return;
+    const changedChapter = railKey.split('|')[0] !== chapter;
+    railKey = key;
+    const write = () => {
+        railChapter.textContent = chapter;
+        railBeat.textContent = beat;
+        railEl.classList.toggle('is-next', upNext);
+    };
+    if (instant() || !railChapter.textContent) { write(); return; }
+    const targets = changedChapter ? [railChapter, railBeat] : [railBeat];
+    gsap.to(targets, { y: -6, autoAlpha: 0, duration: DUR.micro, ease: 'power2.in', overwrite: true, onComplete: () => {
+        write();
+        gsap.fromTo(targets, { y: 6, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: DUR.fast, ease: SPRING, stagger: .04, overwrite: true });
+    } });
+}
+function updateRail() {
+    if (current < 0) { railEl.classList.add('is-hidden'); railFill.style.transform = 'scaleX(0)'; return; }
+    railEl.classList.remove('is-hidden');
+    const m = mounted[current];
+    const p = Math.min(1, Math.max(0, m.timeline.progress() || 0));
+    railFill.style.transform = `scaleX(${(current + p) / mounted.length})`;
+    const ch = chapterOfScene(m.mod.id);
+    const nextM = mounted[current + 1];
+    const ready = p >= 1 && !busy && nextM;
+    if (ready) setRailText('Up next', labelOf(nextM), true);
+    else setRailText(ch.name, labelOf(m), false);
+}
+gsap.ticker.add(updateRail);
+
 function updateControls() {
+    updateRail();
     const m = mounted[current];
     const scrubbing = isScrub(m) && m.timeline.progress() < 1;
     stepper.classList.toggle('is-locked', busy);
-    scrubHint.classList.toggle('is-on', !!scrubbing && !busy);
+    scrubHint.classList.toggle('is-on', !!scrubbing && !busy && !scrubTween?.glide);
     if (current < 0) {
         stepNow.textContent = '00'; backBtn.hidden = true; nextBtn.hidden = false;
         nextBtn.classList.add('is-ready'); nextBtn.setAttribute('aria-label', 'Start the story');
@@ -280,11 +327,10 @@ function updateControls() {
     backBtn.hidden = false;
     backBtn.disabled = busy;
     const atEnd = m.timeline.progress() >= 1;
-    // Item 63: on a scrub part the > is replaced by the scroll indicator until the scrub reaches its end.
-    nextBtn.hidden = (current >= mounted.length - 1 && atEnd && !busy) || (!!scrubbing && !busy);
+    nextBtn.hidden = current >= mounted.length - 1 && atEnd && !busy;
     nextBtn.classList.toggle('is-ready', !busy);
-    nextBtn.setAttribute('aria-label', busy ? 'Skip animation' : !atEnd ? 'Next step' : `Next: ${mounted[current + 1]?.mod.title ?? ''}`);
-    announcer.textContent = `Scene ${current + 1} of ${mounted.length}: ${m.mod.title}`;
+    nextBtn.setAttribute('aria-label', busy ? 'Skip animation' : !atEnd ? 'Next step' : `Next: ${mounted[current + 1] ? labelOf(mounted[current + 1]) : ''}`);
+    announcer.textContent = `Part ${current + 1} of ${mounted.length}: ${chapterOfScene(m.mod.id).name}, ${labelOf(m)}`;
     if (m.section.id && history.replaceState) history.replaceState(null, '', current ? `#${m.section.id}` : location.pathname + location.search);
 }
 
@@ -340,7 +386,7 @@ function finishNow() {
 /** Start the scene once the camera is home (forward). */
 function startScene(m) {
     stepIdx = 0;
-    if (isScrub(m)) { m.timeline.pause(0); finished(); return; } // the wheel drives it
+    if (isScrub(m)) { m.timeline.pause(0); finished(); glideToStop(m, m.result.scrubOpen); return; }
     playSegment();
 }
 
@@ -425,7 +471,7 @@ function next() {
     if (busy) { finishNow(); return; }
     const m = mounted[current];
     if (m.timeline.progress() < 1) {
-        if (isScrub(m)) { scrubTo(1, true); return; }
+        if (isScrub(m)) { glideToStop(m); return; }
         playSegment(); return;
     }
     enter(current + 1, { direction: 1 });
@@ -463,7 +509,22 @@ function scrubTo(p, quick = false) {
         progress: p, duration: quick ? DUR.slow : DUR.base, ease: SPRING, overwrite: true,
         onComplete: () => { scrubTween = null; updateControls(); },
     });
-    if (p >= 1) updateControls();
+    updateControls();
+}
+
+const scrubBase = (m) => (scrubTween && !scrubTween.glide ? scrubTween.vars.progress : m.timeline.progress());
+
+function glideToStop(m, seconds) {
+    const tl = m.timeline, dur = tl.duration();
+    const from = scrubTween ? scrubTween.vars.progress : tl.progress();
+    const stop = (m.result.scrubStops ?? []).map((s) => tl.labels[s] / dur).find((p) => p > from + .004) ?? 1;
+    scrubTween?.kill();
+    scrubTween = gsap.to(tl, {
+        progress: stop, duration: seconds ?? Math.min(6, Math.max(.7, (stop - tl.progress()) * dur / 1.8)), ease: seconds ? 'none' : 'sine.inOut', overwrite: true,
+        onComplete: () => { scrubTween = null; updateControls(); },
+    });
+    scrubTween.glide = true;
+    updateControls();
 }
 
 nextBtn.addEventListener('click', next);
@@ -530,8 +591,7 @@ addEventListener('wheel', (e) => {
     if (busy) return; // locked while playing
     const m = mounted[current];
     if (isScrub(m)) {
-        const p = m.timeline.progress();
-        const target = scrubTween ? scrubTween.vars.progress : p;
+        const target = scrubBase(m);
         if ((dir > 0 && target < 1) || (dir < 0 && target > 0)) {
             scrubTo(target + d / (m.result.scrubDistance || SCRUB_PX));
         }
@@ -555,7 +615,7 @@ addEventListener('touchmove', (e) => {
     if (!touch.scrub && (Math.abs(dy) < 12 || Math.abs(dy) < Math.abs(dx) * 1.2)) return;
     if (!touch.scrub) { touch.scrub = true; touch.lastY = t.clientY; }
     const d = touch.lastY - t.clientY; touch.lastY = t.clientY;
-    const p = m.timeline.progress(), target = scrubTween ? scrubTween.vars.progress : p;
+    const target = scrubBase(m);
     if ((d > 0 && target < 1) || (d < 0 && target > 0)) scrubTo(target + d / (innerHeight * 2.5));
 }, { passive: true });
 addEventListener('touchend', (e) => {
@@ -624,5 +684,8 @@ const startAt = mounted.findIndex((m) => `#${m.mod.id}` === location.hash);
 if (startAt >= 0) { intro.hidden = true; enter(startAt, { direction: -1, immediate: true }); }
 else { intro.hidden = false; updateControls(); }
 if (html.classList.contains('needs-device')) showChooser();
+
+document.getElementById('introLofi')?.addEventListener('click', () => go('lofi'));
+mountViewSwitch({ anchorFor: () => (current >= 0 ? chapterOfScene(mounted[current].mod.id).id : '') });
 
 if (import.meta.env.DEV) window.__shell = { mounted, director, cursor, gsap, next, back, enter };

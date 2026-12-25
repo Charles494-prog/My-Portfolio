@@ -89,22 +89,22 @@
 62. Part 9 SDLC: the visitor can click any stage node (01-06) to jump to it (data-visitor, real buttons); the ">" button skips the whole part and goes to the NEXT PART (no per-stage stepping with >).
 63. Scroll-through (scrub) parts such as Part 7 Journey: the ">" button is confusing there. On scrub parts, replace the ">" with a clear "Scroll" indicator (mouse/trackpad icon + "Scroll to continue"), or make ">" smoothly play the scrub to the end then go next. Prefer: hide ">" and show the scroll indicator prominently; keep "<".
 64. Part 10 projects (Drive) – update the list (and the Part 11 Files window, keep them from ONE shared data module src/scenes/projects.js):
-   - Celebrity Bluff PowerPoint game (was "Interactive Game Show in PowerPoint"): copyrighted, no link; show a polite note: "This project is confidential. Thank you for understanding."
-   - Records & Reporting Platform: confidential; it is a FOLDER containing systems: LTSVSS Web, LTSVSS Desktop App, LTSVSS Mobile App, LSPDMS Web, LSPDMS.xlsx. Inside, show files with fitting icons (.exe/.sh for desktop/Linux, .apk for mobile, web link icon for web, .xlsx). All marked confidential with the polite note, no downloads.
+   - Celebrity Bluff PowerPoint game (was "Interactive Game Show in PowerPoint"): no longer private (updated 2026-12-24): open source, a study game for students, works only on Windows with Microsoft PowerPoint. Linked to its public Google Drive folder.
+   - Records & Reporting Platform: confidential; it is a FOLDER containing systems: Records Web, Records Desktop App, Records Mobile App, Reports Web, Reports.xlsx. Inside, show files with fitting icons (.exe/.sh for desktop/Linux, .apk for mobile, web link icon for web, .xlsx). All marked confidential with the polite note, no downloads.
    - Travel Mobile App: proprietary to the company, confidential (polite note).
    - SoundBoard: https://github.com/Charles494-prog/SoundBoard
    - Loan Management System: proprietary, now owned by an agricultural start-up in Libmanan, Bicol (confidential, polite note).
    - Supply Management System: used by a business based in Quezon City (confidential, polite note).
    - Social Empires & Social Wars Revival: https://github.com/Charles494-prog/SocialEmpires-SocialWars-Modded-Fixed-Bugs-and-Optimized
    - Dungeon Blitz Revival: https://github.com/Charles494-prog/DungeonBlitz-for-Old-People
-   - Event systems folder: Online RSVP System, Reservation System, Main Hall Attendance Portal – proprietary, bought by a private company (confidential, polite note).
+   - Event systems folder: Online RSVP System, Reservation System, Venue Attendance Portal – proprietary, bought by a private company (confidential, polite note).
    - Keep E-Skwela, Repwise, Dental Clinic Management System as they are.
    Polite confidential copy, consistent: "This project is confidential, so I can't share the code or a live link. Thank you for understanding." (+ one line of context, e.g. "Owned by an agricultural start-up in Libmanan, Bicol.")
 65. Part 10 -> 11 handoff: Part 11 must OPEN on exactly Part 10's final UI (the same full browser window with the Drive, same size/position, same title "What I have built" context). Then, as Part 11's first beat, the cursor clicks the browser's close (red traffic light) button, the browser window closes Apple-style (shrinks/scales away), and the macOS desktop (menu bar, wallpaper, Dock) is revealed behind it, then the toolbox sequence continues. No cut, no fade from a different layout.
 66. Part 7 Journey redesign (user likes the 3D road; keep it). Scroll-driven drive down the road:
    - "Journey / 2020 to now" title fixed in the UPPER LEFT (small), no white cards over the road.
-   - Each milestone is a 3D CHECKPOINT object beside the road with its TEXT IN 3D next to it (e.g. "2020 · I joined the church tech volunteer team"). As the visitor scrolls, the camera drives forward and passes each checkpoint; the text goes by and away like a roadside sign we drove past.
-   - Checkpoints in order: 2020 joined the church tech volunteer team -> 2020-24 network cabling, workstations, first live broadcasts, training every new volunteer -> 2024 promoted to Tech Lead -> "...and we're not done yet" (camera zooms in on this one).
+   - Each milestone is a 3D CHECKPOINT object beside the road with its TEXT IN 3D next to it (e.g. "2020 · I joined a nonprofit's volunteer tech team"). As the visitor scrolls, the camera drives forward and passes each checkpoint; the text goes by and away like a roadside sign we drove past.
+   - Checkpoints in order: 2020 joined a nonprofit's volunteer tech team -> 2020-24 network cabling, workstations, first live broadcasts, training every new volunteer -> 2024 promoted to Tech Lead -> "...and we're not done yet" (camera zooms in on this one).
    - After that we SPEED UP onto a highway (faster road lines, motion feel), pass a big sign: "One of my biggest projects: Lead Organizer of a TEDx-style event, 400 attendees".
    - Then zoom into the concert/stage UI that already exists (reuse the existing stage/concert scene, likely s08-credits; read it): camera changes angle and the volume rises (use ctx.sound / WebAudio gain swell if a crowd/ambience sound is unavailable, keep subtle; respect mute).
    - Text must be readable (3D text facing camera enough, high contrast), fits 320-1440, no text over busy 3D.

@@ -201,7 +201,7 @@ export default {
 
         // Beat 4: hold to read, then zoom back out.
         tl.add(director.zoomOut({ by: 2 }), '+=1.2')
-            .fromTo(card, { autoAlpha: .35 }, { autoAlpha: 1, duration: DUR.camera, ease: IO, ...F }, '<')
+            .fromTo(card, { autoAlpha: .35, y: isMobile ? -10 : -20 }, { autoAlpha: 1, y: 0, duration: DUR.camera, ease: IO, ...F }, '<')
             .fromTo(intro, { scale: zs }, { scale: 1, xPercent: 0, y: 0, duration: DUR.camera, ease: IO, ...F }, '<')
             // Item 72: the shared news post settles in below (it sits under the fold; Part 3 scrolls to it).
             .fromTo(share, { ...fromOrigin({ y: 16, scale: .98 }), transformOrigin: '50% 0%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...F }, '<+=.3')

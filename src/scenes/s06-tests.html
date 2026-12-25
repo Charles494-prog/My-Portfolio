@@ -5,63 +5,30 @@
         <pre class="s06-code__col"><code><span class="s06-ln">&lt;?php</span><span class="s06-ln"></span><span class="s06-ln">namespace App\Services;</span><span class="s06-ln"></span><span class="s06-ln">use App\Models\Ledger;</span><span class="s06-ln">use App\Models\Member;</span><span class="s06-ln">use App\Models\Attendance;</span><span class="s06-ln">use App\Models\Receipt;</span><span class="s06-ln">use Illuminate\Support\Facades\DB;</span><span class="s06-ln"></span><span class="s06-ln">final class ReportService</span><span class="s06-ln">{</span><span class="s06-ln">    public function __construct(private Billing $billing) {}</span><span class="s06-ln"></span><span class="s06-ln">    /** Total collected for one ledger. */</span><span class="s06-ln">    public function total(Ledger $ledger): Money</span><span class="s06-ln">    {</span><span class="s06-ln">        $this-&gt;authorize($ledger);</span><span class="s06-ln" data-err="0" ><span class="s06-ln__bad" data-msg="AssertionError: 48,200 !== 48,950">        return $this-&gt;cache['total'];</span><span class="s06-ln__good">        return $ledger-&gt;entries()-&gt;sum('amount');</span></span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function member(?Member $m): array</span><span class="s06-ln">    {</span><span class="s06-ln">        $section = $m?-&gt;section;</span><span class="s06-ln" data-err="1" ><span class="s06-ln__bad" data-msg="Error: property &quot;name&quot; on null">        return ['name' =&gt; $m-&gt;name];</span><span class="s06-ln__good">        return ['name' =&gt; $m?-&gt;name ?? 'Unknown'];</span></span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function logTime(Attendance $a): void</span><span class="s06-ln">    {</span><span class="s06-ln">        $a-&gt;gate = request()-&gt;ip();</span><span class="s06-ln" data-err="2" ><span class="s06-ln__bad" data-msg="expected 07:42 AM, got 11:42 PM">        $a-&gt;at = now();</span><span class="s06-ln__good">        $a-&gt;at = now('Asia/Manila');</span></span><span class="s06-ln">        $a-&gt;save();</span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function receipt(): int</span><span class="s06-ln">    {</span><span class="s06-ln">        return DB::transaction(function () {</span><span class="s06-ln" data-err="3" ><span class="s06-ln__bad" data-msg="UniqueConstraint: receipts.no 1042">            return Receipt::max('no') + 1;</span><span class="s06-ln__good">            return Receipt::lockForUpdate()-&gt;max('no') + 1;</span></span><span class="s06-ln">        });</span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function grade(float $raw, float $weight): float</span><span class="s06-ln">    {</span><span class="s06-ln" data-err="4" ><span class="s06-ln__bad" data-msg="expected 89.35, got 89.34">        return round(round($raw, 2) * $weight, 2);</span><span class="s06-ln__good">        return round($raw * $weight, 2);</span></span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function save(Draft $d, Session $session): Response</span><span class="s06-ln">    {</span><span class="s06-ln" data-err="5" ><span class="s06-ln__bad" data-msg="HTTP 419: page expired, draft lost">        if ($session-&gt;expired()) abort(419);</span><span class="s06-ln__good">        if ($session-&gt;expired()) return $this-&gt;keepDraft($d);</span></span><span class="s06-ln">        return $d-&gt;commit();</span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function bindScanner(Scanner $scanner): void</span><span class="s06-ln">    {</span><span class="s06-ln" data-err="6" ><span class="s06-ln__bad" data-msg="expected 1 scan, got 2">        $scanner-&gt;on('read', $this-&gt;mark(...));</span><span class="s06-ln__good">        $scanner-&gt;on('read', debounce($this-&gt;mark(...), 800));</span></span><span class="s06-ln">    }</span><span class="s06-ln"></span><span class="s06-ln">    public function export(array $rows): Pdf</span><span class="s06-ln">    {</span><span class="s06-ln">        $pdf = Pdf::make('report');</span><span class="s06-ln" data-err="7" ><span class="s06-ln__bad" data-msg="rows 41-80 missing on page 2">        return $pdf-&gt;table($rows);</span><span class="s06-ln__good">        return $pdf-&gt;table($rows, paginate: true);</span></span><span class="s06-ln">    }</span><span class="s06-ln">}</span><span class="s06-ln"></span></code></pre>
     </div>
 
+    <div class="s06-intro">
+        <span class="eyebrow">{{beats.s06-tests}}</span>
+        <p class="s06-intro__title">{{tests.intro.title}}</p>
+        <p class="s06-intro__text">{{tests.intro.text}}</p>
+    </div>
+
     <div class="s06-boot" aria-hidden="true">
         <div class="s06-boot__frame">
-            <div class="s06-win__bar"><span class="s06-win__title">SmartSchool Setup</span><span class="s06-win__x"></span></div>
+            <div class="s06-win__bar"><span class="s06-win__title">E-Skwela Setup</span><span class="s06-win__x"></span></div>
             <div class="s06-win__body">
-            <p class="s06-win__step">Installing SmartSchool. Please wait while Setup checks every part.</p>
+            <p class="s06-win__step">Installing E-Skwela. Please wait while Setup checks every part.</p>
             <div class="s06-boot__head">
                 <span class="s06-boot__label">Running checks</span>
                 <span class="s06-boot__meta"><span class="s06-boot__pct">0</span>%</span>
             </div>
             <div class="s06-boot__bar"><span class="s06-boot__fill"></span></div>
             <ol class="s06-log">
-                <li class="s06-log__row" data-at="30">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">report_total does not match source</span>
-                    <span class="s06-log__fix">Recalculate totals from ledger</span>
-                </li>
-                <li class="s06-log__row" data-at="50">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">unexpected null in member record</span>
-                    <span class="s06-log__fix">Guard optional member fields</span>
-                </li>
-                <li class="s06-log__row" data-at="65">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">timezone drift in attendance log</span>
-                    <span class="s06-log__fix">Store times in Asia/Manila</span>
-                </li>
-                <li class="s06-log__row" data-at="76">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">duplicate receipt number</span>
-                    <span class="s06-log__fix">Lock receipt sequence</span>
-                </li>
-                <li class="s06-log__row" data-at="84">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">grade rounding off by 0.01</span>
-                    <span class="s06-log__fix">Round once, at the end</span>
-                </li>
-                <li class="s06-log__row" data-at="90">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">session expired mid-save</span>
-                    <span class="s06-log__fix">Keep draft, re-auth quietly</span>
-                </li>
-                <li class="s06-log__row" data-at="94">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">QR scan read twice</span>
-                    <span class="s06-log__fix">Debounce scanner input</span>
-                </li>
-                <li class="s06-log__row" data-at="97">
-                    <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
-                    <span class="s06-log__msg">PDF export cut off page 2</span>
-                    <span class="s06-log__fix">Paginate long tables</span>
-                </li>
+                {{render:testLog}}
             </ol>
             <p class="s06-boot__status"><span class="s06-boot__fixed">0</span> issues found and fixed</p>
             </div>
             <div class="s06-done">
                 <span class="s06-done__mark"></span>
-                <p class="s06-done__title">SmartSchool has been installed</p>
+                <p class="s06-done__title">E-Skwela has been installed</p>
                 <p class="s06-done__sub">Every check passed. Click Finish to close Setup.</p>
             </div>
             <div class="s06-win__foot"><span class="s06-win__btn">&lt; Back</span><span class="s06-win__btn s06-win__btn--main s06-win__next">Next &gt;</span><span class="s06-win__btn s06-win__cancel">Cancel</span><span class="s06-win__btn s06-win__btn--main s06-win__finish">Finish</span></div>
@@ -69,10 +36,10 @@
     </div>
 
     <div class="s06-copy">
-        <span class="eyebrow scene-index">Proof B</span>
-        <h2 class="scene-title" id="s06-tests-title">Things break. So I test them.</h2>
-        <p class="s06-count" aria-live="off"><span class="s06-count__n">500</span> <span class="s06-count__of">of 500 passing</span></p>
+        <span class="eyebrow scene-index">{{beats.s06-tests}}</span>
+        <h2 class="scene-title" id="s06-tests-title">{{tests.title}}</h2>
+        <p class="s06-count" aria-live="off"><span class="s06-count__n">{{tests.passing}}</span> <span class="s06-count__of">of {{tests.count}} passing</span></p>
         <div class="s06-meter" aria-hidden="true"><span class="s06-meter__fill"></span></div>
-        <p class="lead s06-line">I wrote about 500 automated tests, and every one passes before a release goes out.</p>
+        <p class="lead s06-line">{{tests.line}}</p>
     </div>
 </div>

@@ -28,22 +28,23 @@
             </div>
             <div class="s12-chat__row s12-chat__msg">
                 <span class="s12-chat__mini" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-                <p class="s12-chat__bubble"><span class="s12-sr">Charles: </span>I&rsquo;m ready to start right away. Let&rsquo;s talk about how I can help your team.</p>
+                <p class="s12-chat__bubble"><span class="s12-sr">Charles: </span>{{contact.message}}</p>
             </div>
             <div class="s12-chat__row s12-chat__msg" data-action="resume" data-visitor>
                 <span class="s12-chat__mini" aria-hidden="true"><img src="/img/charles.jpg" alt="" width="160" height="160"></span>
-                <a class="s12-chat__bubble s12-chat__file" href="/resume.pdf" download="Charles-Andrei-Galvan-resume.pdf">
+                <a class="s12-chat__bubble s12-chat__file" href="{{contact.resume}}" data-resume-open aria-haspopup="dialog">
                     <span class="s12-sr">Charles sent a file: </span>
                     <span class="s12-chat__file-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></span>
-                    <span class="s12-chat__file-meta"><span class="s12-chat__file-name">resume.pdf</span><span class="s12-chat__file-size">PDF &middot; 120 KB</span></span>
-                    <span class="s12-sr">. Download.</span>
+                    <span class="s12-chat__file-meta"><span class="s12-chat__file-name">resume.pdf</span><span class="s12-chat__file-size">{{contact.resumeMeta}} &middot; Read</span></span>
                 </a>
+                <a class="s12-chat__down" href="{{contact.resume}}" download="{{contact.resumeName}}" data-resume-download aria-label="Download resume, {{contact.resumeMeta}}" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></a>
             </div>
         </div>
 
-        <div class="s12-chat__composer" aria-hidden="true">
-            <span class="s12-chat__field">Write me a message</span>
-            <span class="s12-chat__send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></span>
-        </div>
+        <form class="s12-chat__composer" data-visitor novalidate>
+            <input class="s12-chat__field" name="message" type="text" maxlength="1500" autocomplete="off" enterkeyhint="send" placeholder="Write me a message" aria-label="Write Charles a message" aria-describedby="s12-mail-note">
+            <button type="submit" class="s12-chat__send" aria-label="Open this message in your email app" title="Opens your email app"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
+            <p class="s12-chat__mail" id="s12-mail-note" role="status">Send opens your email app with this message.</p>
+        </form>
     </div>
 </div>

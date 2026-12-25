@@ -72,8 +72,8 @@ export default {
         // Line the copy up pixel-for-pixel with where Part 2 left its profile (no jump on the first frame).
         const align = (from) => {
             gsap.set(host, { x: 0, y: 0 });
-            const r = from?.rectOf('.s02-profile');
-            const me = host.firstElementChild?.getBoundingClientRect();
+            const r = from?.rectOf('.s02-card');
+            const me = host.querySelector('.s02-card')?.getBoundingClientRect();
             if (r?.width && me) gsap.set(host, { x: r.left - me.left, y: r.top - me.top });
         };
         // Offset from the viewer's resting centre to the avatar's centre (the viewer grows out of the ring).
