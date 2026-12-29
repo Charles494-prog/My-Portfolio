@@ -1,6 +1,6 @@
 import Lenis from 'lenis';
 
-const RISING = ['.lf-sec > h2', '.lf-job', '.lf-res h3', '.lf-res p', '.lf-lead h3', '.lf-lead p', '.lf-lead .lf-a', '.lf-best > li:not(.lf-glide)', '.lf-more', '.lf-groups > li:not(.lf-glide)', '.lf-school', '.lf-creds > *', '.lf-contact h2', '.lf-mail', '.lf-contact .lf-actions', '.lf-elsewhere'].join(',');
+const RISING = ['.lf-sec > h2', '.lf-job', '.lf-panel', '.lf-res h3', '.lf-res p', '.lf-shot', '.lf-lead h3', '.lf-lead p', '.lf-lead .lf-a', '.lf-best > li:not(.lf-glide)', '.lf-more', '.lf-groups > li', '.lf-school', '.lf-creds > *', '.lf-contact h2', '.lf-mail', '.lf-contact .lf-actions', '.lf-elsewhere'].join(',');
 
 export function raiseOnScroll(root) {
     const page = document.documentElement;

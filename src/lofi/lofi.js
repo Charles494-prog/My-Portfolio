@@ -111,8 +111,6 @@ glide(root.querySelector('.lf-jobs'));
 glide(root.querySelector('.lf-best'), { pad: 24, rise: 22 });
 glide(root.querySelector('#projects .lf-more ul'));
 $$('.lf-creds ul', root).forEach((n) => glide(n, { rise: 11 }));
-const pointGroup = glide(root.querySelector('.lf-groups'));
-const groupRow = (id) => (id ? root.querySelector(`.lf-groups li[data-group="${id}"]`) : null);
 
 const info = Object.fromEntries(work.map((w) => [w.id, [w.role, `${w.org}${w.note ? `, ${w.note.toLowerCase()}` : ''}, ${w.dates}`]]));
 const readout = root.querySelector('[data-readout]');
@@ -123,17 +121,18 @@ const activate = (id, group) => {
     if (!s.three || s.three.state.active === group) return;
     s.three.set({ active: group });
     if (id === 'career') readout.innerHTML = group ? `<b>${esc(info[group][0])}</b><br><span>${esc(info[group][1])}</span>` : resting;
-    if (id === 'tools') $$('.lf-groups li', root).forEach((n) => n.classList.toggle('is-on', n.dataset.group === group));
 };
-const link = (selector, stage) => $$(selector, root).forEach((n) => {
-    n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(stage, n.dataset.group); });
-    n.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') activate(stage, null); });
-});
-link('.lf-groups li', 'tools');
-$$('.lf-groups details', root).forEach((d, i, all) => d.addEventListener('toggle', () => {
-    if (d.open) all.forEach((o) => { if (o !== d) o.open = false; });
-    activate('tools', d.open ? d.parentElement.dataset.group : null);
+$$('.lf-groups details', root).forEach((d, i, all) => d.addEventListener('toggle', () => { if (d.open) all.forEach((o) => { if (o !== d) o.open = false; }); }));
+const picks = $$('.lf-pick button', root);
+picks.forEach((b) => b.addEventListener('click', () => {
+    const { show } = b.dataset;
+    picks.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    b.parentElement.dataset.on = show;
+    $$('.lf-groups__bar i', root).forEach((n) => n.style.setProperty('--share', n.dataset[show]));
+    $$('.lf-groups__value', root).forEach((n) => { n.textContent = n.dataset[show]; });
 }));
+const charts = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); charts.unobserve(e.target); } }), { threshold: .3 });
+$$('.lf-chart', root).forEach((n) => charts.observe(n));
 
 const follow = () => {
     if (reduce.matches) return;
@@ -161,15 +160,15 @@ function drive(s) {
     const stop = () => { from = null; el.classList.remove('is-turning'); };
     addEventListener('pointerup', stop);
     addEventListener('pointercancel', stop);
-    if (s.id !== 'career' && s.id !== 'tools') return;
+    if (s.id !== 'career') return;
     const at = (e) => { const r = el.getBoundingClientRect(); return s.three.pick(e.clientX - r.left, e.clientY - r.top); };
     let queued = false;
     el.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse' || from || queued) return;
         queued = true;
-        requestAnimationFrame(() => { queued = false; const g = at(e); activate(s.id, g); if (s.id === 'tools') pointGroup(groupRow(g)); el.classList.toggle('is-over', !!g); });
+        requestAnimationFrame(() => { queued = false; const g = at(e); activate(s.id, g); el.classList.toggle('is-over', !!g); });
     });
-    el.addEventListener('pointerleave', () => { activate(s.id, null); if (s.id === 'tools') pointGroup(null); });
+    el.addEventListener('pointerleave', () => { activate(s.id, null); });
     el.addEventListener('click', (e) => { if (!moved) { const g = at(e); activate(s.id, e.pointerType === 'mouse' || g !== s.three.state.active ? g : null); } });
 }
 

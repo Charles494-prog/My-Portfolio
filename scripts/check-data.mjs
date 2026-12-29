@@ -57,8 +57,9 @@ const closed = lofi.replace(/<details[\s\S]*?<\/details>/g, '');
 const words = plain(closed.replace(/<[^>]+>/g, ' ')).trim().split(' ').length;
 if (words > 420) fails.push(`Lo-Fi shows ${words} words before anything is opened; keep it to 420 or fewer`);
 const blocks = (id, group) => MODELS[id]({ compact: false }).items.filter((b) => b.group === group).length;
-[['tests', blocks('suite', 'tests'), DATA.tests.count], ['days', blocks('report', 'before'), DATA.reports.before.value], ['attendees', blocks('audience', 'seats'), DATA.journey.event.attendees], ['tools', MODELS.tools({}).items.length, DATA.skillStats.tools]]
-    .forEach(([what, n, want]) => { if (n !== want) fails.push(`Lo-Fi draws ${n} blocks for ${want} ${what}`); });
+const barOf = (g) => lofi.split(`data-group="${g.id}"`)[1].match(/data-tools="(\d+) tools"/)?.[1];
+[['tests', (lofi.match(/<circle /g) ?? []).length, DATA.tests.count], ['attendees', blocks('audience', 'seats'), DATA.journey.event.attendees], ['tools', DATA.skills.reduce((n, g) => n + Number(barOf(g)), 0), DATA.skillStats.tools]]
+    .forEach(([what, n, want]) => { if (n !== want) fails.push(`Lo-Fi draws ${n} marks for ${want} ${what}`); });
 
 const local = (path) => new URL(`..${path}`, import.meta.url);
 const stale = (why) => fails.push(`resume: ${why}. Run: npm run resume`);

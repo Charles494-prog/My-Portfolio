@@ -1,6 +1,6 @@
 import {
     AmbientLight, CanvasTexture, Color, DirectionalLight, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
-    OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
+    OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { fit, view } from './blocks.js';
@@ -86,16 +86,6 @@ export function createWorld({ coarse, still, onLost, onRestored }) {
             m.renderOrder = 1;
             g.add(m);
         });
-        if (s.model.picture) {
-            const p = s.model.picture;
-            const map = new TextureLoader().load(p.src, () => { s.dirty = true; wake(); });
-            map.colorSpace = SRGBColorSpace;
-            map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-            const m = new Mesh(new PlaneGeometry(p.w, p.d), new MeshBasicMaterial({ map }));
-            m.rotation.x = -Math.PI / 2;
-            m.position.y = p.y;
-            g.add(m);
-        }
         g.visible = false;
         scene.add(g);
         s.group = g;

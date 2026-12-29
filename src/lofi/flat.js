@@ -18,10 +18,6 @@ export function drawFlat(host, model, rect, w, h) {
         const X = side(1, 0) ? 1 : -1, Z = side(0, 1) ? 1 : -1;
         out.push(`<g class="lf-t-${b.tone}"><polygon class="f1" points="${put([P(-1, -1, Z), P(1, -1, Z), P(1, 1, Z), P(-1, 1, Z)])}"/><polygon class="f2" points="${put([P(X, -1, -1), P(X, -1, 1), P(X, 1, 1), P(X, 1, -1)])}"/><polygon points="${put([P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1)])}"/></g>`);
     });
-    if (model.picture) {
-        const p = model.picture, k = f.scale, o = at([-p.w / 2, p.y, -p.d / 2]);
-        out.push(`<image href="${p.src}" width="${p.w}" height="${p.d}" preserveAspectRatio="none" transform="matrix(${v.r[0] * k} ${-v.u[0] * k} ${v.r[2] * k} ${-v.u[2] * k} ${o[0]} ${o[1]})"/>`);
-    }
     host.querySelector('.lf-flat')?.remove();
     host.insertAdjacentHTML('beforeend', `<svg class="lf-flat" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${out.join('')}</svg>`);
 }

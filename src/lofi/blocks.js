@@ -1,8 +1,7 @@
-import { work, reports, tests, journey, skills } from '../data/portfolio.js';
+import { work, journey } from '../data/portfolio.js';
 
 export const TONES = {
     intern: ['software'], developer: ['software'], techhead: ['systems', 'broadcast'], video: ['broadcast'],
-    software: 'software', mobile: 'software', data: 'software', net: 'systems', linux: 'systems', windows: 'systems', av: 'broadcast',
 };
 
 const monthOf = (v) => { const [y, m = '1'] = String(v).split('-'); return Number(y) * 12 + Number(m) - 1; };
@@ -35,27 +34,6 @@ function career({ compact }) {
     return { items, labels, lines, box: [0, 0, -depth / 2 - 1, last - first, height, end + 1], az: compact ? -34 : -25, el: compact ? 50 : 45 };
 }
 
-function report() {
-    const items = [], n = reports.before.value, cols = 6, s = .86;
-    for (let i = 0; i < n; i += 1) items.push({ x: i % cols, y: s / 2, z: Math.floor(i / cols), w: s, h: s, d: s, tone: 'plain', group: 'before', order: i / n * .7 });
-    const h = reports.after.max / 24;
-    const x = cols + 1.4, z = Math.ceil(n / cols) - 1;
-    items.push({ x, y: h * s / 2, z, w: s, h: h * s, d: s, tone: 'software', group: 'after', order: .9 });
-    return { items, lines: [], labels: [
-        { text: reports.before.text, x: -s / 2, z: z + 1.25, size: .8, align: 'left' },
-        { text: reports.after.text, x: x - s / 2, z: z + 1.25, size: .8, align: 'left' },
-    ], box: [-.5, 0, -.5, x + 3.2, s, z + 1.7], az: -30, el: 36 };
-}
-
-function suite() {
-    const items = [], side = 5, layer = side * side, n = tests.count, s = .85;
-    for (let i = 0; i < n; i += 1) {
-        const l = Math.floor(i / layer), r = i % layer;
-        items.push({ x: r % side, y: l + s / 2, z: Math.floor(r / side), w: s, h: s, d: s, tone: 'software', group: 'tests', order: l / (n / layer) * .8 + (r / layer) * .04 });
-    }
-    return { items, lines: [], labels: [], box: [-.5, 0, -.5, side - .5, n / layer, side - .5], az: -34, el: 28, high: 2.6 };
-}
-
 function audience() {
     const items = [], n = journey.event.attendees, s = .72;
     const arc = 2.3, r0 = 6, gap = 1.12, rows = [];
@@ -73,21 +51,7 @@ function audience() {
     return { items, lines: [], labels: [], box: [-far * .93, 0, -1.4, far * .93, rows.length * .3 + s, far + .2], az: -148, el: 34 };
 }
 
-function tools() {
-    const items = [], w = 2.3, pitch = 3.5;
-    const most = Math.max(...skills.map((g) => g.items.length));
-    skills.forEach((g, i) => {
-        g.items.forEach((_, k) => items.push({ x: i * pitch, y: k + .43, z: 0, w, h: .86, d: w, tone: TONES[g.id], group: g.id, order: i * .06 + k / most * .5 }));
-    });
-    return { items, labels: [], lines: [], box: [-w / 2, 0, -w / 2, (skills.length - 1) * pitch + w / 2, most, w / 2], az: -28, el: 24, high: 2.4 };
-}
-
-function plate() {
-    const w = 16, d = 10, h = .7;
-    return { items: [{ x: 0, y: h / 2, z: 0, w, h, d, tone: 'systems', group: 'plate', order: 0 }], labels: [], lines: [], picture: { src: '/img/eskwela-site.webp', w: w - .5, d: d - .5, y: h + .02 }, box: [-w / 2, 0, -d / 2, w / 2, h, d / 2], az: -24, el: 48 };
-}
-
-export const MODELS = { career, report, suite, audience, tools, plate };
+export const MODELS = { career, audience };
 
 export function view(az, el) {
     const a = az * Math.PI / 180, e = el * Math.PI / 180;

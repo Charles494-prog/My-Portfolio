@@ -93,3 +93,6 @@ Evidence: `.verify/2026-12-29-web-chat-terminal/`.
 - [x] **"They can interact with the cmd with simple commands"**: help, education, certs, awards, projects, skills, work, contact, resume, whoami, clear; also as buttons. `src/scenes/s11b-shell.js` Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-terminal.png`.
 - [x] **"I can't scroll"**: the wheel and finger scroll lists inside windows. `src/main.js` Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-mytools.png`.
 - [x] MyTools (part 11): categories on the left, tools as tiles on the right; years of experience in place of stars, in Hi-Fi and Lo-Fi Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-mytools.png`.
+
+## Lo-Fi with graphs (2026-12-29)
+- [x] **"More premium looking, the same 3D is redundant, use graphs"**: 3D stays only on the career model and the event seats. Reports are two bars on one scale, tests are 500 dots, skills are a bar chart with a Years / Tools switch, E-Skwela is a flat screenshot. Buttons and lists no longer rise as blocks. `src/lofi/*` Pictures: `.verify/2026-12-29-lofi-graphs/`.
