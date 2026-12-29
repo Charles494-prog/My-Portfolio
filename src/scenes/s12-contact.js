@@ -88,7 +88,7 @@ export default {
                 btn.type = 'button';
                 btn.className = old.className;
                 btn.setAttribute('aria-label', label);
-                btn.append(old.querySelector('svg'));
+                btn.append(...old.querySelectorAll('svg'));
                 btn.insertAdjacentHTML('beforeend', `<span class="mac-tip">${label.split(':')[0]}</span>`);
                 btn.addEventListener('click', () => run(btn));
                 li.append(btn);

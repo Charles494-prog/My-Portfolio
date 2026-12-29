@@ -116,13 +116,17 @@ export function createCursor({ gsap, theme, isMobile, touch = false, canvas = nu
         return 'arrow';
     }
 
+    const lastSpot = new WeakMap();
     function resolve(target) {
         if (target && typeof target.x === 'number') return new THREE.Vector2(target.x * innerWidth, target.y * innerHeight);
         const el = typeof target === 'string' ? (scopeRoot.querySelector(target) ?? document.querySelector(target)) : target?.el ?? target;
         if (!el?.getBoundingClientRect) return new THREE.Vector2(innerWidth / 2, innerHeight / 2);
         const at = target?.at ?? [.5, .5];
         const r = el.getBoundingClientRect();
-        return new THREE.Vector2(r.left + r.width * at[0], r.top + r.height * at[1]);
+        if (!r.width && !r.height) return (lastSpot.get(el) ?? px).clone();
+        const spot = new THREE.Vector2(r.left + r.width * at[0], r.top + r.height * at[1]);
+        lastSpot.set(el, spot);
+        return spot.clone();
     }
 
     function frame() {

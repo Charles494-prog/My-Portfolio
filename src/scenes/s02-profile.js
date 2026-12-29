@@ -196,6 +196,10 @@ export default {
             .add(cursor.signal((f) => { setPosted(f); comment.classList.toggle('is-raw', f); compose.classList.toggle('is-focus', !f); typed.textContent = f ? '' : MSG; compose.classList.toggle('is-typing', !f); }), '+=.35')
             .add('posted')
             .fromTo(comment, { autoAlpha: 0, y: 8, scale: .96, transformOrigin: '0% 0%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING, ...F }, 'posted')
+            .to(intro, { y: () => {
+                const cur = gsap.getProperty(intro, 'y') || 0, r = intro.getBoundingClientRect();
+                return phone ? cur : Math.round(cur + Math.max(Math.min(0, 16 - r.top), Math.min(0, window.innerHeight - 96 - r.bottom)));
+            }, duration: DUR.base, ease: IO }, 'posted')
             .add(cursor.signal((f) => comment.classList.toggle('is-raw', !f)), 'posted+=.6')
             .add(cursor.exit({ to: 'right' }), 'posted+=.3');
 

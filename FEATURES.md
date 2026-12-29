@@ -79,3 +79,9 @@ Pictures and video: `.verify/2026-12-29-better-exits/`.
 - [x] **New projects**: Celebrity Bluff Game Show (link) and Traffic Data Analytics & Optimization (confidential, in progress; no details). `src/scenes/projects.js` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
 - [x] **"I still want the designer look"**: blue pages with giant type behind the cover and parts 1, 4, 5 and 10 to 13, large pale words on 3 and 8, art wallpaper on the desktop. `src/shell/backdrop.js`, `backdrop.css`, `public/scenes/wallpaper*.svg` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
 - [x] **"Résumé that passes the filter machine, professional, formal fonts"**: one column, plain headings, Cambria/Caladea, two pages. Same layout in the Word files. `src/data/resume.js`, `scripts/resume-document.mjs`, `npm run resume` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+
+## Black dark mode and part 2 fix (2026-12-29)
+Evidence: `.verify/2026-12-29-black-dark-mode/`. The user is also testing these by hand.
+- [x] **"I think it's good if the background is black in dark mode"**: `src/shell/backdrop.css`
+- [x] **Part 2**: the pointer no longer jumps to the corner, the reactions no longer cover the signature, no scrollbar. `src/shell/cursor.js`, `src/scenes/s02-profile.*`
+- [x] **"There is a null in the dock"** (part 13): removed. `src/scenes/s12-contact.js`

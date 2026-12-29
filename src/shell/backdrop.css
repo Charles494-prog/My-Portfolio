@@ -1,6 +1,6 @@
 :root { --page-deep: #1f4a8a; --page-word: rgba(255, 255, 255, .13); --page-word-plain: #e6ecf5; }
-:root[data-theme="dark"] { --page-deep: #14305c; --page-word: rgba(255, 255, 255, .1); --page-word-plain: #121c2f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page-deep: #14305c; --page-word: rgba(255, 255, 255, .1); --page-word-plain: #121c2f; } }
+:root[data-theme="dark"] { --bg: #000; --page-deep: #000; --page-word: #17191e; --page-word-plain: #17191e; --back-fill: rgba(38, 42, 51, .8); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #000; --page-deep: #000; --page-word: #17191e; --page-word-plain: #17191e; --back-fill: rgba(38, 42, 51, .8); } }
 .backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .backdrop__page { position: absolute; inset: 0; background: var(--page-deep); clip-path: inset(100% 0 0 0); transition: clip-path .9s cubic-bezier(.65, 0, .35, 1); }
 :root[data-page="deep"] .backdrop__page { clip-path: inset(0); }
@@ -24,7 +24,7 @@
 :root[data-page="deep"] :is(.step-count, .step-count #stepNow, .rail-chapter, .rail-beat) { transition-delay: .05s; }
 @media (max-height: 760px) { :root[data-page="deep"]:not([data-device="mobile"]) :is(.step-count, .rail-label) { padding: .4rem .7rem; border-radius: 10px; background: var(--page-deep); } }
 :root[data-page="deep"]:not([data-device="mobile"]) .stepper .step-next.is-ready { background: #fff; border-color: #fff; color: #1f4a8a; box-shadow: 0 0 0 1px rgba(31, 74, 138, .35), 0 3px 14px rgba(15, 30, 54, .45); }
-:root[data-page="deep"]:not([data-device="mobile"]) .stepper :is(.step-next, .step-back):not(.is-ready) { background: rgba(17, 44, 88, .72); border-color: rgba(255, 255, 255, .55); color: #fff; }
+:root[data-page="deep"]:not([data-device="mobile"]) .stepper :is(.step-next, .step-back):not(.is-ready) { background: var(--back-fill, rgba(17, 44, 88, .72)); border-color: rgba(255, 255, 255, .55); color: #fff; }
 :root[data-page="deep"] .intro { background: transparent; }
 :root[data-page="deep"] .s01-chat [class*="rep"] :is(h1, p) { color: #fff; }
 .intro-inner { max-width: 62rem; }

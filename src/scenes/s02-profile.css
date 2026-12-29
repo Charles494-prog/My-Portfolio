@@ -60,7 +60,7 @@
 .s02-profile .s02-bio:not(.is-open) .s02-bio__preview { display: block; }
 .s02-profile .s02-bio:not(.is-open) .s02-bio__full, .s02-profile .s02-bio:not(.is-open) .s02-sign { display: none; }
 
-.s02-profile .s02-post__stats { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; margin-top: var(--space-3); font-size: .85rem; color: var(--muted); }
+.s02-profile .s02-post__stats { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; margin-top: 2rem; font-size: .85rem; color: var(--muted); }
 .s02-profile .s02-post__count { display: inline-flex; align-items: center; gap: .35rem; }
 .s02-profile .s02-post.is-unloved .s02-post__count, .s02-profile .s02-post.is-pending .s02-post__ccount { visibility: hidden; }
 .s02-profile .s02-post__bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding-top: .25rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
@@ -75,7 +75,7 @@
 .s02-profile .s02-post:not(.is-unloved) .s02-act__l--love { display: inline; }
 
 /* Reaction picker: a pill above Like; each face springs up in turn (SPRING_POP, see JS). */
-.s02-profile .s02-react { position: absolute; left: 0; bottom: calc(100% + .35rem); z-index: 3; display: flex; gap: .3rem; padding: .35rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); box-shadow: var(--shadow); visibility: hidden; transform-origin: 1.5rem 100%; }
+.s02-profile .s02-react { position: absolute; left: 0; bottom: calc(100% + .3rem); z-index: 3; display: flex; gap: .3rem; padding: .35rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); box-shadow: var(--shadow); visibility: hidden; transform-origin: 1.5rem 100%; }
 .s02-profile .s02-rx { --c: #f5c33b; display: grid; place-items: center; width: clamp(2rem, 8vw, 2.6rem); aspect-ratio: 1; border-radius: 50%; background: var(--c); transition: scale .2s var(--ease-spring-pop, ease); }
 .s02-profile .s02-rx svg { width: 62%; height: 62%; fill: #fff; }
 .s02-profile .s02-rx--like { --c: var(--machine); }
@@ -251,3 +251,5 @@
 :root[data-device="mobile"] .s02-profile .s02-skel__cover { border-radius: 0 !important; height: 132px; }
 /* Nothing scrolls into view above the app's status bar (the strip behind the top toggles stays page colour). */
 :root[data-device="mobile"] .s02-ios__top::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--fb-top); background: var(--bg); }
+.s02-profile .s02-post.is-unloved .s02-post__count { opacity: 0 !important; visibility: hidden !important; }
+:is(#s02-profile, #s03-belief) .scene-stage { scrollbar-width: none; }
