@@ -111,6 +111,12 @@ glide(root.querySelector('.lf-jobs'));
 glide(root.querySelector('.lf-best'), { pad: 24, rise: 22 });
 glide(root.querySelector('#projects .lf-more ul'));
 $$('.lf-creds ul', root).forEach((n) => glide(n, { rise: 11 }));
+glide(root.querySelector('.lf-groups'));
+$$('.lf-btn', root).forEach((n) => ['pointerenter', 'pointerleave'].forEach((t) => n.addEventListener(t, (e) => {
+    const r = n.getBoundingClientRect();
+    n.style.setProperty('--x', `${e.clientX - r.left}px`);
+    n.style.setProperty('--y', `${e.clientY - r.top}px`);
+})));
 
 const info = Object.fromEntries(work.map((w) => [w.id, [w.role, `${w.org}${w.note ? `, ${w.note.toLowerCase()}` : ''}, ${w.dates}`]]));
 const readout = root.querySelector('[data-readout]');

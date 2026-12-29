@@ -96,3 +96,4 @@ Evidence: `.verify/2026-12-29-web-chat-terminal/`.
 
 ## Lo-Fi with graphs (2026-12-29)
 - [x] **"More premium looking, the same 3D is redundant, use graphs"**: 3D stays only on the career model and the event seats. Reports are two bars on one scale, tests are 500 dots, skills are a bar chart with a Years / Tools switch, E-Skwela is a flat screenshot. Buttons and lists no longer rise as blocks. `src/lofi/*` Pictures: `.verify/2026-12-29-lofi-graphs/`.
+- [x] **"More premium hover effects, recolor, it stands out"**: in Lo-Fi, buttons fill with color from the pointer; job, project, skill and credential rows turn red, yellow or black; the two result cards change color. `src/lofi/*` Pictures: `.verify/2026-12-29-lofi-hover/`.

@@ -51,9 +51,9 @@ html[data-view="lofi"] ::selection { background: var(--lf-broadcast); color: #11
     .lf-top__name:hover { background-size: 100% 2px; }
 }
 .lf-arrow { width: .8em; height: .8em; flex: none; stroke-width: 2; }
-.lf-t-software { --t: var(--lf-software); }
-.lf-t-systems { --t: var(--lf-systems); }
-.lf-t-broadcast { --t: var(--lf-broadcast); }
+.lf-t-software { --t: var(--lf-software); --on: #111213; }
+.lf-t-systems { --t: var(--lf-systems); --on: var(--bg); }
+.lf-t-broadcast { --t: var(--lf-broadcast); --on: #111213; }
 .lf-t-plain { --t: var(--lf-plain); }
 
 .lf-rise { opacity: 0; transform: translateY(2.75rem); }
@@ -85,7 +85,7 @@ html[data-view="lofi"] .view-switch__opt { border-radius: 8px; font-size: .85rem
 .lf-btn, .lf-more summary, html[data-view="lofi"] .theme-toggle { transition: background-color .2s, color .2s, border-color .2s; }
 .lf-glides { position: relative; }
 .lf-glides > li:not(.lf-glide) { position: relative; z-index: 1; }
-.lf-glides > li.lf-glide { position: absolute; z-index: 0; top: 0; left: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--surface-solid); opacity: 0; pointer-events: none; transition: opacity .2s, translate .5s cubic-bezier(.3, 1.12, .4, 1), width .5s var(--ease-out), height .42s var(--ease-out); }
+.lf-glides > li.lf-glide { position: absolute; z-index: 0; top: 0; left: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--side); opacity: 0; pointer-events: none; transition: background-color .35s, opacity .2s, translate .5s cubic-bezier(.3, 1.12, .4, 1), width .5s var(--ease-out), height .42s var(--ease-out); }
 .lf-glides.is-hot > li.lf-glide { opacity: 1; }
 .lf-glides > li:not(.lf-glide) { transition: border-color .25s; }
 .lf-glides > li.is-over, .lf-glides > li.is-over + li { border-top-color: transparent; }
@@ -100,9 +100,6 @@ html[data-view="lofi"] .view-switch__opt { border-radius: 8px; font-size: .85rem
 @media (hover: hover) {
     .lf-more summary:hover { border-color: var(--ink); background: var(--lf-lift, var(--surface-solid)); }
     html[data-view="lofi"] .view-switch[data-on="lofi"]:has([data-view="hifi"]:hover) .view-switch__thumb { transform: translateX(86%); }
-    .lf-btn--main:hover { border-color: var(--lf-software); background: var(--lf-software); color: #111213; }
-    .lf-contact .lf-btn--main:hover { border-color: #f6f6f6; background: #f6f6f6; }
-    .lf-btn:not(.lf-btn--main):hover { background: var(--lf-lift, var(--surface-solid)); }
     html[data-view="lofi"] .theme-toggle:hover { border-color: var(--ink); background: var(--surface-solid); }
     .lf-a:hover .lf-arrow { transform: translate(3px, -3px); }
     details:not([open]) > summary:hover .lf-plus { transform: rotate(90deg); }
@@ -278,3 +275,40 @@ html[data-view="lofi"] .rv__seg::before { border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { html[data-view="lofi"] { scroll-behavior: auto; } .lf-bar, .lf-bar.is-on, .lf-btn, .lf-nav-lit, .lf-top__name, .lf-glides > li.lf-glide, .lf-glides > li > *, .lf-more summary, html[data-view="lofi"] .theme-toggle, .lf-a .lf-arrow, .lf-plus, .lf-plus .v { transition: none !important; } .lf-a > span, .lf-a, .lf-mail a { animation: none !important; } .lf-btn, .lf-glides > li.is-over > *, .lf-jobs > li.is-over > div, .lf-more summary, .lf-glide, html[data-view="lofi"] .theme-toggle, .lf-a:hover .lf-arrow, summary:hover .lf-plus { transform: none !important; } }
 
 @media (prefers-reduced-motion: reduce) { .lf-bars__track i, .lf-groups__bar i, .lf-dots circle, .lf-shot img { transition: none; } .lf-shot:hover img { transform: none; } }
+
+.lf-glides > li:not(.lf-glide) { transition: color .25s, border-color .25s; }
+.lf-glides > li.is-over { --paper: var(--t); --word: var(--on); color: var(--word); }
+.lf-glides > li.is-over :is(h3, p, b, span, .lf-a, summary) { color: var(--word); }
+.lf-glides > li.is-over .lf-groups__bar i { background: var(--word) !important; }
+.lf-glides.is-hot > li:not(.is-over):not(.lf-glide) > * { opacity: .55; }
+.lf-jobs > li.is-over > div { transform: translate(10px, 0); }
+.lf-btn { --fill: var(--lf-broadcast); --fill-ink: #111213; isolation: isolate; overflow: hidden; }
+.lf-btn--main { --fill: var(--lf-software); }
+.lf-contact .lf-btn { --fill: #111213; --fill-ink: #ffffff; }
+.lf-contact .lf-btn--main { --fill: #ffc21a; --fill-ink: #111213; }
+.lf-btn::before { content: ""; position: absolute; z-index: -1; inset: -2px; background: var(--fill); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .55s cubic-bezier(.16, 1, .3, 1); }
+.lf-btn:focus-visible { border-color: var(--fill); color: var(--fill-ink); }
+.lf-btn:focus-visible::before { clip-path: circle(150% at 50% 50%); }
+.lf-btn:active { transform: scale(.97); }
+.lf-nav-lit { background: var(--lf-software); }
+.lf-nav-lit span { color: #111213; }
+.lf-panel { transition: background-color .4s; }
+@media (hover: hover) {
+    .lf-btn:hover { border-color: var(--fill); color: var(--fill-ink); }
+    .lf-btn:hover::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+    .lf-a:hover > span:first-child, .lf-a:not(:has(span)):hover, .lf-mail a:hover { background: var(--word, var(--ink)); color: var(--paper, var(--bg)) !important; box-shadow: 0 0 0 5px var(--word, var(--ink)); border-radius: 1px; animation: none; }
+    .lf-more summary:hover { border-color: var(--lf-broadcast); background: var(--lf-broadcast); color: #111213; }
+    .lf-contact .lf-more summary:hover { border-color: #111213; background: #111213; color: #ffffff; }
+    .lf-pick button[aria-pressed="false"]:hover { background: var(--lf-broadcast); color: #111213; }
+    html[data-view="lofi"] .theme-toggle:hover { border-color: var(--lf-broadcast); background: var(--lf-broadcast); color: #111213; }
+    .lf-panel:hover { background: var(--lf-broadcast); }
+    .lf-panel + .lf-panel:hover { background: var(--lf-software); }
+    .lf-panel:hover :is(h3, p, small, b) { color: #111213; }
+    .lf-panel:hover .lf-bars__track { border-color: #111213; }
+    .lf-panel:hover .lf-bars__track i { background: #111213; }
+    .lf-panel:hover .lf-bars__row--after i { background: #d42a10; }
+    .lf-panel:hover .is-in .lf-dots circle { fill: #111213; }
+    .lf-shot { transition: box-shadow .35s; }
+    .lf-shot:hover { box-shadow: 0 0 0 6px var(--lf-software), var(--shadow); }
+}
+@media (prefers-reduced-motion: reduce) { .lf-btn::before, .lf-panel, .lf-shot, .lf-glides > li:not(.lf-glide) { transition: none; } .lf-btn:active { transform: none; } }

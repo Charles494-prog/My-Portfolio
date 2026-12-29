@@ -12,6 +12,7 @@ const DONE = {
     staff: 'Administrative office work alongside college.',
 };
 const BEST = ['repwise', 'stride', 'dungeon'];
+const ACCENTS = ['software', 'broadcast', 'systems'];
 const SHOWN_TOOLS = 3;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const keep = (s) => esc(s).replace(/ /g, '&nbsp;');
@@ -35,7 +36,7 @@ const bar = (id, text, share) => `<div class="lf-bars__row lf-bars__row--${id}">
 const yearsOf = (g) => parseInt(experience(g), 10);
 const most = (f) => Math.max(...skills.map(f));
 const MAX = { years: most(yearsOf), tools: most((g) => g.items.length) };
-const cred = (title, list) => `<div><h3>${title}</h3><ul>${list.map((x) => `<li><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></li>`).join('')}</ul></div>`;
+const cred = (title, list, tone) => `<div class="lf-t-${tone}"><h3>${title}</h3><ul>${list.map((x) => `<li><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></li>`).join('')}</ul></div>`;
 
 export function lofiHTML() {
     const eskwela = find('eskwela');
@@ -59,7 +60,7 @@ export function lofiHTML() {
 
 <section class="lf-sec" id="experience" aria-labelledby="lf-h-exp">
     <h2 id="lf-h-exp">Experience</h2>
-    <ol class="lf-jobs">${work.map((w) => `<li class="lf-job lf-t-${TONES[w.id]?.at(-1) ?? 'plain'}">
+    <ol class="lf-jobs">${work.map((w) => `<li class="lf-job lf-t-${TONES[w.id]?.at(-1) ?? 'systems'}">
         <div><h3>${esc(w.role)}</h3><p class="lf-job__org">${esc(w.org)}${w.note ? `, ${esc(w.note.toLowerCase())}` : ''}</p></div>
         <p class="lf-job__done">${esc(DONE[w.id])}</p>
         <p class="lf-job__when">${esc(w.dates)}</p>
@@ -74,23 +75,23 @@ export function lofiHTML() {
         <article class="lf-panel"><h3>${esc(cap(tests.approx))} automated tests</h3><p>Every one passes before a release goes out.</p>
             <div class="lf-chart">${dots(tests.count)}<small>Each dot is a test.</small></div></article>
     </div>
-    ${result('audience', `${journey.event.attendees} blocks seated in curved rows in front of a stage.`, `${journey.event.attendees} people at a <span class="lf-nowrap">${esc(journey.event.name)}</span>`, `I was the ${esc(journey.event.role)}. Each block is a person.`)}
+    ${result('audience', `${journey.event.attendees} blocks seated in curved rows in front of a stage.`, `${journey.event.attendees} people at&nbsp;a <span class="lf-nowrap">${esc(journey.event.name)}</span>`, `I was the ${esc(journey.event.role)}. Each block is a person.`)}
 </section>
 
 <section class="lf-sec" id="projects" aria-labelledby="lf-h-proj">
     <h2 id="lf-h-proj">Projects</h2>
     <article class="lf-lead"><a class="lf-shot" href="${esc(linkOf(eskwela).href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/img/eskwela-site.webp" alt="" loading="lazy" decoding="async"></a>
         <div><h3>${esc(eskwela.name)}</h3><p>${esc(firstLine(eskwela.desc))}</p>${projectLink(eskwela)}</div></article>
-    <ul class="lf-best">${BEST.map(find).map((p) => `<li><h3>${esc(p.name)}</h3><p>${esc(firstLine(p.desc))}</p>${projectLink(p)}</li>`).join('')}</ul>
+    <ul class="lf-best">${BEST.map(find).map((p, i) => `<li class="lf-t-${ACCENTS[i]}"><h3>${esc(p.name)}</h3><p>${esc(firstLine(p.desc))}</p>${projectLink(p)}</li>`).join('')}</ul>
     <details class="lf-more"><summary>${PLUS}${restOfProjects.length} more projects</summary>
-        <ul>${restOfProjects.map((p) => `<li><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${linkOf(p) ? projectLink(p) : '<span class="lf-quiet">Confidential, no public link</span>'}</li>`).join('')}</ul></details>
+        <ul>${restOfProjects.map((p, i) => `<li class="lf-t-${ACCENTS[i % ACCENTS.length]}"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${linkOf(p) ? projectLink(p) : '<span class="lf-quiet">Confidential, no public link</span>'}</li>`).join('')}</ul></details>
 </section>
 
 <section class="lf-sec" id="skills" aria-labelledby="lf-h-skills">
     <h2 id="lf-h-skills">Skills</h2>
     <div class="lf-skills">
         <div class="lf-pick" role="group" aria-label="What the bars show"><button type="button" data-show="years" aria-pressed="true">Years</button><button type="button" data-show="tools" aria-pressed="false">Tools</button></div>
-        <ul class="lf-groups lf-chart">${skills.map((g) => { const y = yearsOf(g), t = g.items.length; return `<li data-group="${g.id}"><details><summary><span class="lf-groups__name"><b>${esc(g.name)}</b><span class="lf-groups__few">${esc(g.items.slice(0, SHOWN_TOOLS).join(', '))}</span></span><span class="lf-groups__bar"><i style="--share:${y / MAX.years}" data-years="${y / MAX.years}" data-tools="${t / MAX.tools}"></i></span><span class="lf-groups__value" data-years="${experience(g)}" data-tools="${t} tools">${experience(g)}</span>${PLUS}</summary>
+        <ul class="lf-groups lf-chart">${skills.map((g) => { const y = yearsOf(g), t = g.items.length; return `<li class="lf-t-broadcast" data-group="${g.id}"><details><summary><span class="lf-groups__name"><b>${esc(g.name)}</b><span class="lf-groups__few">${esc(g.items.slice(0, SHOWN_TOOLS).join(', '))}</span></span><span class="lf-groups__bar"><i style="--share:${y / MAX.years}" data-years="${y / MAX.years}" data-tools="${t / MAX.tools}"></i></span><span class="lf-groups__value" data-years="${experience(g)}" data-tools="${t} tools">${experience(g)}</span>${PLUS}</summary>
             <div class="lf-groups__all"><p>${esc(g.items.join(', '))}</p><span class="lf-years"><b>${experience(g)} of experience</b> ${esc(g.where)}</span></div></details></li>`; }).join('')}</ul>
     </div>
 </section>
@@ -98,7 +99,7 @@ export function lofiHTML() {
 <section class="lf-sec" id="education" aria-labelledby="lf-h-edu">
     <h2 id="lf-h-edu">${esc(education[0].title)}</h2>
     <p class="lf-school">${esc(education[0].detail)}</p>
-    <div class="lf-creds">${cred('Certifications', certifications)}${cred('Awards', awards.filter((a) => a.title !== journey.event.name))}</div>
+    <div class="lf-creds">${cred('Certifications', certifications, 'software')}${cred('Awards', awards.filter((a) => a.title !== journey.event.name), 'broadcast')}</div>
 </section>
 
 <section class="lf-contact" id="contact" aria-labelledby="lf-h-con">
