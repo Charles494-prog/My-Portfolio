@@ -62,3 +62,28 @@
 /* Item 93 mobile: no visible scrollbar in the terminal. */
 :root[data-device="mobile"] .s11b-term__body { scrollbar-width: none; padding-inline: .85rem; }
 :root[data-device="mobile"] .s11b-term__body::-webkit-scrollbar { display: none; }
+
+.s11b-term { grid-template-rows: auto minmax(0, 1fr) auto; }
+.s11b-term__body.is-run > .s11b-pre, .s11b-term__body.is-clear > :not(.s11b-log) { display: none; }
+.s11b-term .s11b-art { container-type: inline-size; margin: .6rem 0 0; }
+.s11b-art__word { margin: 0; overflow: hidden; font: 400 min(1.05rem, calc(100cqi / 36 / .62))/1 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; color: color-mix(in srgb, var(--machine) 55%, var(--bg)); }
+.s11b-art__cap { margin: .6rem 0 0; min-height: 3.1em; color: var(--bg); text-wrap: balance; }
+.s11b-prompt { display: flex; align-items: center; gap: .6em; min-height: 2.6em; padding-inline: 1rem; }
+.s11b-prompt input { flex: 1; min-width: 0; padding: .2em 0; border: 0; border-radius: 0; outline: 0; background: none; color: var(--bg); font: inherit; caret-color: var(--bg); }
+.s11b-prompt input::placeholder { color: color-mix(in srgb, var(--bg) 58%, var(--ink)); opacity: 1; }
+.s11b-prompt:focus-within { box-shadow: 0 1px 0 color-mix(in srgb, var(--machine) 55%, var(--bg)); }
+.s11b-term__body a { color: color-mix(in srgb, var(--machine) 55%, var(--bg)); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.s11b-keys { display: flex; flex-wrap: wrap; gap: .4rem; padding: .2rem 1rem .8rem; }
+.s11b-foot { border-top: 1px solid color-mix(in srgb, var(--bg) 14%, transparent); font: 400 clamp(.78rem, 1.5vw, .86rem)/1.55 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; color: var(--bg); }
+.s11b-keys button { min-height: 32px; padding: 0 .75rem; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--bg) 15%, var(--ink)); color: var(--bg); font: 500 .8rem/1 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; cursor: pointer; }
+.s11b-keys button:hover:enabled { background: color-mix(in srgb, var(--bg) 25%, var(--ink)); }
+.s11b-keys button:active:enabled { background: color-mix(in srgb, var(--bg) 34%, var(--ink)); }
+.s11b-keys button:disabled { cursor: default; color: color-mix(in srgb, var(--bg) 62%, var(--ink)); }
+.s11b-keys button:focus-visible, .s11b-term__body a:focus-visible { outline: 2px solid color-mix(in srgb, var(--machine) 55%, var(--bg)); outline-offset: 2px; }
+:root[data-device="mobile"] .s11b-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0 10px 8px; }
+:root[data-device="mobile"] .s11b-keys button { min-height: 44px; padding: 0 2px; font-size: 13px; }
+:root[data-device="mobile"] .s11b-prompt input { font-size: 16px; }
+:root[data-device="mobile"] .s11b-prompt { min-height: 44px; }
+:root[data-device="mobile"] .ios-desk .s11b-term__body.is-run { padding-top: 26px; }
+.s11b-foot { transition: opacity .3s; }
+.s11b-term.is-waiting .s11b-foot { opacity: 0; }

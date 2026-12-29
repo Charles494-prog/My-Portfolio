@@ -587,13 +587,21 @@ function stageCanScroll(dir) {
     return dir > 0 ? st.scrollTop + st.clientHeight < st.scrollHeight - 1 : st.scrollTop > 0;
 }
 
+function innerCanScroll(from, dir) {
+    for (let el = from; el && el !== storyEl && el !== document.body; el = el.parentElement) {
+        if (el.scrollHeight - el.clientHeight < 2 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+        if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+    }
+    return false;
+}
+
 addEventListener('wheel', (e) => {
     if (e.ctrlKey) return;
     const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * scale;
     const dir = Math.sign(d);
     if (!dir) return;
-    if (current >= 0 && stageCanScroll(dir)) return;
+    if (current >= 0 && (stageCanScroll(dir) || (!busy && Math.abs(e.deltaY) >= Math.abs(e.deltaX) && innerCanScroll(e.target, dir)))) return;
     e.preventDefault();
     if (busy) return; // locked while playing
     const m = mounted[current];
@@ -611,7 +619,7 @@ let touch = null, lastSwipe = 0;
 // they never become swipes between parts. See SCENE-CONTRACT "Own gestures".
 addEventListener('touchstart', (e) => {
     if (e.target.closest?.('[data-own-gestures]')) { touch = null; return; }
-    const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY };
+    const t = e.changedTouches[0]; touch = { x: t.clientX, y: t.clientY, inList: innerCanScroll(e.target, 1) || innerCanScroll(e.target, -1) };
 }, { passive: true });
 // Mobile (item 93): a vertical drag scrubs a scrub part continuously (finger follows the road).
 addEventListener('touchmove', (e) => {
@@ -628,12 +636,12 @@ addEventListener('touchmove', (e) => {
 addEventListener('touchend', (e) => {
     if (!touch) return;
     if (touch.scrub) { touch = null; return; }
-    const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y; touch = null;
+    const t = e.changedTouches[0]; const dx = t.clientX - touch.x, dy = t.clientY - touch.y, inList = touch.inList; touch = null;
     const vertical = Math.abs(dy) > Math.abs(dx) * 1.2;
     const dist = vertical ? dy : dx;
     if (Math.abs(dist) < 60 || busy) return;
     const dir = dist < 0 ? 1 : -1;
-    if (vertical && current >= 0 && stageCanScroll(dir)) return;
+    if (vertical && current >= 0 && (stageCanScroll(dir) || inList)) return;
     const m = mounted[current];
     if (isScrub(m)) {
         const p = m.timeline.progress();

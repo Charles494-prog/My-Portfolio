@@ -1,4 +1,4 @@
-import DATA from '../data/portfolio.js';
+import DATA, { experience } from '../data/portfolio.js';
 import { esc } from '../data/render.js';
 import { TONES } from './blocks.js';
 
@@ -82,7 +82,7 @@ export function lofiHTML() {
     <div class="lf-skills">
         <div class="lf-skills__model">${stage('tools', `Stacks of blocks, one block for each tool. ${skills.map((g) => `${g.name}: ${g.items.length}`).join('. ')}.`)}<p>Each block is a tool I work with.</p></div>
         <ul class="lf-groups">${skills.map((g) => `<li class="lf-t-${TONES[g.id]}" data-group="${g.id}"><details><summary>${swatch(TONES[g.id])}<span><b>${esc(g.name)}</b><span class="lf-groups__few">${esc(g.items.slice(0, SHOWN_TOOLS).join(', '))}</span></span>${PLUS}</summary>
-            <div class="lf-groups__all"><p>${esc(g.items.join(', '))}</p><span class="lf-rate" role="img" aria-label="${g.stars} out of 5 stars">${Array.from({ length: 5 }, (_, i) => `<svg viewBox="0 0 20 20" class="${i < g.stars ? 'on' : ''}"><path d="m10 1.8 2.5 5.3 5.8.7-4.3 4 1.1 5.8L10 14.8l-5.1 2.8L6 11.8l-4.3-4 5.8-.7Z"/></svg>`).join('')}</span></div></details></li>`).join('')}</ul>
+            <div class="lf-groups__all"><p>${esc(g.items.join(', '))}</p><span class="lf-years"><b>${experience(g)} of experience</b> ${esc(g.where)}</span></div></details></li>`).join('')}</ul>
     </div>
 </section>
 

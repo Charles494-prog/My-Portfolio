@@ -85,14 +85,17 @@ export const sdlc = {
     ],
 };
 
+const AS_OF = 2026;
+export const experience = (g) => { const n = Math.max(1, AS_OF - g.since); return `${n} year${n > 1 ? 's' : ''}`; };
+
 export const skills = [
-    { id: 'software', name: 'Software', stars: 5, mini: 'code', items: ['PHP', 'JavaScript', 'TypeScript', 'Python', 'Rust', 'Java', 'SQL', 'Laravel', 'React', 'Node.js', 'Tauri', 'Tailwind CSS', 'WordPress', 'Shopify', 'UI/UX design', 'Batch', 'PowerShell'] },
-    { id: 'mobile', name: 'Mobile, testing & DevOps', stars: 4, mini: 'pipe', items: ['Capacitor 8', 'Android (Gradle, signed APK)', 'iOS builds', 'Offline-first apps', 'Local notifications', 'Leaflet / OpenStreetMap', 'GPS tracking', 'GitHub Actions CI/CD', 'Vercel', 'Node.js test runner', 'Chrome DevTools Protocol', 'End-to-end UI testing', 'CSS theming (custom properties)', 'WCAG AA accessibility'] },
-    { id: 'data', name: 'Data', stars: 4, mini: 'data', items: ['MySQL / MariaDB', 'SQLite', 'Database design', 'Excel VBA', 'Power BI', 'Dashboards (Chart.js)', 'Data visualization'] },
-    { id: 'net', name: 'Networking', stars: 4, mini: 'net', items: ['LAN design', 'Routers & switches', 'Firewalls', 'SSH', 'Cybersecurity', 'Cloud computing'] },
-    { id: 'linux', name: 'Linux & virtual machines', stars: 4, mini: 'ssh', items: ['Ubuntu', 'Kali Linux', 'Arch Linux', 'Linux admin', 'Virtual machines', 'Cloud labs', 'SSH'] },
-    { id: 'windows', name: 'Windows troubleshooting', stars: 5, mini: 'bsod', items: ['WhoCrashed (BSOD analysis)', 'DDU (driver cleanup)', 'System Restore', 'Driver troubleshooting', 'Windows admin', 'RustDesk (remote desktop)'] },
-    { id: 'av', name: 'AV & video', stars: 4, mini: 'live', items: ['OBS Studio', 'Live streaming', 'NDI / RTMP', 'Sound systems', 'Premiere Pro'] },
+    { id: 'software', name: 'Software', since: 2023, where: 'Volunteer software developer', mini: 'code', items: ['PHP', 'JavaScript', 'TypeScript', 'Python', 'Rust', 'Java', 'SQL', 'Laravel', 'React', 'Node.js', 'Tauri', 'Tailwind CSS', 'WordPress', 'Shopify', 'UI/UX design', 'Batch', 'PowerShell'] },
+    { id: 'mobile', name: 'Mobile, testing & DevOps', since: 2026, where: 'Repwise and Stride', mini: 'pipe', items: ['Capacitor 8', 'Android (Gradle, signed APK)', 'iOS builds', 'Offline-first apps', 'Local notifications', 'Leaflet / OpenStreetMap', 'GPS tracking', 'GitHub Actions CI/CD', 'Vercel', 'Node.js test runner', 'Chrome DevTools Protocol', 'End-to-end UI testing', 'CSS theming (custom properties)', 'WCAG AA accessibility'] },
+    { id: 'data', name: 'Data', since: 2023, where: 'Records and reports for a nonprofit', mini: 'data', items: ['MySQL / MariaDB', 'SQLite', 'Database design', 'Excel VBA', 'Power BI', 'Dashboards (Chart.js)', 'Data visualization'] },
+    { id: 'net', name: 'Networking', since: 2020, where: 'Volunteer technical team', mini: 'net', items: ['LAN design', 'Routers & switches', 'Firewalls', 'SSH', 'Cybersecurity', 'Cloud computing'] },
+    { id: 'linux', name: 'Linux & virtual machines', since: 2020, where: 'Volunteer technical team', mini: 'ssh', items: ['Ubuntu', 'Kali Linux', 'Arch Linux', 'Linux admin', 'Virtual machines', 'Cloud labs', 'SSH'] },
+    { id: 'windows', name: 'Windows troubleshooting', since: 2020, where: 'Volunteer technical team', mini: 'bsod', items: ['WhoCrashed (BSOD analysis)', 'DDU (driver cleanup)', 'System Restore', 'Driver troubleshooting', 'Windows admin', 'RustDesk (remote desktop)'] },
+    { id: 'av', name: 'AV & video', since: 2019, where: 'Freelance video editing, live broadcasts', mini: 'live', items: ['OBS Studio', 'Live streaming', 'NDI / RTMP', 'Sound systems', 'Premiere Pro'] },
 ];
 
 export const education = [{ title: 'BS Information Technology', detail: 'FEU Roosevelt Marikina, 2022 to 2026', school: 'FEU Roosevelt Marikina', from: 2022, to: 2026 }];

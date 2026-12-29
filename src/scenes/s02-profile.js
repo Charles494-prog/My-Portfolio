@@ -5,6 +5,7 @@
 // Item 22: opens on Part 1's final chat state; the cursor right-clicks Charles's avatar, picks "View profile"
 // from a small context menu, the chat fades out, then the skeleton -> profile sequence runs unchanged.
 import './s02-profile.css';
+import { webChat } from './s01-web.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER, fromOrigin } from '../shell/motion.js';
 import { statusBar } from '../shell/ios.js';
 
@@ -24,8 +25,9 @@ export default {
         const $$ = (s, root = stage) => [...root.querySelectorAll(s)];
 
         const chat = $('.s02-chat');
-        const chatWin = $('.s02-chat__win');
+        const chatWin = $('.s02-chat .s01-win');
         const chatAv = $('.s02-chat__av--last');
+        if (ctx.device !== 'mobile') webChat(chatWin);
         const menu = $('.s02-menu');
         const viewItem = $('.s02-menu__item--view');
         const skel = $('.s02-skel');

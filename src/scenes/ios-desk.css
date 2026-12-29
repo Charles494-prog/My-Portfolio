@@ -164,13 +164,12 @@
     grid-template-columns: 42px minmax(0, 1fr) 16px; column-gap: 12px; min-height: 56px; padding: 8px 14px;
     font: 400 17px/1.25 var(--ios-font);
 }
-:root[data-device="mobile"] .ios-desk .s11-mini { width: 42px; height: 30px; border-radius: 8px; background: var(--surface-2); border-color: transparent; }
-:root[data-device="mobile"] .ios-desk .s11-mini--ssh { background: var(--ink); }
-:root[data-device="mobile"] .ios-desk .s11-mini--bsod { background: var(--machine); }
+:root[data-device="mobile"] .ios-desk .s11-mini { width: 38px; height: 38px; border-radius: 10px; }
 :root[data-device="mobile"] .ios-desk .s11-chev { width: 16px; height: 16px; color: var(--muted); }
 :root[data-device="mobile"] .ios-desk [aria-expanded="false"] > .s11-chev { transform: rotate(-90deg); }
-:root[data-device="mobile"] .ios-desk .s11-chips { padding: 0 14px 14px; }
-:root[data-device="mobile"] .ios-desk .s11-chips li { background: var(--bg); }
+:root[data-device="mobile"] .ios-desk .s11-chips { padding: 2px 12px 14px; }
+:root[data-device="mobile"] .ios-desk .s11-chips li { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 6px; background: var(--bg); font: 500 14px/1.25 var(--ios-font); }
+:root[data-device="mobile"] .ios-desk .s11-chips i { width: 34px; height: 34px; font-size: 12px; }
 :root[data-device="mobile"] .ios-desk .s11-nerd {
     justify-self: stretch; min-height: 48px; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--surface-solid);
     font: 400 17px/1.25 var(--ios-font); color: var(--machine);

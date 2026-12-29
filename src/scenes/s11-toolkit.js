@@ -9,7 +9,6 @@ import { phoneDesk, originAt } from './ios-desk.js';
 import { statusBar } from '../shell/ios.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
-const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
 
 export default {
@@ -31,13 +30,6 @@ export default {
         const msgBox = $('#s11-w-chat .s11-msgs');
         if (msgBox && !msgBox.querySelector('[data-cl-open]')) msgBox.insertAdjacentHTML('beforeend', linksBubbleHTML());
         const unbindPopup = msgBox ? bindContactPopup(msgBox) : () => {};
-
-        // ---------- DOM: stars (meaning lives in aria-label; these are the visuals) ----------
-        $$('.s11-stars').forEach((el) => {
-            const n = Number(el.dataset.stars) || 0;
-            el.innerHTML = Array.from({ length: 5 }, (_, i) =>
-                `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${i < n ? 'is-on' : ''}" d="${STAR}"/></svg>`).join('');
-        });
 
         // ---------- DOM: real, keyboard-usable controls ----------
         const toolsBtn = $('.s11-icon--tools');
@@ -150,29 +142,20 @@ export default {
         // The narrator never dispatches a click on the toolbox; a visitor's click (re)opens or focuses MyTools.
         const onTools = () => openWin(app, toolsBtn);
         // Every skill group expands to its own stack. Accordion: one open at a time so the window fits.
+        const split = () => !mobile && getComputedStyle($('.s11-app__body')).gridTemplateColumns.split(' ').length > 1;
         const groupBtns = $$('button.s11-skill__row');
         const panelOf = (btn) => stage.querySelector(`#${btn.getAttribute('aria-controls')}`);
         const onGroup = (e) => {
             const btn = e.currentTarget;
             const open = btn.getAttribute('aria-expanded') !== 'true';
-            groupBtns.forEach((b) => setExpanded(b, panelOf(b), b === btn ? open : false));
+            setExpanded(nerdBtn, stack, false);
+            groupBtns.forEach((b) => setExpanded(b, panelOf(b), b === btn ? open || split() : false));
         };
         const onNerd = () => setExpanded(nerdBtn, stack, nerdBtn.getAttribute('aria-expanded') !== 'true');
         toolsBtn.addEventListener('click', onTools);
         groupBtns.forEach((b) => b.addEventListener('click', onGroup));
         nerdBtn.addEventListener('click', onNerd);
 
-        // LIVE timecode on the AV mini icon
-        const tc = $('.s11-tc');
-        const pad = (v) => String(v).padStart(2, '0');
-        let lastSec = -1;
-        const offFrame = ctx.onFrame((dt, t) => {
-            if (reducedMotion || !tc) return;
-            const s = Math.floor(t);
-            if (s === lastSec) return;
-            lastSec = s;
-            tc.textContent = `${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
-        });
 
         // ---------- Timeline (end state = MyTools open on the desktop, Software expanded) ----------
         // Round 4 item 34: the cursor closes the browser, the desktop and Dock show, it clicks the 3D toolbox in
@@ -181,8 +164,9 @@ export default {
         const closeBtn = $('.s11-browser__close');
         const menuApp = $('.s11-menu-app');
         const dock = $('.mac-dock');
-        const rows = $$('.s11-skill');
-        const starsOn = $$('.s11-stars .is-on');
+        const rows = $$(mobile ? '.s11-skill' : '.s11-skill__row');
+        const tiles = $$('#s11-software .s11-chips > li');
+        const years = $$('.s11-skill__row .s11-years');
         const fr = { immediateRender: false };
         const io = SPRING;
         const setMenu = (name) => () => { menuApp.textContent = name; };
@@ -192,7 +176,7 @@ export default {
             gsap.set(app, { autoAlpha: 0, scale: .2, y: 80 });
             gsap.set(dock, { yPercent: 160 });
             gsap.set([...rows, nerdBtn], { autoAlpha: 0 });
-            gsap.set(starsOn, { scale: 0, transformOrigin: '50% 50%' });
+            gsap.set(years, { autoAlpha: 0 });
         }
 
         const tl = gsap.timeline({ defaults: { ease: io } });
@@ -298,12 +282,13 @@ export default {
 
         // 3. The skill menu fills in; stars pop.
         tl.fromTo(rows, { autoAlpha: 0, x: -12, scale: .97 }, { autoAlpha: 1, x: 0, scale: 1, duration: DUR.base, stagger: STAGGER, ...fr }, 'open+=.75')
-            .fromTo(starsOn, { scale: 0 }, { scale: 1, duration: DUR.fast, stagger: .02, ease: SPRING_POP, ...fr }, 'open+=.95');
+            .fromTo(years, { autoAlpha: 0, x: 8 }, { autoAlpha: 1, x: 0, duration: DUR.fast, stagger: STAGGER, ...fr }, 'open+=.95');
 
         // 4. Expand Software.
         tl.add(cursor.moveTo({ el: swBtn, at: [.35, .5] }, { duration: DUR.slow }), 'open+=1.4')
             .add(cursor.click({ onClick: (fwd) => setExpanded(swBtn, chips, fwd) }))
-            .fromTo(chips, { autoAlpha: 0, y: -6, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, stagger: STAGGER, ...fr });
+            .fromTo(chips, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUR.fast, ...fr }, '<.12')
+            .fromTo(tiles, { autoAlpha: 0, y: 10, scale: .9 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, stagger: .03, ease: SPRING_POP, ...fr }, '<');
 
         // 5. Hover (not click) the opt-in Tech Stack button: the visitor opens it. Then leave.
         tl.fromTo(nerdBtn, { autoAlpha: 0, y: 8, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.base, ease: SPRING_POP, ...fr })
@@ -320,8 +305,8 @@ export default {
                 resetWins();
                 gsap.set(ghost, { autoAlpha: 0 });
                 gsap.set(desk, { clearProps: 'opacity,visibility,transform' });
-                gsap.set([app, dock, ...rows, nerdBtn, chips], { clearProps: 'opacity,visibility,transform' });
-                gsap.set(starsOn, { clearProps: 'transform' });
+                gsap.set([app, dock, ...rows, ...tiles, nerdBtn, chips], { clearProps: 'opacity,visibility,transform' });
+                gsap.set(years, { clearProps: 'opacity,visibility,transform' });
                 gsap.set(browser, { autoAlpha: 0 });
                 toolsBtn.classList.add('is-running');
                 menuApp.textContent = 'MyTools';
@@ -329,7 +314,6 @@ export default {
             },
             dispose() {
                 $('#s11-w-files').removeEventListener('click', onFiles);
-                offFrame();
                 unbindPopup();
                 ghost.remove();
                 genie.dispose();

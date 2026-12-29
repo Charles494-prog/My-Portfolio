@@ -192,9 +192,8 @@ details[open] > summary .lf-plus .v { transform: scaleY(0); }
 .lf-groups__few { display: block; margin-top: .2rem; color: var(--ink-2); }
 details[open] .lf-groups__few { display: none; }
 .lf-groups__all { padding: 0 2.5rem 1.3rem 2.35rem; font-size: 1.125rem; }
-.lf-rate { display: inline-flex; gap: 3px; margin-top: .7rem; }
-.lf-rate svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.2; }
-.lf-rate .on { fill: var(--ink); stroke: var(--ink); }
+.lf-years { display: block; margin-top: .7rem; color: var(--muted); }
+.lf-years b { margin-right: .35em; font-weight: 600; color: var(--ink); }
 
 #education > h2 { margin-bottom: 1rem; }
 .lf-school { font-size: clamp(1.2rem, 1rem + .8vw, 1.7rem); }

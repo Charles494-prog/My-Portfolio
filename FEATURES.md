@@ -85,3 +85,11 @@ Evidence: `.verify/2026-12-29-black-dark-mode/`. The user is also testing these 
 - [x] **"I think it's good if the background is black in dark mode"**: `src/shell/backdrop.css`
 - [x] **Part 2**: the pointer no longer jumps to the corner, the reactions no longer cover the signature, no scrollbar. `src/shell/cursor.js`, `src/scenes/s02-profile.*`
 - [x] **"There is a null in the dock"** (part 13): removed. `src/scenes/s12-contact.js`
+
+## Web chat, working terminal and list scrolling (2026-12-29)
+Evidence: `.verify/2026-12-29-web-chat-terminal/`.
+- [x] **"Make the desktop version of the first page chat a website version"**: part 1 is a web chat with a chat list and details; part 2 opens on the same page. Phone unchanged. `src/scenes/s01-web.*` Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-terminal.png`, `grader-chat-and-terminal.png`.
+- [x] **"A welcome Linux ASCII art about my education and certifications"**: BSIT, CCNA, CISDSP and AWARDS in part 12, phone and desktop. `src/scenes/s11b-shell.js` Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-terminal.png`.
+- [x] **"They can interact with the cmd with simple commands"**: help, education, certs, awards, projects, skills, work, contact, resume, whoami, clear; also as buttons. `src/scenes/s11b-shell.js` Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-terminal.png`.
+- [x] **"I can't scroll"**: the wheel and finger scroll lists inside windows. `src/main.js` Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-mytools.png`.
+- [x] MyTools (part 11): categories on the left, tools as tiles on the right; years of experience in place of stars, in Hi-Fi and Lo-Fi Pictures: `.verify/2026-12-29-web-chat-terminal/grader-2-mytools.png`.

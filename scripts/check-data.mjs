@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import DATA from '../src/data/portfolio.js';
+import DATA, { experience } from '../src/data/portfolio.js';
 import FILE from '../src/data/resume-file.js';
 import { resumeLinks } from '../src/data/resume.js';
 import { fileSize, pdfLinks, sha, sourceHash } from './resume-document.mjs';
@@ -26,7 +26,7 @@ must('journey.event', DATA.journey.event.foot);
 DATA.work.forEach((w) => { must('work.role', w.role); must('work.org', w.org); must('work.dates', w.dates); });
 must('reports.place', DATA.reports.place); must('sdlc.title', DATA.sdlc.title); must('journey.title', DATA.journey.title);
 DATA.sdlc.steps.forEach((s) => { must('sdlc.heading', s.heading); must('sdlc.outcome', s.outcome); });
-DATA.skills.forEach((g) => { must('skills.name', g.name); g.items.forEach((t) => must(`skills.${g.id}`, t)); if (!raw.includes(`data-stars="${g.stars}" role="img" aria-label="${g.stars} out of 5 stars"`)) fails.push(`skills.stars ${g.id}`); });
+DATA.skills.forEach((g) => { must('skills.name', g.name); g.items.forEach((t) => must(`skills.${g.id}`, t)); must(`skills.years ${g.id}`, `${experience(g)} of experience`); must(`skills.where ${g.id}`, g.where); });
 [...DATA.education, ...DATA.certifications, ...DATA.awards].forEach((t) => { must('trophy.title', t.title); must('trophy.detail', t.detail); });
 must('contact.message', DATA.contact.message);
 must('contact.resumeMeta', DATA.contact.resumeMeta);
@@ -46,7 +46,7 @@ const lofiNever = (label, s) => { if (lofiText.includes(String(s))) fails.push(`
 DATA.work.forEach((w) => { lofiMust('work.role', w.role); lofiMust('work.org', w.org); lofiMust('work.dates', w.dates); });
 [DATA.reports.before.text, DATA.reports.after.text, 'bout 500 automated tests'.replace('500', DATA.tests.count), `${DATA.journey.event.attendees} people`, DATA.journey.event.role].forEach((t) => lofiMust('a result', t));
 DATA.projects.forEach((p) => { lofiMust('project', p.name); const f = p.children.find((c) => c.href); if (f && !lofi.includes(`href="${f.href}"`)) fails.push(`Lo-Fi is missing the link for ${p.name}`); });
-DATA.skills.forEach((g) => { lofiMust('skills.name', g.name); g.items.forEach((t) => lofiMust(`skills.${g.id}`, t)); if (!lofi.includes(`data-group="${g.id}"`) || !lofi.split(`data-group="${g.id}"`)[1].split('</li>')[0].includes(`${g.stars} out of 5 stars`)) fails.push(`Lo-Fi has the wrong rating for ${g.name}`); });
+DATA.skills.forEach((g) => { lofiMust('skills.name', g.name); g.items.forEach((t) => lofiMust(`skills.${g.id}`, t)); if (!lofi.includes(`data-group="${g.id}"`) || !lofi.split(`data-group="${g.id}"`)[1].split('</li>')[0].includes(`${experience(g)} of experience`)) fails.push(`Lo-Fi has the wrong years for ${g.name}`); });
 [...DATA.education, ...DATA.certifications, ...DATA.awards.filter((a) => a.title !== DATA.journey.event.name)].forEach((t) => { lofiMust('credential', t.title); lofiMust('credential', t.detail); });
 [`mailto:${DATA.contact.email}`, `tel:${DATA.contact.phoneE164}`, DATA.contact.linkedin, DATA.contact.github, DATA.contact.resume].forEach((h) => { if (!lofi.includes(`href="${h}"`)) fails.push(`Lo-Fi is missing the link ${h}`); });
 lofiNever('the belief quote', DATA.person.bio); lofiNever('the interview answer', DATA.hire.answer); lofiNever('the interview question', DATA.hire.question);

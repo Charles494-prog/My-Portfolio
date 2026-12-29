@@ -25,18 +25,22 @@
                     <span class="mac-lights" aria-hidden="true"><i class="mac-close"><svg viewBox="0 0 12 12"><path d="M4 4l4 4M8 4l-4 4"/></svg></i><i></i><i></i></span>
                     <span class="s11b-term__title">charles@arch: ~</span>
                 </div>
-                <div class="s11b-term__body">
-                    <p class="s11b-ln"><span class="s11b-ps">~ %</span> <span class="s11b-cmd">ssh charles@arch</span><span class="s11b-caret" aria-hidden="true"></span></p>
-                    <p class="s11b-ln s11b-out">Connected. Welcome to Arch Linux.</p>
+                <div class="s11b-term__body is-run" data-visitor>
+                    <p class="s11b-pre s11b-ln"><span class="s11b-ps">~ %</span> <span class="s11b-cmd">ssh charles@arch</span><span class="s11b-caret" aria-hidden="true"></span></p>
+                    <p class="s11b-pre s11b-ln s11b-out">Connected. Welcome to Arch Linux.</p>
 
-                    <p class="s11b-ln"><span class="s11b-ps">[charles@arch ~]$</span> <span class="s11b-cmd">sudo pacman -S mytrophycase</span></p>
-                    <p class="s11b-ln s11b-out s11b-pwln">[sudo] password for charles: <span class="s11b-pw">charlespogi123</span></p>
-                    <p class="s11b-ln s11b-out">resolving dependencies... looking for conflicting packages...</p>
-                    <p class="s11b-ln s11b-out">Packages (1) mytrophycase-2026.12-1</p>
-                    <p class="s11b-ln s11b-out">:: Proceed with installation? [Y/n] y</p>
-                    <p class="s11b-ln s11b-out s11b-bar"><span>(1/1) installing mytrophycase</span> <span class="s11b-bar__track" aria-hidden="true"><b></b></span> <span>100%</span></p>
+                    <p class="s11b-pre s11b-ln"><span class="s11b-ps">[charles@arch ~]$</span> <span class="s11b-cmd">sudo pacman -S mytrophycase</span></p>
+                    <p class="s11b-pre s11b-ln s11b-out s11b-pwln">[sudo] password for charles: <span class="s11b-pw">charlespogi123</span></p>
+                    <p class="s11b-pre s11b-ln s11b-out">resolving dependencies... looking for conflicting packages...</p>
+                    <p class="s11b-pre s11b-ln s11b-out">Packages (1) mytrophycase-2026.12-1</p>
+                    <p class="s11b-pre s11b-ln s11b-out">:: Proceed with installation? [Y/n] y</p>
+                    <p class="s11b-pre s11b-ln s11b-out s11b-bar"><span>(1/1) installing mytrophycase</span> <span class="s11b-bar__track" aria-hidden="true"><b></b></span> <span>100%</span></p>
 
                     <p class="s11b-ln"><span class="s11b-ps">[charles@arch ~]$</span> <span class="s11b-cmd">mytrophycase</span></p>
+                    <div class="s11b-art">
+                        <pre class="s11b-art__word" aria-hidden="true"></pre>
+                        <p class="s11b-art__cap" aria-hidden="true"></p>
+                    </div>
                     <div class="s11b-out s11b-case">
                         <h3 class="s11b-sec">Education</h3>
                         <dl>
@@ -51,7 +55,10 @@
                             {{render:trophies:awards}}
                         </dl>
                     </div>
-                    <p class="s11b-ln s11b-out s11b-done"><span class="s11b-ps">[charles@arch ~]$</span> <span class="s11b-caret" aria-hidden="true"></span></p>
+                    <div class="s11b-log" aria-live="polite"></div>
+                </div>
+                <div class="s11b-foot" data-visitor>
+                    <form class="s11b-ln s11b-prompt" autocomplete="off"><span class="s11b-ps">[charles@arch ~]$</span><input type="text" aria-label="Type a command" placeholder="type help" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
                 </div>
             </section>
 

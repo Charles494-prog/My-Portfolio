@@ -5,6 +5,7 @@
 // Item 13: cursor.hover() takes the hand shape on the app icon (a button); motion uses the shared Apple-style eases (item 56).
 // All DOM; the old 3D speech bubble was removed by request.
 import './s01-chat.css';
+import { webChat } from './s01-web.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER, fromOrigin } from '../shell/motion.js';
 
 function greeting(date = new Date()) {
@@ -29,6 +30,7 @@ export default {
 
         const app = $('.s01-app');
         const win = $('.s01-win');
+        if (ctx.device !== 'mobile') webChat(win);
         const [m1, m2, m3, m4] = $$('[data-msg]');
         const typingRow = $('.s01-row--typing');
         $('.s01-greet').textContent = greeting();

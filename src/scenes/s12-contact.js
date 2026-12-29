@@ -70,6 +70,9 @@ export default {
             if (ctx.device === 'mobile') desk.classList.add('is-dark-app'); // item 95: terminal app is up, light status bar
             const deskTerm = desk.querySelector('.s11b-term');
             deskTerm?.classList.add('s12-desk-term');
+            deskTerm?.classList.remove('is-waiting');
+            deskTerm?.querySelectorAll('[disabled]').forEach((el) => { el.disabled = false; });
+            deskTerm?.querySelector('.s11b-term__body')?.classList.add('is-run');
             const dock = desk.querySelector('.mac-dock');
             dock.removeAttribute('aria-hidden');
             dock.setAttribute('aria-label', 'Dock');
@@ -176,8 +179,17 @@ export default {
             gsap.set(typing, { display: 'none' });
         };
 
+        const syncTerm = () => {
+            const from = src?.querySelector('.s11b-term__body'), to = wrap.querySelector('.s11b-term__body');
+            if (!from || !to || isStatic) return;
+            to.className = from.className;
+            to.innerHTML = from.innerHTML;
+            to.scrollTop = from.scrollTop;
+        };
+
         return {
             timeline: tl,
+            onEnter({ direction }) { if (direction > 0) syncTerm(); },
             static() { setOpen(true); clearInline(); },
             dispose() {
                 note.removeEventListener('click', onNote);

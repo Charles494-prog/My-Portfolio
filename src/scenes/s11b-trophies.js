@@ -4,7 +4,8 @@
 // terminal is still up, a macOS-style banner slides in ("You have 1 new message"); s12-contact starts on that
 // exact banner (transition 'seamless') and the cursor clicks it there. All text is real DOM; no 3D.
 import './s11b-trophies.css';
-import { phoneDesk, originAt, KEYBAR } from './ios-desk.js';
+import { phoneDesk, originAt } from './ios-desk.js';
+import { createArt, createShell, FRAME_COUNT } from './s11b-shell.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
 const HOME = { position: [0, 0, 12], target: [0, 0, 0], fov: 40 };
@@ -22,7 +23,9 @@ export default {
         // Item 95: on phones the desktop is an iPhone home screen and Terminal a full-screen app with a key bar.
         const desk = $('.mac-desk');
         const mobile = phoneDesk(desk, ctx);
-        if (mobile) $('.s11b-term__body')?.insertAdjacentHTML('afterend', KEYBAR);
+        const shell = createShell($('.s11b-term'));
+        const drawArt = createArt($('.s11b-art'));
+        drawArt(.99);
         const darkApp = (on) => { if (mobile) desk.classList.toggle('is-dark-app', on); };
         // Round 5 item 40: the MyTools window at frame 0 is a faithful replica of Part 11's END (real skill menu,
         // stars, Software expanded), cloned from Part 11's section. Decorative + inert; the cursor closes it.
@@ -34,7 +37,6 @@ export default {
             c.removeAttribute('id'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label');
             c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
             [c, ...c.querySelectorAll('[style]')].forEach((n) => n.removeAttribute('style'));
-            c.querySelectorAll('.s11-stars .is-on').forEach((n) => n.removeAttribute('transform'));
             // Item 91: carry the visitor's ACTUAL accordion state (e.g. Networking open), read from Part 11's live
             // DOM, so frame 0 matches what was on screen. Narrated default (Software) only without a source row.
             // Mount runs at page load, so this is re-run in onEnter (forward) to pick up what the visitor changed.
@@ -54,6 +56,9 @@ export default {
                     const panel = b.nextElementSibling;
                     if (panel?.classList.contains('s11-stack')) panel.hidden = !open;
                 });
+                const scrolls = (n) => [...n.querySelectorAll('.s11-app__body, .s11-pane, .s11-stack')];
+                const from = scrolls(srcApp).map((n) => n.scrollTop);
+                requestAnimationFrame(() => scrolls(c).forEach((n, i) => { n.scrollTop = from[i]; }));
             };
             syncTools();
             c.querySelectorAll('button, a, [tabindex]').forEach((n) => n.setAttribute('tabindex', '-1'));
@@ -82,14 +87,24 @@ export default {
         // Item 94: on phones the short terminal overflows, and lines not yet printed (visibility:hidden) still take
         // space, so scrolling to scrollHeight showed an empty screen and the trophy case all at once. Scroll to the
         // last line actually shown instead. Desktop keeps scrollHeight (unchanged).
-        const toBottom = mobile ? () => {
+        const toBottom = () => {
             let last = null;
             for (const el of body.querySelectorAll('.s11b-ln, .s11b-case > h3, .s11b-case dl > div')) { if (getComputedStyle(el).visibility !== 'hidden' && el.offsetHeight) last = el; }
             if (!last) { body.scrollTop = 0; return; }
             const b = body.getBoundingClientRect(); const r = last.getBoundingClientRect();
             body.scrollTop = Math.max(0, body.scrollTop + r.bottom - b.bottom + 12);
-        } : () => { body.scrollTop = body.scrollHeight; };
+        };
+        const art = $('.s11b-art');
         const caseEl = $('.s11b-case');
+        let loop = null;
+        const stopLoop = () => { loop?.kill(); loop = null; };
+        const startLoop = () => {
+            stopLoop();
+            const p = { n: FRAME_COUNT - .01 };
+            loop = gsap.timeline({ repeat: 2, onUpdate: () => { if (term.classList.contains('is-used') || document.activeElement === shell.field) stopLoop(); else drawArt(p.n); } })
+                .fromTo(p, { n: FRAME_COUNT }, { n: FRAME_COUNT * 2 - .01, duration: FRAME_COUNT * 2.6, ease: 'none' });
+        };
+        const ready = (on) => { shell.enable(on); if (on && !isStatic) startLoop(); else stopLoop(); };
         // Item 94: on phones the trophy case prints row by row (each heading and entry), scrolling as it goes,
         // instead of three whole blocks landing at once. Desktop keeps its block stagger.
         const caseRows = mobile
@@ -98,6 +113,8 @@ export default {
         const menu = (name) => () => { menuApp.textContent = name; };
 
         if (!isStatic) {
+            shell.enable(false);
+            body.classList.remove('is-run');
             cmds.forEach((c) => { c.textContent = ''; });
             if (pw) pw.textContent = '';
             gsap.set(term, { autoAlpha: 0, scale: .9, y: 40 });
@@ -123,6 +140,7 @@ export default {
         const afterSsh = lines.slice(lines.indexOf(ssh) + 1, lines.indexOf(pac));
         const afterPac = lines.slice(lines.indexOf(pac) + 1, lines.indexOf(run)).filter((l) => l !== pwLine);
         const typePw = () => { const p = { n: 0 }; return gsap.fromTo(p, { n: 0 }, { n: pwFull.length, duration: .9, ease: 'none', ...fr, onUpdate: () => { if (pw) pw.textContent = pwFull.slice(0, Math.round(p.n)); toBottom(); } }); };
+        const reel = { n: 0 };
         const afterRun = lines.slice(lines.indexOf(run) + 1);
 
         const tl = gsap.timeline({ defaults: { ease: io } });
@@ -155,9 +173,11 @@ export default {
             .add(show(afterPac.slice(-1), 0))
             .fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: .7, ease: SPRING_SOFT, ...fr })
             .add(show(run, 0), '+=.25').add(type(2, .5))
-            .add(show(afterRun[0], 0), '+=.2')
-            .fromTo(caseRows, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: DUR.fast, stagger: mobile ? .24 : STAGGER * 1.6, ...fr, onUpdate: toBottom }, '<')
-            .add(show(afterRun.slice(1), 0));
+            .add(cursor.signal((f) => { body.classList.toggle('is-run', f); body.scrollTop = f ? 0 : body.scrollHeight; }), '+=.2')
+            .fromTo([art, caseEl], { autoAlpha: 0 }, { autoAlpha: 1, duration: .12, ...fr })
+            .fromTo(reel, { n: 0 }, { n: FRAME_COUNT - .01, duration: FRAME_COUNT * 1.1, ease: 'none', ...fr, onUpdate: () => drawArt(reel.n) }, '<')
+            .fromTo(caseRows, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: DUR.fast, stagger: mobile ? .24 : STAGGER * 1.6, ...fr,  }, '<')
+            .set(afterRun.slice(2), { autoAlpha: 1 });
 
         // 4. Read time, then the banner slides in while the terminal stays up.
         tl.to({}, { duration: 1.6 })
@@ -165,10 +185,12 @@ export default {
                 autoAlpha: 1, x: 0, scale: 1, duration: DUR.slow, ease: SPRING_SOFT, ...fr,
                 onStart: () => ctx.sound?.play?.('notify'),
             })
-            .to({}, { duration: .5 });
+            .to({}, { duration: .5 })
+            .add(cursor.signal(ready));
 
         return {
-            onEnter({ direction }) { if (direction > 0) syncTools(); },
+            onEnter({ direction }) { if (direction > 0) { syncTools(); shell.reset(); } else startLoop(); },
+            onLeave: stopLoop,
             timeline: tl,
             static() {
                 cmds.forEach((c, i) => { c.textContent = full[i]; });
@@ -177,8 +199,11 @@ export default {
                 gsap.set(tools, { autoAlpha: 0 });
                 menuApp.textContent = 'Terminal';
                 darkApp(true);
+                body.classList.add('is-run');
+                drawArt(.99);
+                shell.enable(true);
             },
-            dispose() { cmds.forEach((c, i) => { c.textContent = full[i]; }); },
+            dispose() { stopLoop(); shell.dispose(); cmds.forEach((c, i) => { c.textContent = full[i]; }); },
         };
     },
 };
