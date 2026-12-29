@@ -4,6 +4,7 @@
 import './s11-toolkit.css';
 import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
 import { PROJECTS, byId, pathTo, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
+import { createGenie } from '../shell/genie.js';
 import { phoneDesk, originAt } from './ios-desk.js';
 import { statusBar } from '../shell/ios.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
@@ -216,7 +217,29 @@ export default {
             const a = [...src.children]; const b = [...dst.children];
             a.forEach((el, i) => { if (b[i]) inlineStyles(el, b[i]); });
         };
+        const genie = createGenie(stage, { strips: 30 });
+        const suck = { p: 0 };
+        const buildGenie = (srcEl, left, top, w, h) => {
+            const twin = document.createElement('div');
+            twin.className = 's10-twin';
+            Object.assign(twin.style, { width: `${stage.clientWidth}px`, height: `${stage.clientHeight}px` });
+            twin.innerHTML = '<div class="mac-desk" style="all:unset;display:block"></div>';
+            const copy = srcEl.cloneNode(true);
+            copy.querySelectorAll('[hidden], .s10-skeleton').forEach((n) => n.remove());
+            copy.querySelectorAll('[style]').forEach((n) => n.removeAttribute('style'));
+            copy.removeAttribute('style');
+            Object.assign(copy.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`, maxHeight: 'none' });
+            twin.firstElementChild.append(copy);
+            const sr = stage.getBoundingClientRect();
+            const was = gsap.getProperty(dock, 'yPercent');
+            gsap.set(dock, { yPercent: 0 });
+            const icon = $('.mac-app--files').getBoundingClientRect();
+            gsap.set(dock, { yPercent: was });
+            genie.build(twin, { left, top, width: w, height: h }, { x: icon.left + icon.width / 2 - sr.left, y: icon.top + icon.height / 2 - sr.top, width: 36 });
+        };
         const onEnter = ({ from } = {}) => {
+            genie.clear();
+            ghost.style.removeProperty('opacity');
             resetWins();
             ghost.replaceChildren();
             g.on = false;
@@ -245,7 +268,8 @@ export default {
             g.to = tr.width > 2 ? { x: tr.left - r.left, y: tr.top - r.top, sx: tr.width / r.width, sy: tr.height / r.height } : { x: 0, y: 0, sx: .9, sy: .9 };
             gsap.set(ghost, { left: g.from.left, top: g.from.top, width: r.width, height: r.height, x: 0, y: 0, scaleX: 1, scaleY: 1, rotationX: 0, autoAlpha: 1 });
             // Item 65: the handed-over window IS the browser here. The desktop sits behind it; the cursor closes it.
-            closeTarget.el = copy.querySelector('.s10-dot--close') || closeBtn;
+            closeTarget.el = (mobile ? copy.querySelector('.s10-dot--close') : copy.querySelectorAll('.s10-dot')[1]) || closeBtn;
+            if (!mobile) buildGenie(srcEl, g.from.left, g.from.top, r.width, r.height);
             gsap.set(browser, { autoAlpha: 0 });
             gsap.set(desk, { autoAlpha: 1, scale: 1 });
             tl.invalidate();
@@ -255,10 +279,13 @@ export default {
             .add(cursor.moveTo(closeTarget, { duration: DUR.slow }))
             .add(cursor.click({ onClick: (fwd) => closeTarget.el.classList.toggle('is-pressed', fwd) }))
             .addLabel('closeWin')
+            .fromTo(suck, { p: 0 }, { p: 1, duration: .95, ease: 'none', onUpdate: () => { if (genie.ready) { genie.render(suck.p); ghost.style.setProperty('opacity', '0', 'important'); } }, ...fr }, 'closeWin')
+            .fromTo(genie.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01, ...fr }, 'closeWin+=.95')
             .fromTo(ghost, { autoAlpha: () => (g.on ? 1 : 0), scale: 1, y: 0, transformOrigin: '50% 50%' }, { autoAlpha: 0, scale: mobile ? .3 : .9, y: mobile ? 0 : 24, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
             .fromTo(browser, { autoAlpha: () => (g.on ? 0 : 1), scale: 1 }, { autoAlpha: 0, scale: mobile ? .3 : .92, duration: DUR.base, ease: EXIT, ...fr }, 'closeWin')
-            .call(setMenu('Finder'), null, '<')
-            .fromTo(dock, { yPercent: 160 }, { yPercent: 0, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, '<.15');
+            .call(setMenu('Finder'), null, 'closeWin')
+            .fromTo(dock, { yPercent: 160 }, { yPercent: 0, duration: DUR.slow, ease: SPRING_SOFT, ...fr }, mobile ? 'closeWin+=.15' : 'closeWin-=.55')
+            .to({}, { duration: mobile ? .01 : .45 });
 
         // 2. Click the toolbox in the Dock: it bounces, MyTools opens out of it.
         tl.add(cursor.hover(toolsBtn, { move: .8, hold: .25 }))
@@ -288,6 +315,7 @@ export default {
             timeline: tl,
             onEnter,
             static() {
+                genie.clear();
                 ghost.replaceChildren();
                 resetWins();
                 gsap.set(ghost, { autoAlpha: 0 });
@@ -304,6 +332,7 @@ export default {
                 offFrame();
                 unbindPopup();
                 ghost.remove();
+                genie.dispose();
                 toolsBtn.removeEventListener('click', onTools);
                 dockBtns.forEach((b) => b.removeEventListener('click', onDock));
                 closeBtns.forEach((b) => b.removeEventListener('click', onCloseBtn));

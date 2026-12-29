@@ -5,7 +5,9 @@
 // "30 days" and most of the bar, the pen closes the short bar and writes "1-2 hours". One plain takeaway line ends it.
 // Every beat is derived from tweened proxies, so scrubbing/Back is exact. HTML/CSS default = end state.
 import './s05-reports.css';
-import { SPRING, SPRING_SOFT, MOVE, EXIT, DUR } from '../shell/motion.js';
+import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
+import { createGenie } from '../shell/genie.js';
+import { createDock } from '../shell/apple.js';
 import { statusBar } from '../shell/ios.js';
 
 // Item 95 (mobile only): the notebook is a notes app's note: status bar, "< Notes" back, share + Done, date line.
@@ -49,8 +51,14 @@ export default {
         ghost.className = 's05-ghost';
         ghost.setAttribute('aria-hidden', 'true');
         root.appendChild(ghost);
+        const desktop = ctx.device !== 'mobile';
+        const genie = createGenie(root);
+        const dock = createDock(root, ['news', 'notes', 'term', 'files']);
+        const news = dock.app('news');
+        const place = (icon) => ({ x: root.clientWidth / 2 + icon.offsetLeft + icon.offsetWidth / 2 - dock.el.offsetWidth / 2, y: root.clientHeight - 14 - dock.el.offsetHeight + icon.offsetTop + icon.offsetHeight / 2 });
         const fill = (from) => {
             ghost.replaceChildren();
+            genie.clear();
             const c = from?.clone('.s04-hire');
             if (!c) return;
             const vars = getComputedStyle(from.section);
@@ -58,7 +66,12 @@ export default {
             const base = root.getBoundingClientRect();
             const r = from.section.getBoundingClientRect();
             Object.assign(c.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px`, maxWidth: 'none' });
-            ghost.appendChild(c);
+            if (!desktop) { ghost.appendChild(c); return; }
+            const win = from.section.querySelector('.s04-browser').getBoundingClientRect();
+            const spot = place(news);
+            c.querySelectorAll('.s04-news > *').forEach((n) => n.remove());
+            genie.build(c, { left: win.left - base.left, top: win.top - base.top, width: win.width, height: win.height }, { x: spot.x, y: spot.y, width: 40 });
+            genie.render(0);
         };
 
         // State proxies (0..1). render() derives every attribute from them.
@@ -119,21 +132,37 @@ export default {
             .fromTo(sheet, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0)
             .fromTo([eyebrow, line], { autoAlpha: 0 }, { autoAlpha: 0, duration: .01 }, 0);
         // Beat 1: the editorial page lifts up and back; the notebook slides up from the desk.
-        tl.to(ghost, { yPercent: -18, scale: .9, autoAlpha: 0, duration: DUR.cameraLong, ease: MOVE }, .15)
-            .fromTo(sheet, { autoAlpha: 0, y: 80, scale: .95, rotate: -1.2 }, { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: DUR.cameraLong, ease: SPRING_SOFT, immediateRender: false }, .3)
-            .add(director.to({ position: [0, .15, 11.4], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .2)
-            .fromTo(eyebrow, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: DUR.base, ease: SPRING, immediateRender: false }, 1);
+        const OPEN = desktop ? 1.75 : .3;
+        const LATE = OPEN - .3;
+        const notes = () => { const at = place(dock.app('notes')); const r = sheet.getBoundingClientRect(); const b = root.getBoundingClientRect();
+            return { x: at.x - (sheet.offsetWidth / 2 + r.left - b.left - gsap.getProperty(sheet, 'x')), y: at.y - (r.bottom - b.top - gsap.getProperty(sheet, 'y')) }; };
+        if (desktop) {
+            const g = { p: 0 };
+            tl.fromTo(dock.el, { autoAlpha: 1, xPercent: -50, y: 120 }, { y: 0, duration: DUR.slow, ease: SPRING_SOFT }, .1)
+                .fromTo(g, { p: 0 }, { p: 1, duration: .95, ease: 'none', onUpdate: () => genie.render(g.p), immediateRender: false }, .5)
+                .fromTo(genie.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01, immediateRender: false }, 1.45)
+                .to(news, { y: -12, duration: DUR.micro, yoyo: true, repeat: 1, ease: 'power2.out' }, 1.35)
+                .to(dock.app('notes'), { y: -16, duration: DUR.micro, yoyo: true, repeat: 1, ease: 'power2.out' }, 1.6)
+                .fromTo(sheet, { autoAlpha: 0, x: () => notes().x, y: () => notes().y, scale: .07, rotate: 0 }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.camera, ease: SPRING_SOFT, immediateRender: false }, OPEN)
+                .to(dock.el, { y: 120, duration: DUR.base, ease: EXIT }, OPEN + .55)
+                .set(dock.el, { autoAlpha: 0 }, OPEN + 1);
+        } else {
+            tl.to(ghost, { yPercent: -18, scale: .9, autoAlpha: 0, duration: DUR.cameraLong, ease: MOVE }, .15)
+                .fromTo(sheet, { autoAlpha: 0, y: 80, scale: .95, rotate: -1.2 }, { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: DUR.cameraLong, ease: SPRING_SOFT, immediateRender: false }, OPEN);
+        }
+        tl.add(director.to({ position: [0, .15, 11.4], target: [0, 0, 0], fov: 40 }, { duration: DUR.camera, ease: MOVE }), .2)
+            .fromTo(eyebrow, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: DUR.base, ease: SPRING, immediateRender: false }, LATE + 1);
         // Beat 2: "Let me show you, with receipts." handwritten.
-        tl.fromTo(s, { title: 0 }, { title: 1, duration: 1.1, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, 1.1);
+        tl.fromTo(s, { title: 0 }, { title: 1, duration: 1.1, ease: 'sine.inOut', onUpdate: render, immediateRender: false }, LATE + 1.1);
         // Beat 3: the pen draws the graph, a long bar, "30 days".
-        show('pen', 1, DUR.fast, 2.1);
-        draw('name', .8, 2.2);
-        draw('axes', .7, 3.05);
-        draw('bar', 1.1, 3.8);
-        tl.fromTo(s, { hatch: 0 }, { hatch: 1, duration: DUR.slow, ease: SPRING, onUpdate: render, immediateRender: false }, 4.6);
-        draw('old', .6, 4.95);
-        show('pen', 0, DUR.fast, 5.6);
-        tl.addLabel('drawn', 6);
+        show('pen', 1, DUR.fast, LATE + 2.1);
+        draw('name', .8, LATE + 2.2);
+        draw('axes', .7, LATE + 3.05);
+        draw('bar', 1.1, LATE + 3.8);
+        tl.fromTo(s, { hatch: 0 }, { hatch: 1, duration: DUR.slow, ease: SPRING, onUpdate: render, immediateRender: false }, LATE + 4.6);
+        draw('old', .6, LATE + 4.95);
+        show('pen', 0, DUR.fast, LATE + 5.6);
+        tl.addLabel('drawn', LATE + 6);
         // Beat 4 (after Next): the eraser rubs out "30 days" and most of the bar.
         show('eraser', 1, DUR.fast, 'drawn+=.1');
         tl.fromTo(s, { erase: 0 }, { erase: 1, duration: 1.8, ease: 'power1.inOut', onUpdate: render, immediateRender: false }, 'drawn+=.3');
@@ -159,10 +188,12 @@ export default {
             },
             onActive(on) { if (!on) penOff(); },
             onLeave() { penOff(); },
-            dispose() { penOff(); ghost.remove(); },
+            dispose() { penOff(); ghost.remove(); genie.dispose(); dock.el.remove(); },
             static() {
                 penOff();
                 ghost.replaceChildren();
+                genie.clear();
+                gsap.set(dock.el, { autoAlpha: 0 });
                 end();
                 gsap.set([sheet, eyebrow, line, ghost], { clearProps: 'all' });
             },

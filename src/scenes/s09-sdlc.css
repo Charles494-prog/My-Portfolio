@@ -45,7 +45,6 @@
 }
 .s09-sdlc.is-tape .s09-sdlc__loop { justify-content: center; text-align: left; }
 .s09-sdlc.is-tape .s09-sdlc__steps { justify-content: center; }
-.s09-sdlc__snap { position: absolute; z-index: -1; pointer-events: none; display: none; }
 
 @media (min-width: 768px) {
     .s09-sdlc__stage { grid-template-columns: 4rem minmax(0, 1fr); }

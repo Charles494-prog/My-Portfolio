@@ -3,26 +3,27 @@ import { person } from '../src/data/portfolio.js';
 import { resumeHTML } from '../src/data/resume.js';
 
 const CSS = `
-@page { size: A4; margin: 9.5mm 13mm; }
+@page { size: A4; margin: 15mm 18mm 14mm; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Segoe UI", "Noto Sans", Calibri, Arial, sans-serif; font-stretch: 87.5%; font-size: 8.8pt; line-height: 1.27; color: #1d2026; }
-h1, h2, h3, p { margin: 0; }
-a { color: #0f6b5c; text-decoration: underline; text-underline-offset: 1.5pt; text-decoration-thickness: .5pt; }
-.rz-name { font-size: 21pt; line-height: 1.2; letter-spacing: .02em; font-weight: 700; text-transform: uppercase; }
-.rz-title { margin-top: 1pt; color: #0f6b5c; font-size: 10.5pt; font-weight: 600; }
-.rz-contact { margin-top: 3pt; color: #444; font-size: 8.8pt; }
-.rz-contact a { color: #444; text-decoration: none; }
-.rz-contact span + span::before { content: "| "; }
-.rz-h { margin: 6.5pt 0 2.5pt; padding-bottom: 1.5pt; border-bottom: 1.2pt solid #0f6b5c; color: #0f6b5c; font-size: 10.5pt; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; break-after: avoid; }
-.rz-row { display: flex; justify-content: space-between; gap: 8pt; margin-top: 3.5pt; break-after: avoid; }
-.rz-row h3 { font-size: inherit; font-weight: 600; }
-.rz-date { flex: none; color: #555; font-weight: 500; }
-.rz-muted { color: #555; font-weight: 500; }
-.rz-sub { color: #0f6b5c; font-size: 8.6pt; font-weight: 600; margin-top: 2pt; break-after: avoid; }
-.rz-skill { margin: 1pt 0; }
-.rz-project .rz-row { margin-top: 2.6pt; }
-ul { margin: 1.2pt 0 0; padding-left: 12pt; }
-li { margin: .3pt 0; break-inside: avoid; }
+body { margin: 0; font-family: Caladea, Cambria, Georgia, serif; font-variant-ligatures: none; font-size: 10pt; line-height: 1.32; color: #000; }
+h1, h2, h3, p { margin: 0; font-weight: 400; }
+a { color: inherit; text-decoration: none; }
+.rz-head { text-align: center; }
+.rz-name { font-size: 21pt; line-height: 1.15; font-weight: 700; }
+.rz-title { margin-top: 2pt; font-size: 11.5pt; }
+.rz-contact { margin-top: 5pt; font-size: 9.5pt; }
+.rz-contact span { white-space: nowrap; }
+.rz-h { margin: 12pt 0 5pt; padding-bottom: 2pt; border-bottom: .75pt solid #000; font-size: 11.5pt; line-height: 1.2; font-weight: 700; text-transform: uppercase; break-after: avoid; }
+.rz-entry + .rz-entry { margin-top: 7pt; }
+.rz-row { display: flex; justify-content: space-between; gap: 12pt; break-after: avoid; }
+.rz-role { font-size: 10.5pt; font-weight: 700; }
+.rz-date { flex: none; }
+.rz-side { font-size: 10pt; font-weight: 400; font-style: italic; }
+.rz-org { font-style: italic; break-after: avoid; }
+.rz-sub { margin-top: 4pt; font-weight: 700; break-after: avoid; }
+.rz-skill { margin-top: 2pt; }
+ul { margin: 2pt 0 0; padding-left: 14pt; }
+li { margin-top: 1.5pt; break-inside: avoid; }
 .rz-keep { break-inside: avoid; }
 `;
 

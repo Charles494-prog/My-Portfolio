@@ -6,6 +6,7 @@
 // on > the cursor clicks the window's close button and the browser closes (lead-in to the macOS desktop, s11).
 import './s10-built.css';
 import { PROJECTS, byId, pathTo, infoOf, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
+import { createSwitcher } from '../shell/apple.js';
 import { phoneDesk } from './ios-desk.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 
@@ -41,32 +42,6 @@ function infoHTML(id) {
     return `<p class="s10-viewer__title">${esc(i.title)}</p><p>${esc(i.desc)}</p>${tail}`;
 }
 
-// Round 5 item 40: a faithful, frozen replica of the previous part's END UI. Computed styles are inlined so
-// the copy looks identical outside its own section's id-scoped CSS; it is placed at the original's rect.
-function replicaOf(src, host) {
-    const copy = src.cloneNode(true);
-    copy.removeAttribute('id');
-    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-    const a = [src, ...src.querySelectorAll('*')];
-    const b = [copy, ...copy.querySelectorAll('*')];
-    a.forEach((el, i) => {
-        const cs = getComputedStyle(el);
-        const st = b[i].style;
-        for (let k = 0; k < cs.length; k++) st.setProperty(cs[k], cs.getPropertyValue(cs[k]));
-        st.setProperty('transition', 'none');
-        st.setProperty('animation', 'none');
-    });
-    const r = src.getBoundingClientRect();
-    const h = host.getBoundingClientRect();
-    Object.assign(copy.style, {
-        position: 'absolute', margin: '0', left: `${r.left - h.left}px`, top: `${r.top - h.top}px`,
-        width: `${r.width}px`, height: `${r.height}px`, transform: 'none', pointerEvents: 'none',
-    });
-    copy.setAttribute('aria-hidden', 'true');
-    copy.setAttribute('inert', '');
-    return copy;
-}
-
 export default {
     id: 's10-built',
     title: 'What I have built',
@@ -77,20 +52,9 @@ export default {
     },
 
     mount(ctx) {
-        const { gsap, cursor, director, stage, isStatic, root: section } = ctx;
-        // Replica layer: holds Part 9's end UI (loop + stage 01 + "06 feeds 01") for the opening frame.
-        const ghost = document.createElement('div');
-        ghost.className = 's10-ghost';
-        ghost.setAttribute('aria-hidden', 'true');
-        Object.assign(ghost.style, { position: 'absolute', inset: '0', zIndex: '2', pointerEvents: 'none', perspective: '1200px' });
-        section.appendChild(ghost);
-        const onEnter = ({ from }) => {
-            ghost.replaceChildren();
-            const src = from?.section.querySelector('.s09-sdlc');
-            if (src) ghost.appendChild(replicaOf(src, section));
-        };
+        const { gsap, cursor, director, stage, isStatic } = ctx;
         const $ = (s) => stage.querySelector(s);
-        phoneDesk($('.s10-desk'), ctx, { home: false }); // item 95: iPhone screen on mobile
+        const mobile = phoneDesk($('.s10-desk'), ctx, { home: false });
         renderViews($('.s10-views'));
         $('.s10-count').textContent = `${PROJECTS.length} projects`;
         const trail = $('.s10-trail');
@@ -176,11 +140,27 @@ export default {
         // Beat 1: the browser window, still on the old address.
         // Hand-over from Part 9: the loop swells and swings past the viewer (we fly through it) while the browser
         // window rises out of depth, tilted back, and settles flat.
-        tl.fromTo(ghost, { autoAlpha: 1, scale: 1, rotationY: 0 },
-            { autoAlpha: 0, scale: 1.5, rotationY: -28, transformOrigin: '60% 50%', duration: DUR.camera, ease: MOVE }, 0)
-            .fromTo(browser, { autoAlpha: 0, scale: .78, y: 60, rotationX: 24, transformPerspective: 1200 },
-                { autoAlpha: 1, scale: 1, y: 0, rotationX: 0, duration: DUR.camera, ease: SPRING_SOFT }, .2)
-            .fromTo(head, { autoAlpha: 0, y: 16, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: E }, .45)
+        const desk = $('.s10-desk');
+        const apps = createSwitcher(desk, ['me', 'news', 'notes', 'files']);
+        const pick = { at: 0 };
+        const hop = () => apps.select(pick.at);
+        const OPEN = mobile ? .35 : 1.95;
+        const fromApp = (axis) => () => {
+            const a = apps.last.getBoundingClientRect(); const d = desk.getBoundingClientRect();
+            return axis === 'x' ? a.left + a.width / 2 - d.left - d.width / 2 : a.top + a.height / 2 - d.top - browser.offsetParent.offsetTop - browser.offsetTop;
+        };
+        hop();
+        tl.fromTo(desk, { autoAlpha: 0, scale: 1.05 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }, 0);
+        if (!mobile) {
+            tl.fromTo(apps.el, { autoAlpha: 0, xPercent: -50, yPercent: -50, scale: .92 }, { autoAlpha: 1, scale: 1, duration: DUR.fast, ease: SPRING }, .3)
+                .to(pick, { at: 1, duration: .2, ease: SPRING, onUpdate: hop }, .8)
+                .to(pick, { at: 2, duration: .2, ease: SPRING, onUpdate: hop }, 1.1)
+                .to(pick, { at: 3, duration: .22, ease: SPRING, onUpdate: hop }, 1.4)
+                .to(apps.el, { autoAlpha: 0, scale: 1.04, duration: DUR.fast, ease: EXIT }, OPEN);
+        }
+        tl.fromTo(browser, mobile ? { autoAlpha: 0, scale: .3, y: 0 } : { autoAlpha: 0, x: fromApp('x'), y: fromApp('y'), scale: .08 },
+            { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.camera, ease: SPRING_SOFT }, OPEN)
+            .fromTo(head, { autoAlpha: 0, y: 16, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: E }, OPEN + .1)
             .fromTo(drive, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01, ...io }, 0)
             .fromTo(skeleton, { autoAlpha: 0 }, { autoAlpha: 0, duration: .01, ...io }, 0);
 
@@ -222,20 +202,18 @@ export default {
 
         return {
             timeline: tl,
-            onEnter,
             static() {
-                ghost.replaceChildren();
                 // Reduced motion / no WebGL: keep the Drive open and browsable instead of the closed window.
                 typed.textContent = NEW;
                 address.classList.remove('is-selected', 'is-focus');
                 show('root');
-                gsap.set([browser, head, drive, ...folders], { clearProps: 'all' });
+                gsap.set([desk, browser, head, drive, ...folders], { clearProps: 'all' });
+                gsap.set(apps.el, { autoAlpha: 0 });
                 gsap.set(skeleton, { autoAlpha: 0 });
             },
             dispose() {
                 content.removeEventListener('click', onClick);
                 content.removeEventListener('keydown', onKey);
-                ghost.remove();
             },
         };
     },

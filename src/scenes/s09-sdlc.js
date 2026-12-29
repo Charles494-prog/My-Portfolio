@@ -38,6 +38,8 @@ const SEG = 4.6;            // one frame of film (window + gap), world units
 const H = 3;                // film height
 const L = SEG * N;          // whole tape
 const R = L / (2 * Math.PI); // radius once the ends meet
+const RING = 2 * Math.PI / L;
+const frontOf = (i) => Math.PI - 2 * Math.PI * (i + .5) / N;
 const COLS = 40, ROWS = 6;
 const uOf = (i) => (i + .5) * SEG - L / 2; // centre of frame i along the tape
 const FOV = 40, TAN = Math.tan((FOV / 2) * Math.PI / 180);
@@ -47,8 +49,8 @@ const FOV = 40, TAN = Math.tan((FOV / 2) * Math.PI / 180);
 function tapePoint(u, v, t, loop, out, n) {
     const w = 1 - loop;
     const yW = w * (.5 * Math.sin(.42 * u + .6) + .1 * Math.sin(.9 * u + t * .7));
-    const nW = w * (.8 * Math.sin(.33 * u + 1.1) + .14 * Math.sin(.7 * u - t * .6)) + .05 * Math.sin(u * .5 + t * .8);
-    const tw = w * .17 * Math.sin(.27 * u + 2 + t * .4) + .03 * Math.sin(u * .6 - t * .5);
+    const nW = w * (.8 * Math.sin(.33 * u + 1.1) + .14 * Math.sin(.7 * u - t * .6)) + .05 * Math.sin(u * RING * 2 + t * .8);
+    const tw = w * .17 * Math.sin(.27 * u + 2 + t * .4) + .03 * Math.sin(u * RING * 3 - t * .5);
     const k = loop * 2 * Math.PI / L;
     let cx, cz, nx, nz;
     if (k < 1e-5) { cx = u; cz = 0; nx = 0; nz = 1; } else {
@@ -57,7 +59,7 @@ function tapePoint(u, v, t, loop, out, n) {
     }
     const off = nW + v * Math.sin(tw);
     out.x = cx + nx * off;
-    out.y = yW + v * Math.cos(tw) + .12 * Math.sin(t * .5 + u * .2);
+    out.y = yW + v * Math.cos(tw) + .12 * Math.sin(t * .5 + u * RING);
     out.z = cz + nz * off;
     if (n) { n.x = nx; n.y = 0; n.z = nz; }
     return out;
@@ -82,7 +84,7 @@ export default {
     camera: { home: HOME, handoff: 'zoomIn' },
 
     mount(ctx) {
-        const { gsap, THREE, stage, director, scene, theme, onTheme, onFrame, renderer, world, camera, root: section } = ctx;
+        const { gsap, THREE, stage, director, scene, theme, onTheme, onFrame, renderer, camera, root: section } = ctx;
         const root = stage.querySelector('.s09-sdlc');
         const $$ = (s) => [...root.querySelectorAll(s)];
         const stages = $$('.s09-sdlc__stage');
@@ -101,8 +103,23 @@ export default {
             ghost.replaceChildren();
             const src = from?.section.querySelector('.s08-credits');
             if (src) ghost.appendChild(replicaOf(src, section));
+            leaving = [...ghost.querySelectorAll('.s08-credits__entry')];
+            leavingHead = ghost.querySelector('.s08-credits__head');
+            leavingHead?.style.setProperty('visibility', 'visible');
         };
 
+        let leaving = [];
+        let leavingHead = null;
+        const out = { p: 0 };
+        const sweep = () => {
+            leaving.forEach((card, i) => {
+                const k = Math.min(1, Math.max(0, (out.p - i * .09) / .6));
+                const e = k * k * (3 - 2 * k);
+                card.style.transform = `perspective(1100px) translate3d(${-e * 85}vw, ${-e * 60}px, ${-e * 260}px) rotateY(${e * 58}deg)`;
+                card.style.opacity = String(1 - Math.max(0, (e - .6) / .4));
+            });
+            if (leavingHead) { leavingHead.style.transform = `translateX(${-out.p * 60}px)`; leavingHead.style.opacity = String(Math.max(0, 1 - out.p * 2.6)); }
+        };
         let current = -1;
         const mark = (i) => {
             if (i === current) return;
@@ -241,14 +258,17 @@ export default {
         const offTheme = onTheme(paint);
 
         // ---------- per-frame deformation ----------
-        const S = { loop: 0, spin: 0, tint: 0, pu: -L / 2, pa: 0, enter: 0 };
+        const S = { loop: 0, spin: 0, tint: 0, pu: -L / 2, pa: 0, enter: 0, away: 0 };
         const p = new THREE.Vector3(), q = new THREE.Vector3(), nrm = new THREE.Vector3();
         const view = new THREE.Vector3(), turn = new THREE.Quaternion();
         function deform(t) {
-            pivot.rotation.y = S.spin;
             const e = S.enter;
             tape.position.set((1 - e) * 16, (1 - e) * -2.5, R - (1 - e) * 12);
             tape.rotation.set(0, (1 - e) * -.6, (1 - e) * .12);
+            const f = S.away;
+            pivot.position.set(f * 26, f * 15 + Math.sin(f * Math.PI) * 1.5, f * 9 - R);
+            pivot.rotation.set(f * -.5, S.spin, f * .7);
+            pivot.visible = f < 1;
             camera.getWorldDirection(view).applyQuaternion(tape.getWorldQuaternion(turn).invert());
             for (const f of frames) {
                 const pos = f.geo.attributes.position, arr = pos.array, b = f.base;
@@ -292,23 +312,24 @@ export default {
         }
         function ringShot(i) {
             tapePoint(uOf(i), 0, 0, 1, p, nrm);
-            // tape coords -> scene coords with the ring turned half way round (spin = PI)
-            p.set(-p.x, p.y, -p.z - 2 * R); nrm.set(-nrm.x, 0, -nrm.z);
-            const d = frameDist();
+            const c = Math.cos(S.spin), n = Math.sin(S.spin), z = p.z + R;
+            p.set(p.x * c + z * n, p.y, z * c - p.x * n - R);
+            nrm.set(nrm.x * c + nrm.z * n, 0, nrm.z * c - nrm.x * n);
+            const d = frameDist() * (window.innerHeight < 720 && aspect() > 1.2 ? 1.6 : 1.08);
             return { position: [p.x + nrm.x * d, p.y + .5, p.z + nrm.z * d], target: r3(p), fov: FOV };
         }
         function wideShot() {
             const a = aspect();
             const el = .16;
-            const d = Math.max((2 * R + .6) / ((ctx.device === 'mobile' ? 1.18 : a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / (.5 * 2 * TAN)) + R;
-            return { position: [0, d * Math.sin(el), -R + d * Math.cos(el)], target: [0, -.1, -R], fov: FOV };
+            const d = Math.max((2 * R + .6) / ((ctx.device === 'mobile' ? 1.18 : a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / ((window.innerHeight < 720 && a > 1.2 ? .42 : .6) * 2 * TAN)) + R;
+            return { position: [0, d * Math.sin(el), -R + d * Math.cos(el)], target: [0, -.45, -R], fov: FOV };
         }
 
         // ---------- the timeline ----------
         const tl = gsap.timeline();
         const T0 = 1.1;
-        tl.fromTo(ghost, { autoAlpha: 1, rotationX: 0, z: 0, yPercent: 0 },
-            { autoAlpha: 0, rotationX: 38, z: -260, yPercent: -12, transformOrigin: '50% 40%', duration: T0, ease: MOVE }, 0)
+        tl.fromTo(ghost, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }, T0)
+            .fromTo(out, { p: 0 }, { p: 1, duration: T0, ease: 'none', onUpdate: sweep }, 0)
             .fromTo(S, { enter: 0 }, { enter: 1, duration: 1.6, ease: MOVE, immediateRender: false }, .1)
             .fromTo(head, { autoAlpha: 0, y: 28, scale: .96, transformOrigin: '0% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: DUR.slow, ease: SPRING }, .45)
             .fromTo(root.querySelector('.s09-sdlc__steps'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, immediateRender: false }, 1.1)
@@ -331,12 +352,25 @@ export default {
             .fromTo(S, { pa: 1 }, { pa: 0, duration: .4, ease: 'none', immediateRender: false }, 'loop+=4.6')
             .fromTo(note, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'loop+=2.9');
         gsap.set(note, { autoAlpha: 0 });
+        tl.addLabel('again', 'loop+=4.7');
+        for (let i = 0; i < N; i++) {
+            tl.to(S, { spin: frontOf(i), duration: i ? .5 : .4, ease: 'power2.inOut' }, i ? '>.16' : 'again');
+        }
+        tl.to(S, { spin: frontOf(0) - 2 * Math.PI, duration: .7, ease: 'power2.inOut' }, '>.16')
+            .to({}, { duration: .25 })
+            .addLabel('rest')
+            .to(S, { spin: frontOf(0) - 4.4 * Math.PI, duration: 1.7, ease: 'power1.in' }, 'rest')
+            .to(S, { away: 1, duration: 1.45, ease: 'power2.in' }, 'rest+=.25')
+            .to(S, { loop: .3, duration: 1.2, ease: 'power2.in' }, 'rest+=.45')
+            .to([root.querySelector('.s09-sdlc__steps'), note], { autoAlpha: 0, y: 24, duration: DUR.base, ease: 'power2.in' }, 'rest+=.1')
+            .to(head, { autoAlpha: 0, x: -50, duration: DUR.base, ease: 'power2.in' }, 'rest+=.55');
 
         // ---------- visitor: click a step to fly to its frame ----------
         let manual = false;
         const cam = { p: new THREE.Vector3(), t: new THREE.Vector3() };
         let camTween = null;
-        const fly = (shot) => {
+        const fly = (i) => {
+            const shot = ringShot(i);
             camTween?.kill();
             const fromP = camera.position.clone();
             const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
@@ -354,34 +388,10 @@ export default {
         };
         
         nodes.forEach((b, i) => b.addEventListener('click', () => {
-            if (tl.progress() < 1) tl.progress(1);
+            if (tl.time() !== tl.labels.rest) tl.pause(tl.labels.rest);
             manual = true; mark(i);
-            fly(ringShot(i));
+            fly(i);
         }));
-
-        // ---------- hand-over to Part 10: freeze the live render into the DOM so its replica carries the loop ----------
-        const snap = document.createElement('img');
-        snap.className = 's09-sdlc__snap'; snap.alt = ''; snap.setAttribute('aria-hidden', 'true');
-        root.appendChild(snap);
-        let live = false, snapTimer = 0;
-        function capture() {
-            if (!live || tl.progress() < 1) return;
-            try {
-                renderer.clear();
-                renderer.render(world, camera);
-                snap.src = renderer.domElement.toDataURL('image/jpeg', .9);
-            } catch { return; }
-            const rr = root.getBoundingClientRect();
-            Object.assign(snap.style, { display: 'block', left: `${-rr.left}px`, top: `${-rr.top}px`, width: `${window.innerWidth}px`, height: `${window.innerHeight}px` });
-            clearTimeout(snapTimer);
-            snapTimer = setTimeout(() => { snap.style.display = 'none'; }, 1500);
-        }
-        const onIntent = (e) => {
-            if (e.type === 'keydown' && !['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) return;
-            capture();
-        };
-        window.addEventListener('pointerdown', onIntent, true);
-        window.addEventListener('keydown', onIntent, true);
 
         const offFrame = onFrame((dt, t) => {
             deform(t);
@@ -390,24 +400,25 @@ export default {
                 let idx = 0;
                 labels.forEach((lb, k) => { if (time >= tl.labels[lb] - .35) idx = k; });
                 if (time >= tl.labels.loop + 2.5) idx = 0;
+                if (time >= tl.labels.again) idx = (((Math.round((Math.PI - S.spin) * N / (2 * Math.PI) - .5) % N) + N) % N);
+                if (time >= tl.labels.rest) idx = 0;
                 mark(idx);
             }
-            if (tl.progress() < 1 && manual) { manual = false; camTween?.kill(); }
+            if (tl.time() !== tl.labels.rest && manual) { manual = false; camTween?.kill(); }
         });
         deform(0);
 
         return {
             timeline: tl,
-            steps: labels,
+            steps: [...labels, 'rest'],
+            rest: 'rest',
+            autoNext: true,
             onEnter,
-            onActive(on) { live = on; if (on) { snap.style.display = 'none'; } },
             static() { mark(0); ghost.replaceChildren(); },
             dispose() {
                 offFrame(); offTheme();
-                window.removeEventListener('pointerdown', onIntent, true);
-                window.removeEventListener('keydown', onIntent, true);
-                clearTimeout(snapTimer); camTween?.kill();
-                root.classList.remove('is-tape'); ghost.remove(); snap.remove();
+                camTween?.kill();
+                root.classList.remove('is-tape'); ghost.remove();
                 scene.remove(pivot); disposables.forEach((d) => d.dispose());
             },
         };

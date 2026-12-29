@@ -1,120 +1,120 @@
 /* s10-built styles. Owned by the s10-built scene agent. Every rule scoped under .s10-built / #s10-built. */
-#s10-built .s10-built { display: grid; width: 100%; max-width: 80rem; margin-inline: auto; min-width: 0; height: 100%; min-height: 0; }
+:is(#s10-built, .s10-twin) .s10-built { display: grid; width: 100%; max-width: 80rem; margin-inline: auto; min-width: 0; height: 100%; min-height: 0; }
 /* User: Part 10 already sits on the macOS desktop (same frame as Part 11), so Part 11 only closes the browser. */
-#s10-built .s10-desk { grid-template-rows: auto minmax(0, 1fr); }
-#s10-built .s10-desk .s10-browser { align-self: center; max-height: 100%; }
-#s10-built .s10-head { display: grid; gap: var(--space-2); }
+:is(#s10-built, .s10-twin) .s10-desk { grid-template-rows: auto minmax(0, 1fr); }
+:is(#s10-built, .s10-twin) .s10-desk .s10-browser { align-self: center; max-height: 100%; }
+:is(#s10-built, .s10-twin) .s10-head { display: grid; gap: var(--space-2); }
 
 /* Browser window: hairlines only, no heavy card. */
-#s10-built .s10-browser { position: relative; border: var(--hairline); border-radius: var(--radius); background: var(--surface-solid); min-width: 0; transform-origin: 50% 0; box-shadow: var(--shadow); overflow: hidden; will-change: transform; }
-#s10-built .s10-chrome { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-bottom: var(--hairline); }
-#s10-built .s10-dots { display: flex; gap: 6px; flex: none; }
-#s10-built .s10-dot { display: grid; place-items: center; width: 12px; height: 12px; padding: 0; border-radius: 50%; }
-#s10-built .s10-dot--close { cursor: default; }
-#s10-built .s10-address { position: relative; flex: 1; min-width: 0; min-height: 44px; margin: 0; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: var(--hairline); border-radius: 999px; font: 500 var(--fs-small)/1.2 var(--sans); color: var(--ink-2); overflow: hidden; }
-#s10-built .s10-url { display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; color: var(--ink); }
-#s10-built .s10-typed { overflow: hidden; text-overflow: ellipsis; border-radius: 3px; }
-#s10-built .s10-address.is-selected .s10-typed { background: var(--machine-soft); box-shadow: 0 0 0 1px var(--machine); }
-#s10-built .s10-address.is-focus { border-color: var(--machine); box-shadow: 0 0 0 3px var(--ring); }
-#s10-built .s10-caret { display: none; width: 1.5px; height: 1.1em; margin-left: 1px; background: var(--machine); }
-#s10-built .s10-address.is-focus .s10-caret { display: inline-block; animation: s10-blink 1s steps(1) infinite; }
+:is(#s10-built, .s10-twin) .s10-browser { position: relative; border: var(--hairline); border-radius: var(--radius); background: var(--surface-solid); min-width: 0; transform-origin: 50% 0; box-shadow: var(--shadow); overflow: hidden; will-change: transform; }
+:is(#s10-built, .s10-twin) .s10-chrome { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-bottom: var(--hairline); }
+:is(#s10-built, .s10-twin) .s10-dots { display: flex; gap: 6px; flex: none; }
+:is(#s10-built, .s10-twin) .s10-dot { display: grid; place-items: center; width: 12px; height: 12px; padding: 0; border-radius: 50%; }
+:is(#s10-built, .s10-twin) .s10-dot--close { cursor: default; }
+:is(#s10-built, .s10-twin) .s10-address { position: relative; flex: 1; min-width: 0; min-height: 44px; margin: 0; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: var(--hairline); border-radius: 999px; font: 500 var(--fs-small)/1.2 var(--sans); color: var(--ink-2); overflow: hidden; }
+:is(#s10-built, .s10-twin) .s10-url { display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; color: var(--ink); }
+:is(#s10-built, .s10-twin) .s10-typed { overflow: hidden; text-overflow: ellipsis; border-radius: 3px; }
+:is(#s10-built, .s10-twin) .s10-address.is-selected .s10-typed { background: var(--machine-soft); box-shadow: 0 0 0 1px var(--machine); }
+:is(#s10-built, .s10-twin) .s10-address.is-focus { border-color: var(--machine); box-shadow: 0 0 0 3px var(--ring); }
+:is(#s10-built, .s10-twin) .s10-caret { display: none; width: 1.5px; height: 1.1em; margin-left: 1px; background: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-address.is-focus .s10-caret { display: inline-block; animation: s10-blink 1s steps(1) infinite; }
 @keyframes s10-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #s10-built .s10-caret { animation: none; } }
-#s10-built .s10-ico { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { :is(#s10-built, .s10-twin) .s10-caret { animation: none; } }
+:is(#s10-built, .s10-twin) .s10-ico { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-#s10-built .s10-window { position: relative; padding: var(--space-4); min-height: min(42svh, 22rem); max-height: min(60svh, 38rem); overflow: auto; overscroll-behavior: contain; }
-.is-static #s10-built .s10-window { max-height: none; overflow: visible; }
+:is(#s10-built, .s10-twin) .s10-window { position: relative; padding: var(--space-4); min-height: min(42svh, 22rem); max-height: min(60svh, 38rem); overflow: auto; overscroll-behavior: contain; }
+.is-static :is(#s10-built, .s10-twin) .s10-window { max-height: none; overflow: visible; }
 
 /* Skeleton loader overlay (only seen mid-timeline). */
-#s10-built .s10-skeleton { position: absolute; inset: var(--space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-3); align-content: start; opacity: 0; visibility: hidden; pointer-events: none; }
-#s10-built .s10-skeleton i { height: 4.5rem; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; animation: s10-shimmer 1.4s linear infinite; }
+:is(#s10-built, .s10-twin) .s10-skeleton { position: absolute; inset: var(--space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-3); align-content: start; opacity: 0; visibility: hidden; pointer-events: none; }
+:is(#s10-built, .s10-twin) .s10-skeleton i { height: 4.5rem; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; animation: s10-shimmer 1.4s linear infinite; }
 @keyframes s10-shimmer { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { #s10-built .s10-skeleton i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#s10-built, .s10-twin) .s10-skeleton i { animation: none; } }
 
 /* Round 8 item 51: Drive UI. Every SVG is sized explicitly; an unsized inline SVG
    stretches to its container (the "giant plus" bug), so a catch-all cap comes first. */
-#s10-built [hidden] { display: none !important; }
-#s10-built svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#s10-built .s10-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:is(#s10-built, .s10-twin) [hidden] { display: none !important; }
+:is(#s10-built, .s10-twin) svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:is(#s10-built, .s10-twin) .s10-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-#s10-built .s10-drive { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
-@media (min-width: 768px) { #s10-built .s10-drive { grid-template-columns: 11rem minmax(0, 1fr); } }
+:is(#s10-built, .s10-twin) .s10-drive { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+@media (min-width: 768px) { :is(#s10-built, .s10-twin) .s10-drive { grid-template-columns: 11rem minmax(0, 1fr); } }
 
 /* Sidebar: decorative (aria-hidden), hidden on small screens to save width. */
-#s10-built .s10-side { display: none; }
-@media (min-width: 768px) { #s10-built .s10-side { display: flex; flex-direction: column; gap: var(--space-1); align-self: start; } }
-#s10-built .s10-new { display: inline-flex; align-items: center; gap: var(--space-2); align-self: start; min-height: 44px; margin-bottom: var(--space-2); padding: 0 var(--space-4) 0 var(--space-3); border: var(--hairline); border-radius: 999px; background: var(--surface-solid); box-shadow: var(--shadow); font: 500 var(--fs-small)/1 var(--sans); color: var(--ink); }
-#s10-built .s10-new svg { width: 1.125rem; height: 1.125rem; color: var(--machine); }
-#s10-built .s10-nav { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-3); border-radius: 999px; font: 500 var(--fs-small)/1 var(--sans); color: var(--ink-2); }
-#s10-built .s10-nav svg { width: 1.125rem; height: 1.125rem; }
-#s10-built .s10-nav.is-on { background: var(--machine-soft); color: var(--machine); }
-#s10-built .s10-storage { display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0 var(--space-3); font: 400 var(--fs-small)/1.3 var(--sans); color: var(--muted); }
-#s10-built .s10-meter { display: block; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-#s10-built .s10-meter i { display: block; width: 62%; height: 100%; background: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-side { display: none; }
+@media (min-width: 768px) { :is(#s10-built, .s10-twin) .s10-side { display: flex; flex-direction: column; gap: var(--space-1); align-self: start; } }
+:is(#s10-built, .s10-twin) .s10-new { display: inline-flex; align-items: center; gap: var(--space-2); align-self: start; min-height: 44px; margin-bottom: var(--space-2); padding: 0 var(--space-4) 0 var(--space-3); border: var(--hairline); border-radius: 999px; background: var(--surface-solid); box-shadow: var(--shadow); font: 500 var(--fs-small)/1 var(--sans); color: var(--ink); }
+:is(#s10-built, .s10-twin) .s10-new svg { width: 1.125rem; height: 1.125rem; color: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-nav { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-3); border-radius: 999px; font: 500 var(--fs-small)/1 var(--sans); color: var(--ink-2); }
+:is(#s10-built, .s10-twin) .s10-nav svg { width: 1.125rem; height: 1.125rem; }
+:is(#s10-built, .s10-twin) .s10-nav.is-on { background: var(--machine-soft); color: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-storage { display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0 var(--space-3); font: 400 var(--fs-small)/1.3 var(--sans); color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-meter { display: block; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+:is(#s10-built, .s10-twin) .s10-meter i { display: block; width: 62%; height: 100%; background: var(--machine); }
 
 /* Content pane: the only visitor-clickable region. */
-#s10-built .s10-content { position: relative; min-width: 0; }
-#s10-built .s10-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: var(--hairline); }
-#s10-built .s10-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; font: 500 var(--fs-small)/1.2 var(--sans); }
-#s10-built .s10-crumb { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); border: 0; border-radius: 999px; background: none; font: inherit; color: var(--ink-2); cursor: pointer; overflow-wrap: anywhere; }
-#s10-built button.s10-crumb:hover { background: var(--surface-2); color: var(--ink); }
-#s10-built .s10-here { color: var(--ink); cursor: default; }
-#s10-built .s10-sep { color: var(--muted); }
-#s10-built .s10-hint { margin: 0; font: 400 var(--fs-small)/1.2 var(--sans); color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-content { position: relative; min-width: 0; }
+:is(#s10-built, .s10-twin) .s10-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: var(--hairline); }
+:is(#s10-built, .s10-twin) .s10-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; font: 500 var(--fs-small)/1.2 var(--sans); }
+:is(#s10-built, .s10-twin) .s10-crumb { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); border: 0; border-radius: 999px; background: none; font: inherit; color: var(--ink-2); cursor: pointer; overflow-wrap: anywhere; }
+:is(#s10-built, .s10-twin) button.s10-crumb:hover { background: var(--surface-2); color: var(--ink); }
+:is(#s10-built, .s10-twin) .s10-here { color: var(--ink); cursor: default; }
+:is(#s10-built, .s10-twin) .s10-sep { color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-hint { margin: 0; font: 400 var(--fs-small)/1.2 var(--sans); color: var(--muted); }
 
-#s10-built .s10-view { position: relative; min-width: 0; }
-#s10-built .s10-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: var(--space-3); }
-#s10-built .s10-folder, #s10-built .s10-file { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); font: 500 var(--fs-small)/1.3 var(--sans); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; transition: background-color .2s var(--ease-spring), border-color .2s var(--ease-spring), transform .2s var(--ease-spring); }
-#s10-built .s10-folder:hover, #s10-built .s10-file:hover { background: var(--surface-2); border-color: var(--machine); }
-#s10-built .s10-folder:active, #s10-built .s10-file:active { transform: scale(.98); }
-#s10-built .s10-folder:focus-visible, #s10-built .s10-file:focus-visible, #s10-built .s10-crumb:focus-visible, #s10-built .s10-viewer__close:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-#s10-built .s10-ficon { width: 1.75rem; height: 1.75rem; color: var(--machine); }
-#s10-built .s10-folder .s10-ficon { fill: var(--machine-soft); }
-#s10-built .s10-ficon--txt { color: var(--ink-2); }
-#s10-built .s10-ficon--exe { color: var(--good); }
-#s10-built .s10-file { flex-wrap: wrap; row-gap: 0; }
-#s10-built .s10-fname { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
-#s10-built .s10-folder, #s10-built .s10-file { height: 100%; min-height: 56px; }
-#s10-built .s10-fmeta { flex-basis: 100%; padding-left: calc(1.75rem + var(--space-3)); font-weight: 400; color: var(--muted); min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
-#s10-built .s10-file { height: 100%; min-height: 64px; align-content: center; row-gap: 0; }
-#s10-built .s10-badge { width: 1rem; height: 1rem; color: var(--muted); }
-#s10-built .s10-exe[data-nolink] { cursor: not-allowed; }
-#s10-built .s10-exe[data-nolink] .s10-ficon--exe { color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-view { position: relative; min-width: 0; }
+:is(#s10-built, .s10-twin) .s10-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: var(--space-3); }
+:is(#s10-built, .s10-twin) .s10-folder, :is(#s10-built, .s10-twin) .s10-file { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); font: 500 var(--fs-small)/1.3 var(--sans); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; transition: background-color .2s var(--ease-spring), border-color .2s var(--ease-spring), transform .2s var(--ease-spring); }
+:is(#s10-built, .s10-twin) .s10-folder:hover, :is(#s10-built, .s10-twin) .s10-file:hover { background: var(--surface-2); border-color: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-folder:active, :is(#s10-built, .s10-twin) .s10-file:active { transform: scale(.98); }
+:is(#s10-built, .s10-twin) .s10-folder:focus-visible, :is(#s10-built, .s10-twin) .s10-file:focus-visible, :is(#s10-built, .s10-twin) .s10-crumb:focus-visible, :is(#s10-built, .s10-twin) .s10-viewer__close:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+:is(#s10-built, .s10-twin) .s10-ficon { width: 1.75rem; height: 1.75rem; color: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-folder .s10-ficon { fill: var(--machine-soft); }
+:is(#s10-built, .s10-twin) .s10-ficon--txt { color: var(--ink-2); }
+:is(#s10-built, .s10-twin) .s10-ficon--exe { color: var(--good); }
+:is(#s10-built, .s10-twin) .s10-file { flex-wrap: wrap; row-gap: 0; }
+:is(#s10-built, .s10-twin) .s10-fname { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+:is(#s10-built, .s10-twin) .s10-folder, :is(#s10-built, .s10-twin) .s10-file { height: 100%; min-height: 56px; }
+:is(#s10-built, .s10-twin) .s10-fmeta { flex-basis: 100%; padding-left: calc(1.75rem + var(--space-3)); font-weight: 400; color: var(--muted); min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+:is(#s10-built, .s10-twin) .s10-file { height: 100%; min-height: 64px; align-content: center; row-gap: 0; }
+:is(#s10-built, .s10-twin) .s10-badge { width: 1rem; height: 1rem; color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-exe[data-nolink] { cursor: not-allowed; }
+:is(#s10-built, .s10-twin) .s10-exe[data-nolink] .s10-ficon--exe { color: var(--muted); }
 
 /* README viewer: a small window over the file grid. */
-#s10-built .s10-viewer { margin-top: var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); box-shadow: var(--shadow); transform-origin: 0 0; }
-#s10-built .s10-viewer__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; padding: 0 var(--space-1) 0 var(--space-3); border-bottom: var(--hairline); font: 500 var(--fs-small)/1 var(--sans); color: var(--muted); }
-#s10-built .s10-viewer__close { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink-2); cursor: pointer; }
-#s10-built .s10-viewer__close:hover { background: var(--surface-2); color: var(--ink); }
-#s10-built .s10-viewer__close svg { width: 1rem; height: 1rem; }
-#s10-built .s10-viewer__text { padding: var(--space-3); display: grid; gap: var(--space-2); font: 400 .95rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
-#s10-built .s10-viewer__text p { margin: 0; }
-#s10-built .s10-viewer__title { font-weight: 600; }
-#s10-built .s10-muted { color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-viewer { margin-top: var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .6); background: var(--surface-solid); box-shadow: var(--shadow); transform-origin: 0 0; }
+:is(#s10-built, .s10-twin) .s10-viewer__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; padding: 0 var(--space-1) 0 var(--space-3); border-bottom: var(--hairline); font: 500 var(--fs-small)/1 var(--sans); color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-viewer__close { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink-2); cursor: pointer; }
+:is(#s10-built, .s10-twin) .s10-viewer__close:hover { background: var(--surface-2); color: var(--ink); }
+:is(#s10-built, .s10-twin) .s10-viewer__close svg { width: 1rem; height: 1rem; }
+:is(#s10-built, .s10-twin) .s10-viewer__text { padding: var(--space-3); display: grid; gap: var(--space-2); font: 400 .95rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
+:is(#s10-built, .s10-twin) .s10-viewer__text p { margin: 0; }
+:is(#s10-built, .s10-twin) .s10-viewer__title { font-weight: 600; }
+:is(#s10-built, .s10-twin) .s10-muted { color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) { #s10-built .s10-folder, #s10-built .s10-file { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#s10-built, .s10-twin) .s10-folder, :is(#s10-built, .s10-twin) .s10-file { transition: none; } }
 
 /* Item 64: file types from src/scenes/projects.js, locked (confidential) files and the polite note. */
-#s10-built .s10-ficon--sh { color: var(--ink-2); }
-#s10-built .s10-ficon--apk, #s10-built .s10-ficon--web, #s10-built .s10-ficon--repo { color: var(--machine); }
-#s10-built .s10-ficon--xlsx, #s10-built .s10-ficon--pptx { color: var(--good); }
-#s10-built .s10-locked .s10-ficon { color: var(--muted); }
-#s10-built .s10-note { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .5); background: var(--surface-2); font-family: var(--sans); }
-#s10-built .s10-note .s10-badge { margin-top: .2em; }
+:is(#s10-built, .s10-twin) .s10-ficon--sh { color: var(--ink-2); }
+:is(#s10-built, .s10-twin) .s10-ficon--apk, :is(#s10-built, .s10-twin) .s10-ficon--web, :is(#s10-built, .s10-twin) .s10-ficon--repo { color: var(--machine); }
+:is(#s10-built, .s10-twin) .s10-ficon--xlsx, :is(#s10-built, .s10-twin) .s10-ficon--pptx { color: var(--good); }
+:is(#s10-built, .s10-twin) .s10-locked .s10-ficon { color: var(--muted); }
+:is(#s10-built, .s10-twin) .s10-note { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--hairline); border-radius: calc(var(--radius) * .5); background: var(--surface-2); font-family: var(--sans); }
+:is(#s10-built, .s10-twin) .s10-note .s10-badge { margin-top: .2em; }
 
 /* Item 93 mobile: tighter window padding, no visible scrollbar, 16px text. */
-:root[data-device="mobile"] #s10-built .s10-window { padding: var(--space-3); max-height: none; scrollbar-width: none; }
-:root[data-device="mobile"] #s10-built .s10-window::-webkit-scrollbar { display: none; }
-:root[data-device="mobile"] #s10-built .s10-browser { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
-:root[data-device="mobile"] #s10-built .s10-chrome { padding: var(--space-2); gap: var(--space-2); }
-:root[data-device="mobile"] #s10-built .s10-toolbar { margin-bottom: var(--space-2); }
-:root[data-device="mobile"] #s10-built .s10-hint { flex-basis: 100%; }
-:root[data-device="mobile"] #s10-built .s10-crumbs, :root[data-device="mobile"] #s10-built .s10-folder, :root[data-device="mobile"] #s10-built .s10-file, :root[data-device="mobile"] #s10-built .s10-address { font-size: 1rem; }
-:root[data-device="mobile"] #s10-built .s10-grid { gap: var(--space-2); }
-:root[data-device="mobile"] #s10-built .s10-viewer__text { font-size: .95rem; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-window { padding: var(--space-3); max-height: none; scrollbar-width: none; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-window::-webkit-scrollbar { display: none; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-browser { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-chrome { padding: var(--space-2); gap: var(--space-2); }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-toolbar { margin-bottom: var(--space-2); }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-hint { flex-basis: 100%; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-crumbs, :root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-folder, :root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-file, :root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-address { font-size: 1rem; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-grid { gap: var(--space-2); }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-viewer__text { font-size: .95rem; }
 /* Phones: the Drive scrolls inside the window with a finger, and the path stays pinned so "Projects" is always one tap away. */
-:root[data-device="mobile"] #s10-built .s10-window { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
-:root[data-device="mobile"] #s10-built .s10-toolbar { position: sticky; top: calc(var(--space-3) * -1); z-index: 2; margin-inline: calc(var(--space-3) * -1); padding: var(--space-2) var(--space-3); background: var(--surface-solid); }
-:root[data-device="mobile"] #s10-built .s10-crumbs { display: flex; flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
-:root[data-device="mobile"] #s10-built .s10-crumb { min-height: 44px; padding-inline: .25rem; }
-:root[data-device="mobile"] #s10-built .s10-window { pointer-events: auto; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-window { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-toolbar { position: sticky; top: calc(var(--space-3) * -1); z-index: 2; margin-inline: calc(var(--space-3) * -1); padding: var(--space-2) var(--space-3); background: var(--surface-solid); }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-crumbs { display: flex; flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-crumb { min-height: 44px; padding-inline: .25rem; }
+:root[data-device="mobile"] :is(#s10-built, .s10-twin) .s10-window { pointer-events: auto; }

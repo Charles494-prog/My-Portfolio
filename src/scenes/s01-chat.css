@@ -10,20 +10,17 @@
 
 /* a. App icon */
 #s01-chat .s01-app {
-    position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3;
-    width: 88px; height: 88px; border: 0; border-radius: 24px; cursor: pointer; display: grid; place-items: center;
-    color: var(--accent-ink); background: var(--machine);
-    box-shadow: 0 1px 0 color-mix(in srgb, white 30%, transparent) inset, 0 14px 30px -12px color-mix(in srgb, var(--machine) 70%, transparent);
+    position: absolute; inset: 0; margin: auto; z-index: 3; width: min(26rem, 100%); height: fit-content; min-height: 88px; padding: .9rem 1.1rem .9rem .95rem;
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: .9rem; text-align: left; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 24px; background: var(--surface-solid); color: var(--ink); box-shadow: var(--shadow); font-family: var(--sans);
 }
-#s01-chat .s01-app__glyph { width: 52px; height: 52px; stroke-width: 2.4; }
-#s01-chat .s01-app__badge {
-    position: absolute; top: -8px; right: -8px; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px;
-    display: grid; place-items: center; font: 700 .85rem/1 var(--sans); color: #fff; background: var(--bad);
-    box-shadow: 0 0 0 3px var(--bg);
-}
+#s01-chat .s01-app__me { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+#s01-chat .s01-app__text { display: grid; gap: .2rem; min-width: 0; font-size: .95rem; line-height: 1.3; color: var(--ink-2); }
+#s01-chat .s01-app__text b { font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+#s01-chat .s01-app__when { align-self: start; font-size: .8rem; line-height: 1.6; color: var(--muted); }
 #s01-chat .s01-app:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 #s01-chat .s01-app.is-floating { animation: s01-float 3.2s ease-in-out infinite; }
-@keyframes s01-float { 50% { translate: -50% calc(-50% - 8px); } } /* translate, so GSAP transforms still apply */
+@keyframes s01-float { 50% { translate: 0 -8px; } } /* translate, so GSAP transforms still apply */
 
 /* b. Chat window */
 :is(#s01-chat, #s02-profile) .s01-win {
@@ -152,6 +149,3 @@
 :root[data-device="mobile"] :is(#s01-chat, #s02-profile) .s01-compose__send { width: 44px; height: 44px; }
 :root[data-device="mobile"] :is(#s01-chat, #s02-profile) .s01-compose__send svg { width: 24px; height: 24px; fill: currentColor; }
 /* Home-screen style app icon before the app opens. */
-:root[data-device="mobile"] #s01-chat .s01-app { width: 76px; height: 76px; border-radius: 22.5%; }
-:root[data-device="mobile"] #s01-chat .s01-app__glyph { width: 44px; height: 44px; }
-:root[data-device="mobile"] #s01-chat .s01-app__badge { top: -6px; right: -6px; min-width: 26px; height: 26px; font: 600 15px/1 -apple-system, system-ui, sans-serif; }

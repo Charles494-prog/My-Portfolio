@@ -64,7 +64,7 @@ export default {
             placeholder.replaceWith(c);
         }
         const tools = $('.s11b-tools');
-        const toolsClose = $('.s11b-tools__close');
+        const toolsClose = mobile ? $('.s11b-tools__close') : $('.s11b-tools .mac-lights')?.children[1] ?? $('.s11b-tools__close');
         const dockTools = $('.s11b-dock-tools');
         const dockTerm = $('.s11b-dock-term');
         const menuApp = $('.s11b-menu-app');
@@ -130,9 +130,11 @@ export default {
         // 1. Close MyTools.
         tl.add(cursor.enter({ x: .6, y: .8 }, { from: 'bottom', duration: .6 }), .15)
             .add(cursor.moveTo(toolsClose, { duration: DUR.slow }))
-            .add(cursor.click({ onClick: (fwd) => { toolsClose.classList.toggle('is-pressed', fwd); dockTools.classList.toggle('is-running', !fwd); } }))
-            .fromTo(tools, mobile ? { autoAlpha: 1, scale: 1, y: 0, transformOrigin: originAt(tools, dockTools) } : { autoAlpha: 1, scale: 1 },
-                { autoAlpha: 0, scale: mobile ? .08 : .9, y: mobile ? 0 : 60, duration: DUR.base, ease: EXIT, ...fr })
+            .add(cursor.click({ onClick: (fwd) => { toolsClose.classList.toggle('is-pressed', fwd); } }))
+            .fromTo(tools, { autoAlpha: 1, scaleX: 1, scaleY: 1, rotationX: 0, transformPerspective: 1200, transformOrigin: originAt(tools, dockTools) },
+                { scaleX: .06, scaleY: .04, rotationX: mobile ? 0 : -24, duration: mobile ? DUR.base : .7, ease: MOVE, ...fr })
+            .fromTo(tools, { opacity: 1 }, { opacity: 0, duration: .16, ease: 'none', ...fr }, '>-.16')
+            .set(tools, { autoAlpha: 0 })
             .call(menu('Finder'), null, '<');
 
         // 2. Open Terminal from the Dock.

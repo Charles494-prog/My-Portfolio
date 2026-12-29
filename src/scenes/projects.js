@@ -23,6 +23,11 @@ export const PROJECTS = [
         desc: 'Laravel 13 school management system, run hosted or on a school LAN. Enrollment, grades, attendance, billing and a parent portal.' }),
     project({ id: 'repwise', name: 'Repwise', file: 'Repwise.exe', href: 'https://repwisedownload.vercel.app/',
         desc: 'Offline-first fitness, nutrition and fasting app for Android and iPhone.' }),
+    project({ id: 'bluffshow', name: 'Celebrity Bluff Game Show', file: 'CelebrityBluff.exe', href: 'https://celebritybluffinstallation.vercel.app', noResume: true,
+        desc: 'A TV-style game show for a live event: a big stage screen, a host controller, and phones as team buzzers. Runs on Windows and Linux without internet.' }),
+    project({ id: 'thesis', name: 'Traffic Data Analytics & Optimization', file: 'Thesis (in progress)', fileType: 'doc', confidential: true, noResume: true,
+        desc: 'My personal thesis project. Still in progress.',
+        context: 'I will share more when it is finished.' }),
     project({ id: 'dental', name: 'Dental Clinic Management System', file: 'DentalClinic.exe', confidential: true,
         desc: 'Capstone: patient records, scheduling and inventory with restock alerts and 2FA.',
         context: 'Built for SmileSpace, who now hold all the rights to it.' }),
@@ -113,6 +118,7 @@ const ICONS = {
     sh: `<svg class="pj-ico pj-ico--sh" ${P}><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15.5H17"/></svg>`,
     apk: `<svg class="pj-ico pj-ico--apk" ${P}><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg>`,
     xlsx: DOC('<path d="M9 11h6v6H9zM9 14h6M12 11v6"/>', 'xlsx'),
+    doc: DOC('<path d="M9 17v-3M12 17v-6M15 17v-4"/>', 'doc'),
     pptx: DOC('<rect x="8.5" y="11" width="7" height="5" rx=".5"/>', 'pptx'),
     web: `<svg class="pj-ico pj-ico--web" ${P}><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg>`,
     repo: `<svg class="pj-ico pj-ico--repo" ${P}><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.6 5.5 2.9 5.5 2.9a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.3c0 4.6 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.3V21"/></svg>`,
@@ -121,7 +127,7 @@ export const LOCK = `<svg class="pj-lock" ${P}><rect x="6" y="11" width="12" hei
 /** Inline SVG icon for a node (folder or file type). */
 export const iconOf = (n) => ICONS[n.children ? 'folder' : n.type] || ICONS.txt;
 /** Short type label for file metadata lines. */
-export const TYPE_LABEL = { txt: 'Text file', exe: 'Windows app', sh: 'Linux script', apk: 'Android app', xlsx: 'Spreadsheet', pptx: 'PowerPoint', web: 'Web app', repo: 'GitHub repository' };
+export const TYPE_LABEL = { txt: 'Text file', doc: 'Document', exe: 'Windows app', sh: 'Linux script', apk: 'Android app', xlsx: 'Spreadsheet', pptx: 'PowerPoint', web: 'Web app', repo: 'GitHub repository' };
 
 /** Escape text for safe use inside HTML. */
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

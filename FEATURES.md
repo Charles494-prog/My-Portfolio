@@ -41,11 +41,11 @@ Graded by a separate agent on 2026-12-25: see `.verify/report.md`. The three blo
 - [x] **Lo-Fi**: Contact me button, arrow and hint on the toolkit groups. Evidence: `item09-*`. Graded 2026-12-25: `.verify/2026-12-24-round2/live/lofi-group.png`.
 - [x] **"The card in part 09 turned gray"**: the front card is evenly bright at all six steps. Evidence: `item10-*`. Graded 2026-12-25: `.verify/2026-12-24-round2/sheet-09-desktop.png`.
 
-## Lo-Fi redesign (2026-12-25, not graded yet)
+## Lo-Fi redesign (2026-12-25, partly graded 2026-12-25; unticked lines are not checked in full)
 Replaces the first Lo-Fi above. Direction: `docs/LOFI-DIRECTION.md`. Pictures and video: `.verify/2026-12-25-lofi-redesign/`.
-- [ ] **"Lo-Fi must not be the same design as Hi-Fi"**: own font, colours, layout and motion. Hi-Fi is unchanged and still the default. Files: `src/lofi/`, three background rules in `index.html`.
-- [ ] **"Only my credentials, the important details the recruiter needs"**: name, role, availability, location, experience, three results, four projects, skills, degree, certifications, awards, resume, contact. No chapters or story text.
-- [ ] **"Not hard to observe"**: one point per screen, under 420 words before anything is opened.
+- [x] **"Lo-Fi must not be the same design as Hi-Fi"**: own font, colours, layout and motion. Hi-Fi is unchanged and still the default. Files: `src/lofi/`, three background rules in `index.html`. Evidence: `.verify/2026-12-25-lofi-grade/sizes.png`.
+- [x] **"Only my credentials, the important details the recruiter needs"**: name, role, availability, location, experience, three results, four projects, skills, degree, certifications, awards, resume, contact. No chapters or story text. Evidence: `.verify/2026-12-25-lofi-grade/hover-light.png`.
+- [x] **"Not hard to observe"**: one point per screen, under 420 words before anything is opened. Evidence: `.verify/2026-12-25-lofi-grade/sizes.png`.
 - [ ] **"3D elements, but like a designer website"**: models built from blocks that each stand for a month, day, test, person or tool. The number of blocks comes from the data. Drag to turn; point at a job or open a skill group to lift it.
 - [ ] **Closed lists**: the other projects, the tools and rating of each skill group, and other ways to make contact open by tap, mouse or keyboard.
 - [ ] **Phone**: resume, email and a section list stay in a bar at the bottom.
@@ -54,7 +54,9 @@ Replaces the first Lo-Fi above. Direction: `docs/LOFI-DIRECTION.md`. Pictures an
 - [ ] **Switching keeps your place** both ways, matched to the new Lo-Fi sections.
 - [ ] **"Premium hover effects in buttons"**: buttons rise like a solid block on hover and keyboard focus and sink when pressed; link arrows, plus signs and the theme button move slightly. Files: `src/lofi/lofi.css`. Pictures: `.verify/2026-12-25-lofi-redesign/hover-buttons.png`.
 - [ ] **"Premium scroll"**: mouse-wheel, keyboard and menu scrolling glide, and text rises into place once. Touch scrolling is unchanged; off with reduced motion. File: `src/lofi/scroll.js`.
-- [ ] **`npm run check:data`** also checks Lo-Fi: required facts and links, no story text, block counts, word limit.
+- [x] **`npm run check:data`** also checks Lo-Fi: required facts and links, no story text, block counts, word limit. Evidence: `.verify/report.md`.
+- [x] **"A fluid backdrop in the menu, a hover effect in experience and skills"**: the backdrop slides to the item under the mouse and follows the page; a raised block slides between rows. Mouse only checked. Files: `src/lofi/hover.js`, `src/lofi/lofi.css`. Evidence: `.verify/2026-12-25-lofi-grade/hover-light.png`, `hover-dark.png`, `hover-and-scroll.webm`.
+- [x] **Two confidential projects added**: Supply / Audit Tracker Mobile App and LOS Monitoring, in Lo-Fi and Hi-Fi, not on the resume. File: `src/scenes/projects.js`. Evidence: `.verify/2026-12-25-lofi-grade/hifi-15-projects.png`.
 
 ## Left out (would need data the site does not have)
 - Years of experience as a single number. The site lists start years but never states a total, and the roles overlap.
@@ -65,3 +67,15 @@ Replaces the first Lo-Fi above. Direction: `docs/LOFI-DIRECTION.md`. Pictures an
 ## One-way doors
 - The Celebrity Bluff link points to a public Google Drive folder. Anything put in that folder becomes public right away. To test by hand: open the link in a private window and check that only the game files are listed.
 - Nothing else in this change. Nothing has been pushed, merged or deployed. Publishing the branch is for the user to do after sign-off.
+
+## Better exits and new projects (2026-12-29, separate grade: PASS)
+Pictures and video: `.verify/2026-12-29-better-exits/`.
+- [x] **"I don't like the message icon"**: the story opens with a notification that has the photo; it grows into the chat. The Dock shows the photo too. `src/scenes/s01-chat.*` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **"Use the Apple minimize for the exits"**: The Hiring Times and the project window are pulled into the Dock; MyTools shrinks into its Dock icon. `src/shell/genie.js`, `src/shell/apple.js` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **The Hiring Times page is no longer empty**: photo, drawings and an "Inside today" line. `src/scenes/s04-hire.*` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **"Where I have worked"**: a 3D stack of job cards that settles into the full list; the film strips are gone. `src/scenes/s08-credits.*` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **SDLC film**: turns 1 to 6 again, rests on 01, and flies away on Next. Back shows the resting film. `src/scenes/s09-sdlc.js`, `rest` in `src/main.js` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **App switcher opens the projects window** (desktop). `src/scenes/s10-built.js` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **New projects**: Celebrity Bluff Game Show (link) and Traffic Data Analytics & Optimization (confidential, in progress; no details). `src/scenes/projects.js` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **"I still want the designer look"**: blue pages with giant type behind the cover and parts 1, 4, 5 and 10 to 13, large pale words on 3 and 8, art wallpaper on the desktop. `src/shell/backdrop.js`, `backdrop.css`, `public/scenes/wallpaper*.svg` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)
+- [x] **"Résumé that passes the filter machine, professional, formal fonts"**: one column, plain headings, Cambria/Caladea, two pages. Same layout in the Word files. `src/data/resume.js`, `scripts/resume-document.mjs`, `npm run resume` (evidence: `.verify/2026-12-29-better-exits/grading/report-3.md`)

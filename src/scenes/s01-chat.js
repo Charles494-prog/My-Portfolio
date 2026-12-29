@@ -28,7 +28,6 @@ export default {
         const $$ = (s) => [...stage.querySelectorAll(s)];
 
         const app = $('.s01-app');
-        const badge = $('.s01-app__badge');
         const win = $('.s01-win');
         const [m1, m2, m3, m4] = $$('[data-msg]');
         const typingRow = $('.s01-row--typing');
@@ -70,7 +69,6 @@ export default {
             gsap.set(win, { autoAlpha: 0, scale: .92 });
             gsap.set([m1, m2, m3, m4], { autoAlpha: 0 });
             [m1, m2, m3, m4].forEach((m) => show(m, false));
-            gsap.set(badge, { scale: 0 });
             gsap.set(rep, { autoAlpha: 1 });
             if (repInner) gsap.set(app, { autoAlpha: 0 });
             app.classList.add('is-floating');
@@ -78,11 +76,10 @@ export default {
 
         // Item 95: on phones the app zooms open from its icon (iOS app launch). Rects are read when the tween first
         // renders (function values), so layout at mount time does not matter.
-        const mobile = ctx.device === 'mobile';
         const rel = () => { const p = win.parentElement.getBoundingClientRect(), i = app.getBoundingClientRect(), w = win.offsetWidth, h = win.offsetHeight;
             return { x: i.left - p.left - win.offsetLeft, y: i.top - p.top - win.offsetTop, sx: i.width / w, sy: i.height / h }; };
         const openFromApp = () => ff(win,
-            { autoAlpha: 1, transformOrigin: '0 0', x: () => rel().x, y: () => rel().y, scaleX: () => rel().sx, scaleY: () => rel().sy },
+            { transformOrigin: '0 0', x: () => rel().x, y: () => rel().y, scaleX: () => rel().sx, scaleY: () => rel().sy },
             { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: DUR.slow, ease: SPRING_SOFT });
 
         const tl = gsap.timeline();
@@ -93,18 +90,17 @@ export default {
                 { rotationX: 62, z: -420, scale: .7, autoAlpha: 0, duration: DUR.cameraLong, ease: IO }), .35)
                 .add(ff(rep, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }), '>');
         }
-        tl.add(ff(app, { autoAlpha: 0, scale: .4, rotationX: -50, transformPerspective: 700 },
-            { autoAlpha: 1, scale: 1, rotationX: 0, duration: DUR.camera, ease: SPRING_SOFT }), repInner ? .75 : 0);
-        // a. Icon floats; the badge pops.
-        tl.add(ff(badge, { scale: 0 }, { scale: 1, duration: DUR.base, ease: SPRING_POP }), '+=.15')
-            .call(() => ctx.sound?.play('notify'), null, '<');
+        tl.add(ff(app, { autoAlpha: 0, y: -innerHeight * .42, scale: .92 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: DUR.camera, ease: SPRING_SOFT }), repInner ? .95 : 0)
+            .call(() => ctx.sound?.play('notify'), null, '<.1');
         // b. Cursor clicks the icon; the window opens.
         tl.add(cursor.enter(app, { from: 'left' }), '+=.3')
             .add(cursor.hover(app, { hold: .3, move: .4 }))
             .add(cursor.click({ onClick: (f) => app.setAttribute('aria-expanded', String(f)) }))
             .add('open')
-            .add(ff(app, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .6, duration: DUR.fast, ease: EXIT }), 'open')
-            .add(mobile ? openFromApp() : ff(win, { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: DUR.slow, ease: SPRING_SOFT }), mobile ? 'open' : 'open+=.15')
+            .add(ff(app, { autoAlpha: 1 }, { autoAlpha: 0, duration: DUR.fast, ease: 'none' }), 'open+=.12')
+            .add(ff(win, { autoAlpha: 0 }, { autoAlpha: 1, duration: .01, ease: 'none' }), 'open')
+            .add(openFromApp(), 'open')
             .add(cursor.exit({ to: 'right' }), 'open');
         // c-d. Typing, then the greeting.
         tl.add(typing(1.2, m1), '+=.2').call(() => ctx.sound?.play('receive')).add(msgIn(m1));

@@ -14,6 +14,7 @@ import { createSound } from './shell/sound.js';
 import { createDirector, EASE } from './shell/director.js';
 import { motion, SPRING, SPRING_SOFT, DUR } from './shell/motion.js';
 import { createCursor } from './shell/cursor.js';
+import { createBackdrop } from './shell/backdrop.js';
 import { mountViewSwitch, chapterOfScene, go } from './shell/view.js';
 import { chapters, beats } from './data/portfolio.js';
 
@@ -36,7 +37,7 @@ const canvas = document.getElementById('world');
 let renderer = null;
 if (!isStatic) {
     try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false, powerPreference: 'high-performance' });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isPhone ? 1.25 : isMobile ? 1.5 : 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.autoClear = false;
@@ -52,7 +53,9 @@ world.fog = new THREE.Fog(theme.tokens.colors.bg, 40, 140);
 world.add(new THREE.HemisphereLight(0xffffff, 0x8a94a6, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(6, 10, 8); world.add(sun);
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
-const applyTheme = (t) => { world.fog.color.copy(t.colors.bg); renderer?.setClearColor(t.colors.bg, 1); };
+const setPage = createBackdrop(document.getElementById('world'));
+setPage('cover');
+const applyTheme = (t) => { world.fog.color.copy(t.colors.bg); renderer?.setClearColor(t.colors.bg, 0); };
 theme.onChange(applyTheme); applyTheme(theme.tokens);
 
 const director = createDirector({ camera, gsap });
@@ -179,6 +182,8 @@ function stopsOf(m) {
     return raw.map((s) => (typeof s === 'string' ? m.timeline.labels[s] : s))
         .filter((t) => typeof t === 'number' && t > 0 && t < dur).sort((a, b) => a - b);
 }
+const restOf = (m) => (m.result.rest && !instant() ? m.timeline.labels[m.result.rest] : null);
+const isRested = (m) => { const at = restOf(m); return m.timeline.progress() >= 1 || (at != null && m.timeline.time() >= at - 1e-3); };
 const isScrub = (m) => !!m?.result.scrub && !instant();
 
 function setRendered(m, on) {
@@ -305,7 +310,7 @@ function updateRail() {
     railFill.style.transform = `scaleX(${(current + p) / mounted.length})`;
     const ch = chapterOfScene(m.mod.id);
     const nextM = mounted[current + 1];
-    const ready = p >= 1 && !busy && nextM;
+    const ready = isRested(m) && !busy && nextM;
     if (ready) setRailText('Up next', labelOf(nextM), true);
     else setRailText(ch.name, labelOf(m), false);
 }
@@ -326,7 +331,7 @@ function updateControls() {
     stepNow.textContent = pad(current + 1);
     backBtn.hidden = false;
     backBtn.disabled = busy;
-    const atEnd = m.timeline.progress() >= 1;
+    const atEnd = isRested(m);
     nextBtn.hidden = current >= mounted.length - 1 && atEnd && !busy;
     nextBtn.classList.toggle('is-ready', !busy);
     nextBtn.setAttribute('aria-label', busy ? 'Skip animation' : !atEnd ? 'Next step' : `Next: ${mounted[current + 1] ? labelOf(mounted[current + 1]) : ''}`);
@@ -378,7 +383,7 @@ function finishNow() {
     const stops = stopsOf(m);
     clearStopCheck(m);
     const at = stepIdx > 0 && stepIdx <= stops.length && m.timeline.time() < stops[stepIdx - 1] ? stops[stepIdx - 1] : null;
-    if (at != null) { m.timeline.removePause(at); m.timeline.pause(at); }
+    if (at != null) { m.timeline.removePause(at); m.timeline.pause(at, false); }
     else { m.timeline.progress(1).pause(); reachedEnd(m); return; }
     finished();
 }
@@ -414,6 +419,7 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     mounted.forEach((o) => { if (o !== from && o !== m && active.has(o.mod.id)) setRendered(o, false); });
     current = to;
     lastFrom = direction > 0 ? from ?? null : null;
+    setPage(m.mod.id);
     try { m.result.onEnter?.({ from: lastFrom ? handoffInfo(lastFrom) : null, direction }); } catch (err) { console.error(err); }
     showSection(m, from, direction);
     setRendered(m, true);
@@ -422,7 +428,7 @@ function enter(to, { direction = 1, immediate = false } = {}) {
     let target;
     if (direction > 0 && !skipAnim) { m.timeline.pause().progress(0); target = m.home; }
     else {
-        m.timeline.progress(1).pause();
+        if (restOf(m) != null) m.timeline.pause(restOf(m)); else m.timeline.progress(1).pause();
         stepIdx = stopsOf(m).length;
         if (instant()) m.result.static?.();
         target = m.end;
@@ -488,6 +494,7 @@ function showIntro() {
     clearStopCheck(m);
     if (m) { m.timeline.pause().progress(0); m.section.classList.remove('is-current'); setRendered(m, false); }
     current = -1;
+    setPage('cover');
     intro.hidden = false;
     if (!instant()) gsap.fromTo(intro, { autoAlpha: 0, scale: .96, y: 12 }, { autoAlpha: 1, scale: 1, y: 0, duration: DUR.slow, ease: SPRING_SOFT, clearProps: 'transform' });
     if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
@@ -495,7 +502,7 @@ function showIntro() {
 }
 function hideIntro() {
     if (instant()) { intro.hidden = true; return; }
-    gsap.to(intro, { autoAlpha: 0, scale: 1.03, duration: DUR.fast, ease: 'power2.in', onComplete: () => { intro.hidden = true; gsap.set(intro, { clearProps: 'opacity,visibility,transform' }); } });
+    gsap.to(intro, { autoAlpha: 0, duration: .06, ease: 'none', onComplete: () => { intro.hidden = true; gsap.set(intro, { clearProps: 'opacity,visibility,transform' }); } });
 }
 
 // ---------- Scrub mode (item 31) ----------

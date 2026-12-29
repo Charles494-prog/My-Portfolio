@@ -1,97 +1,22 @@
-/* s08-credits styles. Owned by the s08-credits scene agent. Every rule scoped under #s08-credits / .s08-credits. */
-#s08-credits .s08-credits {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    justify-items: center;
-    gap: var(--space-4);
-    width: 100%;
-    max-width: 60rem;
-    margin-inline: auto;
-    min-height: 100%;
-    text-align: center;
-}
-#s08-credits .s08-credits__curtain {
-    /* Film black. Hidden by default so static / no-JS visitors see cream; JS raises it before the fade. */
-    position: fixed;
-    inset: 0;
-    background: #0b1220;
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-}
-#s08-credits .s08-credits__head,
-#s08-credits .s08-credits__window,
-#s08-credits .s08-credits__fin { position: relative; z-index: 1; }
-#s08-credits .s08-credits__head { display: grid; gap: var(--space-2); justify-items: center; }
-#s08-credits .s08-credits__window {
-    width: 100%;
-    overflow: hidden;
-    align-self: stretch;
-    display: grid;
-    align-content: center;
-    min-height: 0;
-}
-#s08-credits .s08-credits__roll {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-3);
-    will-change: transform;
-}
+#s08-credits .s08-credits { display: grid; gap: var(--space-4); width: 100%; max-width: 72rem; margin-inline: auto; align-items: center; }
+#s08-credits .s08-credits__head { display: grid; gap: var(--space-2); }
+#s08-credits .s08-credits__title { text-wrap: balance; }
+#s08-credits .s08-credits__year { margin: 0; font: 300 clamp(1.6rem, 1rem + 4.4vw, 5.5rem)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; color: var(--machine); }
+#s08-credits .s08-credits__roll { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; perspective: 1300px; perspective-origin: 50% 12%; }
 #s08-credits .s08-credits__entry {
-    display: grid;
-    gap: var(--space-1);
-    padding-block: var(--space-2) 0;
-    border-top: var(--hairline, 1px) solid var(--line);
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .2rem 1.25rem; padding: clamp(.7rem, 2svh, 1.35rem) clamp(1rem, 2vw, 1.75rem);
+    border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, color-mix(in srgb, var(--machine) 16%, var(--surface-2)) calc(var(--deep, 0) * 1%), var(--surface-solid)); box-shadow: var(--shadow);
 }
-#s08-credits .s08-credits__entry:first-child { border-top: 0; }
-#s08-credits .s08-credits__role {
-    margin: 0;
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(1.5rem, 1.1rem + 2.2vw, 2.75rem);
-    line-height: 1.1;
-    letter-spacing: -.01em;
-    color: var(--ink);
-    overflow-wrap: anywhere;
+#s08-credits .s08-credits__role { grid-column: 1 / -1; margin: 0; font: 400 clamp(1.25rem, 1rem + 1vw, 1.9rem)/1.15 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+#s08-credits .s08-credits__note { font-size: .68em; letter-spacing: 0; color: var(--muted); }
+#s08-credits .s08-credits__org { margin: 0; font: italic 400 1.05rem/1.35 var(--serif); color: var(--machine); }
+#s08-credits .s08-credits__dates { margin: 0; font: 500 .95rem/1.35 var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { #s08-credits .s08-credits { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); } }
+@media (min-width: 900px) and (max-width: 1320px) { #s08-credits .s08-credits { padding-inline: 3.25rem; gap: clamp(1.5rem, 3vw, 3rem); } }
+@media (max-width: 899px) {
+    #s08-credits .s08-credits__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    #s08-credits .s08-credits__head .eyebrow { grid-column: 1 / -1; margin: 0; }
+    #s08-credits .s08-credits__title { font-size: clamp(1.7rem, 8vw, 2.4rem); }
 }
-#s08-credits .s08-credits__note { font-size: .55em; color: var(--muted); letter-spacing: 0; }
-#s08-credits .s08-credits__org {
-    margin: 0;
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: var(--fs-lead);
-    color: var(--machine);
-}
-#s08-credits .s08-credits__dates {
-    margin: 0;
-    font-family: var(--sans);
-    font-size: var(--fs-small);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-#s08-credits .s08-credits__fin {
-    margin: 0;
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: var(--fs-small);
-    color: var(--human);
-    letter-spacing: .2em;
-}
-@media (max-width: 767px) {
-    #s08-credits .s08-credits__roll { gap: var(--space-3); }
-    #s08-credits .s08-credits__entry { padding-block: var(--space-1); }
-}
-/* Static mode: plain flow, nothing clipped. */
-.is-static #s08-credits .s08-credits__window,
-
-/* Round 5 item 40: Part 7's end frame, becoming a film frame (see s06-tests.replica.js). */
-.s08-replica .replica__plate { outline: 2px solid var(--machine); }
-
-/* Item 93 (mobile): keep "Fin." clear of the 64px bottom bar. */
-:root[data-device="mobile"] #s08-credits .s08-credits { padding-bottom: var(--space-4); }
-:root[data-device="mobile"] #s08-credits .s08-credits__fin { font-size: 1rem; }
+@media (max-width: 519px) { #s08-credits .s08-credits__org, #s08-credits .s08-credits__dates { font-size: .95rem; } }
+.s08-replica .replica__plate { outline: 2px solid var(--line); }

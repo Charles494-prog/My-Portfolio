@@ -1,0 +1,23 @@
+.fx-dock {
+    position: absolute; left: 50%; bottom: 14px; z-index: 8; display: flex; align-items: flex-end; gap: .6rem; margin: 0; padding: .5rem .6rem;
+    border: var(--hairline); border-radius: 20px; background: var(--surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow); pointer-events: none; visibility: hidden;
+}
+.fx-app {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 26%; overflow: hidden;
+    background: var(--surface-solid); color: var(--machine); box-shadow: inset 0 0 0 1px var(--line); font: 700 1.7rem/1 var(--serif);
+}
+.fx-app.fx-app > svg { width: 58% !important; height: 58% !important; }
+.fx-app--files { background: linear-gradient(180deg, var(--machine), color-mix(in srgb, var(--machine) 72%, var(--ink))); color: var(--accent-ink); box-shadow: none; }
+.fx-app--term { background: #0b1220; color: #e8edf5; box-shadow: none; }
+.fx-app--news { background: var(--ink); color: var(--surface-solid); box-shadow: none; }
+.fx-app.fx-app--me, .mac-app.mac-app--chat, .ios-desk .mac-app.mac-app--chat { background: url(/img/charles.jpg) center / cover; }
+.fx-switch {
+    position: absolute; left: 50%; top: 50%; z-index: 9; display: grid; justify-items: center; gap: .9rem; padding: 1.1rem 1.1rem .95rem;
+    border: var(--hairline); border-radius: 28px; background: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+    backdrop-filter: blur(24px) saturate(1.3); -webkit-backdrop-filter: blur(24px) saturate(1.3); box-shadow: var(--shadow); pointer-events: none; visibility: hidden;
+}
+.fx-switch__row { position: relative; display: flex; gap: .5rem; }
+.fx-switch__row .fx-app { position: relative; width: 84px; height: 84px; margin: 9px; font-size: 2.7rem; }
+.fx-switch__pick { position: absolute; left: 0; top: 0; width: 102px; height: 102px; border-radius: 26px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.fx-switch__name { font: 600 .9rem/1.2 var(--sans); color: var(--ink); }

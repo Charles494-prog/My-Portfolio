@@ -226,6 +226,9 @@ export default {
 2. The playhead moves both ways (Next can jump to 1, Back resets to 0), so every tween must be reversible: use
    `fromTo(..., { immediateRender: false })`; for DOM state toggles use `cursor.signal(fn)` (fires `fn(true)`
    when the playhead passes forward, including a jump to the end; `fn(false)` when it is reset).
+   A scene may return `rest: '<label>'`. The part then waits at that label, and pressing Next plays the
+   timeline after it as the way out (Dock minimize, film flying away, app switcher).
+   The page behind each part (blue or plain, plus the giant word) is set per scene id in `src/shell/backdrop.js`.
 3. The shell runs the camera handoff BEFORE playing your timeline, so your timeline starts with the camera home.
    Do not set `onComplete` on your timeline (the shell uses it).
 4. Easing: `power2.inOut` for cursor travel and camera, `power2.out`/`expo.out` for panels opening, `power2.in` for exits.

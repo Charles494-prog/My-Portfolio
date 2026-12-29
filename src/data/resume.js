@@ -14,118 +14,96 @@ const role = (id) => pick(work, 'id', id).role;
 
 const SITE = 'https://charlesandreigalvanportfolio.vercel.app';
 const degree = education[0];
+const project = (id, extra) => {
+    const p = pick(projects, 'id', id);
+    const file = (p.children || []).find((c) => c.href);
+    return { title: p.name, link: file?.href, linkLabel: file && (file.type === 'repo' || file.source ? file.source || 'GitHub' : bare(file.href)), ...extra };
+};
 
 export const resume = {
-    title: 'IT Graduate | Software Development · Networking · IT Support · AV & Broadcast',
-    location: 'Marikina City, Philippines',
-    summary: `${person.degree} graduate with 5+ years of hands-on experience in software development, networking, IT support, cybersecurity, virtualization, and live AV/broadcast operations. Builds and maintains production systems in Laravel, Rust, and Tauri, including a platform with ${tests.approx} automated tests that cut reporting from ${reports.before.text} of work by a full team to ${reports.after.text} for one person. Open-source contributor to Flash game preservation projects, Cisco Networking Academy CCNA course graduate, and experienced technical team lead.`,
-    skills: [
-        ['Languages', 'PHP, JavaScript, TypeScript, Python, Rust, Java, Kotlin, SQL, HTML5, CSS3, C, C++, VB.NET, Batch'],
-        ['Platforms', 'Windows desktop apps, Android and iOS mobile apps, and games (game servers, mods, reverse engineering)'],
-        ['Frameworks & Tools', 'Laravel 12, React JS, Tauri 2, Electron, Capacitor, Jetpack Compose, Node.js, Express, Flask, Vite, Tailwind CSS, WordPress, Shopify, UI/UX design, REST APIs, Laravel Reverb, PHPUnit, Git, GitHub, GitHub Actions CI/CD'],
-        ['Data', 'MySQL, MariaDB, SQLite, database design, Excel VBA/Macros & advanced formulas, Power BI, data visualization & dashboards (Chart.js)'],
-        ['Networking', 'TCP/IP, LAN design, router & switch configuration, firewall configuration, wired & wireless networks, MAC filtering, network troubleshooting'],
-        ['Cloud & Security', 'Virtual machines (VMs), cloud computing, cybersecurity, SSH remote administration'],
-        ['IT Support & Systems', 'Windows administration & configuration, System Restore points, driver troubleshooting (DDU, WhoCrashed crash/BSOD analysis), Linux installation & use (Ubuntu), BIOS configuration, user & admin accounts, Windows debloating, drive encryption, backups, PowerShell, Batch, Bash, RustDesk & AnyDesk (remote desktop configuration)'],
-        ['AV & Video', 'OBS Studio, live streaming, NDI, RTSP, RTMP, sound systems, LED walls, HDMI matrix, Adobe Premiere Pro, Filmora Pro, color grading'],
-        ['AI Tools', 'Claude Code, Codex, ChatGPT; AI-assisted development and workflow automation'],
-    ],
-    experience: [
-        { title: `${role('intern')} | Nephila Web Technology Inc.`, date: span('intern'), points: [
-            'Built interactive course pages for the EdTech department’s Moodle LMS using HTML, CSS, and JavaScript.',
-            'Delivered front-end components on schedule as part of an agile development team.',
-            'Applied UI/UX best practices for e-learning and contributed layout and visual design decisions to improve learner engagement.',
+    name: person.name,
+    title: 'Information Technology Graduate',
+    contact: [['', 'Marikina City, Philippines'], [`mailto:${contact.email}`, contact.email], [contact.linkedin, bare(contact.linkedin)], [contact.github, bare(contact.github)], [SITE, bare(SITE)]],
+    sections: [
+        { heading: 'Summary', text: `Information Technology graduate with more than five years of hands-on work in software development, networking, IT support, and live broadcasting. Built a records platform that cut a team’s monthly reporting from ${reports.before.text} to ${reports.after.text} for one person. Completed the Cisco Networking Academy CCNA courses and leads a volunteer technical team.` },
+        { heading: 'Technical Skills', skills: [
+            ['Languages', 'PHP, JavaScript, TypeScript, Python, Java, Kotlin, Rust, SQL, HTML5, CSS3, C, C++, VB.NET'],
+            ['Frameworks', 'Laravel, React, Node.js, Express, Flask, Tauri, Electron, Capacitor, Jetpack Compose, Tailwind CSS, WordPress, Shopify, UI/UX design'],
+            ['Data and Testing', 'MySQL, MariaDB, SQLite, Excel VBA, Power BI, REST APIs, PHPUnit, Git, GitHub Actions (CI/CD)'],
+            ['Networking and Security', 'TCP/IP, LAN design, router and switch configuration, firewall rules, wireless networks, virtual machines, cloud computing, SSH, cybersecurity'],
+            ['IT Support', 'Windows administration, Linux (Ubuntu), BIOS configuration, user accounts, driver and crash troubleshooting, backups, drive encryption, PowerShell, Batch, Bash, remote support (RustDesk, AnyDesk)'],
+            ['AV and Video', 'OBS Studio, live streaming, NDI, RTSP, RTMP, sound systems, LED walls, Adobe Premiere Pro, Filmora Pro'],
+            ['AI Tools', 'Claude Code, Codex, ChatGPT'],
         ] },
-        { title: `${role('developer')} (Volunteer) | Nonprofit Organization`, aside: 'confidential internal systems', date: span('developer'), points: [
-            'Build and maintain the organization’s internal software (Excel VBA, a Laravel web platform, and a desktop/mobile app), used daily to manage thousands of records with complex eligibility rules.',
-            `Cut monthly reporting from ${reports.before.text} of work by a full team to ${reports.after.text} for one person with automated report builders and Word, PDF, and Excel generation.`,
-            'Laravel 12 platform: MVC with service classes, MariaDB with migrations and transactional row locking, queues and scheduler, REST APIs, and real-time chat via Laravel Reverb (WebSockets).',
-            'Made the platform available to every staff computer on the office network (LAN), so the whole team works in it at the same time.',
-            'Built an in-app chatbot that answers staff questions in English or Filipino, such as record counts and lookups, by querying the live database.',
-            'Security: OTP login, encrypted database columns, role-based access, rate limiting, CSRF protection, session timeout, and audit logging.',
-            `Wrote ${tests.approx} PHPUnit feature tests; built a responsive front end with Vite, Tailwind CSS, and Chart.js dashboards.`,
-            'Ported a companion PHP records app to Rust as a single-file Windows desktop app (WebView2, embedded HTTP server, SQLite) and an Android app with Tauri 2, sharing one Rust core with identical document output.',
-            'Automated deployment with PowerShell launchers that install dependencies, pull updates from GitHub, and back up the database before migrations.',
+        { heading: 'Experience', entries: [
+            { title: role('intern'), org: 'Nephila Web Technology Inc.', date: span('intern'), points: [
+                'Built interactive course pages for the EdTech department’s Moodle site using HTML, CSS, and JavaScript.',
+                'Delivered front-end components on schedule in an agile team and contributed to layout and visual design.',
+            ] },
+            { title: `${role('developer')} (Volunteer)`, org: 'Nonprofit Organization, confidential internal systems', date: span('developer'), points: [
+                'Build and maintain the internal software staff use every day to manage thousands of records: a Laravel web platform, a desktop and mobile app, and Excel VBA tools.',
+                `Cut monthly reporting from ${reports.before.text} of work by a full team to ${reports.after.text} for one person by automating Word, PDF, and Excel reports.`,
+                'Added real-time chat and a chatbot that answers staff questions in English or Filipino from the live database.',
+                'Secured the platform with one-time password login, encrypted database columns, role-based access, and audit logs.',
+                `Wrote ${tests.approx} PHPUnit tests and automated deployment, with a database backup before each update.`,
+                'Ported a companion records app from PHP to Rust as a Windows desktop app and an Android app that share one core.',
+            ] },
+            { title: `${role('techhead')} (Volunteer)`, org: 'Nonprofit Organization', date: span('techhead'), groups: [
+                ['Network and IT Support', [
+                    'Designed and installed the office LAN, including structured cabling and wired and wireless coverage.',
+                    'Configured routers, switches, and firewalls, including firewall rules and MAC address filtering.',
+                    'Set up and maintain Windows and Linux workstations, user accounts, drive encryption, and data backups.',
+                    'Troubleshoot hardware, software, and network problems on site and remotely.',
+                ]],
+                ['AV and Broadcast', [
+                    'Lead the technical team for regular live events and online broadcasts, and train volunteers on the equipment.',
+                    'Run live production in OBS Studio with networked cameras (NDI, RTSP, RTMP), overlays, recording, and streaming.',
+                    'Operate sound systems and set up signal routing for cameras, LED walls, projectors, and multiple displays.',
+                ]],
+            ] },
+            { title: role('video'), org: 'Gaming Creators and Film Projects', date: span('video'), points: [
+                'Edit gaming and film content, including motion graphics, color grading, and thumbnails, to client specifications.',
+            ] },
+            { title: `${role('staff')} (Part-Time)`, org: 'Nonprofit Organization', date: '2 years, during college' },
         ] },
-        { title: `${role('techhead')} (Volunteer) | Nonprofit Organization`, date: span('techhead'), groups: [
-            ['Network & IT Support', [
-                'Designed and installed the organization’s LAN: network topology, structured Ethernet cabling, and wired and wireless coverage.',
-                'Configured routers, switches, and firewalls, including firewall rules, MAC address whitelisting/blocklisting, and other access-control settings.',
-                'Set up and maintain workstations: BIOS configuration, Windows and Linux installation, application setup, and user/admin account management.',
-                'Optimize and secure systems through Windows debloating, drive encryption, and Microsoft management tools.',
-                'Provide hardware, software, and network troubleshooting, data backups, and remote support via RustDesk and AnyDesk.',
-            ]],
-            ['AV & Broadcast', [
-                'Lead the technical team for regular live events and online broadcasts; train volunteers on equipment and OBS Studio.',
-                'Run live production in OBS Studio: scenes, sources, overlays, transitions, virtual cameras, recording, streaming, and online conferencing.',
-                'Integrate IP-based video (NDI, RTSP, RTMP) over the network for camera feeds, monitoring, and live streaming.',
-                'Troubleshoot audio/video sync, dropped frames, encoding, and signal-routing issues in real time during live broadcasts.',
-                'Operate sound systems and microphones; design HDMI, Ethernet, audio, and video signal chains for PCs, cameras, LED walls, projectors, and multi-display setups.',
-            ]],
+        { heading: 'Projects', compact: true, entries: [
+            project('eskwela', { org: 'Laravel 13', points: ['School management system with enrollment, grades, attendance, billing, and a parent portal.'] }),
+            project('repwise', { org: 'JavaScript, Capacitor', date: '2026', points: ['Offline-first fitness, nutrition, and fasting app for Android and iPhone, covered by 217 automated tests.'] }),
+            project('dental', { org: 'Capstone, Laravel, MySQL', date: '2025', points: ['Deployed a clinic system with patient records, appointments, restock alerts, and two-factor login.'] }),
+            { title: pick(projects, 'id', 'thesis').name, org: 'Personal Thesis, Confidential', date: 'In progress' },
+            project('dungeon', { org: 'Open-Source Contributor, TypeScript, Node.js, Python', points: ['Wrote the missing enemy AI and pathfinding for an abandoned online game and made it playable offline.'] }),
+            project('social', { org: 'Open-Source Contributor, Python, Flask', points: ['Extended the servers that keep two shut-down strategy games running, and built a launcher and mod support.'] }),
+            { title: 'Battle Realms Clan Buff Mod', org: 'Python, x86 Assembly', date: '2026', points: ['Reverse-engineered a Windows game to raise hard-coded limits, and built tools that generate nine presets.'] },
+            project('stride', { linkLabel: 'github.com/Charles494-prog/Stride-App', org: 'Kotlin, Jetpack Compose', date: '2026', points: ['Offline music player for Android that keeps playing with the screen off.'] }),
+            project('soundboard', { linkLabel: 'github.com/Charles494-prog/SoundBoard', org: 'JavaScript, Electron', date: '2026', points: ['Free soundboard for Windows and Ubuntu with hotkeys for each sound.'] }),
+            project('bluff', { org: 'Microsoft PowerPoint', date: '2024', points: ['Open-source study game for students, played like a TV game show.'] }),
+            { title: 'Other Confidential Systems', points: ['Event RSVP, reservation, and attendance systems; loan management; supply management; and a travel planning app.'] },
         ] },
-        { title: `${role('staff')} (Part-Time) | Nonprofit Organization`, date: '2 Years (College)', points: ['Supporting administrative office work part-time for 2 years alongside college.'] },
-        { title: `${role('video')} | Gaming Creators & Film Projects`, date: span('video'), points: [
-            'Edit gaming and film content: cuts, transitions, motion graphics, effects, and thumbnails.',
-            'Perform color correction and grading in Adobe Premiere Pro, Filmora Pro, and KineMaster to client specifications.',
+        { heading: 'Education', compact: true, entries: [{ title: 'Bachelor of Science in Information Technology', org: degree.school, date: `${degree.from} – ${degree.to}` }] },
+        { heading: 'Certifications', bullets: [
+            'CCNA: Switching, Routing, and Wireless Essentials (SRWE), Cisco Networking Academy',
+            'CCNA: Enterprise Networking, Security, and Automation (ENSA), Cisco Networking Academy',
+            `${pick(certifications, 'title', 'CISDSP').detail} (CISDSP), EastWest`,
         ] },
-    ],
-    projectNotes: {
-        repwise: { tech: 'JavaScript, Capacitor, Android, iOS', date: '2026', more: 'One JavaScript codebase shipped to Android and iOS with Capacitor 8 and GitHub Actions releases; muscle-region workout picker, WHO/AHA-based health mode, WCAG AA theme engine, and 217 automated tests including a Chrome DevTools Protocol UI audit across 3 screen sizes.' },
-        dental: { tech: 'Laravel, MySQL, Hostinger', date: '2025', more: 'Built and deployed full-stack, live on Hostinger, with role-based access control, full CRUD appointment scheduling, and automatic restock thresholds.' },
-        travel: { tech: 'React JS, Java' },
-        social: { role: 'Open-Source Contributor', tech: 'Python, Flask', more: 'Extended Flask-based preservation servers with JSON-patch game mods and built a Python launcher that starts each game’s server and opens the client.' },
-        dungeon: { role: 'Open-Source Contributor', tech: 'TypeScript, Node.js, Python, Java', more: 'Made the MMO single-player by implementing missing enemy AI and pathfinding and fixing broken game logic on a local Node.js game server with a binary TCP protocol. Optimized rendering and UI; built a mod system, Python tools that patch the client’s ActionScript bytecode, a one-click launcher, and Discord integration.' },
-        soundboard: { tech: 'JavaScript, Electron', date: '2026' },
-        stride: { tech: 'Kotlin, Jetpack Compose, Media3', date: '2026' },
-        bluff: { role: 'Open-Source Project', tech: 'Microsoft PowerPoint', date: '2024', more: 'Presenter-driven and interactive, with advanced animations, triggers, and branching logic.' },
-    },
-    otherProjects: [
-        { name: 'Battle Realms Clan Buff Mod', role: 'Personal Project', tech: 'Python, x86 Assembly, AutoHotkey', date: '2026', desc: 'Built Python tools that generate 9 balanced gameplay presets from one INI file by patching only the target cells of the game’s data spreadsheet, with a CSV audit of all 10,127 changes and checksum-verified backups. Reverse-engineered the compiled Windows executable (no source code available) and added a new PE section with x86 hooks that lift hard-coded unit, yin/yang, and building caps and replace the cubic peasant-spawn curve with a logarithmic one.' },
-    ],
-    leadership: [
-        { title: `${journey.event.role}, University TEDx-Style Event | ${degree.school}`, points: [`Led speakers, logistics, AV setup, and program flow for an event of ${journey.event.attendees} attendees, managing technical, creative, and operations teams.`] },
-        { title: `Director & Cinematographer, “Para Pasada” Documentary | ${degree.school}`, points: [`Won ${awards[0].title} at the college-level film competition; led concept, scripting, shooting, and post-production.`] },
-        { title: 'Competitor, Cisco NetRiders International Competition | Cisco' },
-    ],
-    certifications: [
-        'CCNA: Switching, Routing & Wireless Essentials (SRWE) – Cisco Networking Academy',
-        'CCNA: Enterprise Networking, Security & Automation (ENSA) – Cisco Networking Academy',
-        `${pick(certifications, 'title', 'CISDSP').detail} (CISDSP) – EastWest`,
+        { heading: 'Leadership and Awards', compact: true, entries: [
+            { title: `${journey.event.role}, University TEDx-Style Event`, org: degree.school, points: [`Led speakers, logistics, AV setup, and program flow for an event with ${journey.event.attendees} attendees.`] },
+            { title: `${awards[0].title}, “Para Pasada” Documentary`, org: degree.school, points: ['Directed and shot the film, which won the award at the college-level film competition.'] },
+            { title: 'Competitor, Cisco NetRiders International Competition', org: 'Cisco' },
+        ] },
     ],
 };
 
-export const resumeProjects = [
-    ...projects.filter((p) => !p.noResume).map((p) => {
-        const file = (p.children || []).find((c) => c.href);
-        const note = resume.projectNotes[p.id] || {};
-        return { ...note, name: p.name, desc: note.more ? `${p.desc} ${note.more}` : p.desc, confidential: !!p.confidential, href: file?.href, linkLabel: file && (file.source || (file.type === 'repo' ? 'GitHub' : bare(file.href))) };
-    }),
-    ...resume.otherProjects,
-];
-
-Object.keys(resume.projectNotes).forEach((id) => pick(projects, 'id', id));
-
-export const resumeLinks = [`mailto:${contact.email}`, contact.linkedin, contact.github, SITE, ...resumeProjects.filter((p) => p.href).map((p) => p.href)];
+const allEntries = resume.sections.flatMap((s) => s.entries || []);
+export const resumeLinks = [...resume.contact.map(([href]) => href), ...allEntries.map((e) => e.link)].filter(Boolean);
 
 export function resumeHTML(level = 1) {
-    const h = (n, text, cls = '') => `<h${level + n}${cls ? ` class="${cls}"` : ''}>${text}</h${level + n}>`;
-    const bullets = (list) => (list ? `<ul>${list.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
-    const row = (title, date) => `<div class="rz-row">${h(2, title)}${date ? `<span class="rz-date">${esc(date)}</span>` : ''}</div>`;
-    const entry = (e) => `<div class="rz-entry${e.groups || (e.points || []).length > 4 ? '' : ' rz-keep'}">${row(`${esc(e.title)}${e.aside ? ` <span class="rz-muted">(${esc(e.aside)})</span>` : ''}`, e.date)}${bullets(e.points)}${(e.groups || []).map(([name, list]) => `<p class="rz-sub">${esc(name)}</p>${bullets(list)}`).join('')}</div>`;
-    const project = (p) => `<div class="rz-entry rz-project rz-keep">${row([
-        `${esc(p.name)}${p.href ? ` (${link(p.href, p.linkLabel)})` : ''}`,
-        p.role && esc(p.role),
-        p.tech && esc(p.tech),
-    ].filter(Boolean).join(' | ') + (p.confidential ? ' <span class="rz-muted">(confidential)</span>' : ''), p.date)}<p>${esc(p.desc)}</p></div>`;
-    const section = (name, body, cls = '') => `<section class="rz-section${cls}">${h(1, name, 'rz-h')}${body}</section>`;
-    return `<header class="rz-head">${h(0, esc(person.name), 'rz-name')}
+    const h = (n, text, cls) => `<h${level + n} class="${cls}">${text}</h${level + n}>`;
+    const bullets = (list) => (list?.length ? `<ul>${list.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
+    const small = (e) => `<div class="rz-entry rz-keep"><div class="rz-row">${h(2, `${esc(e.title)}${e.org || e.link ? `<span class="rz-side">${[e.org && esc(e.org), e.link && link(e.link, e.linkLabel)].filter(Boolean).map((t) => ` | ${t}`).join('')}</span>` : ''}`, 'rz-role')}${e.date ? `<span class="rz-date">${esc(e.date)}</span>` : ''}</div>${bullets(e.points)}</div>`;
+    const entry = (e) => `<div class="rz-entry${e.groups ? '' : ' rz-keep'}"><div class="rz-row">${h(2, esc(e.title), 'rz-role')}${e.date ? `<span class="rz-date">${esc(e.date)}</span>` : ''}</div>${e.org || e.link ? `<p class="rz-org">${[e.org && esc(e.org), e.link && link(e.link, e.linkLabel)].filter(Boolean).join(' | ')}</p>` : ''}${bullets(e.points)}${(e.groups || []).map(([name, list]) => `<div class="rz-keep"><p class="rz-sub">${esc(name)}</p>${bullets(list)}</div>`).join('')}</div>`;
+    const body = (s) => (s.text ? `<p>${esc(s.text)}</p>` : '') + (s.skills || []).map(([k, v]) => `<p class="rz-skill"><b>${esc(k)}:</b> ${esc(v)}</p>`).join('') + (s.entries || []).map(s.compact ? small : entry).join('') + bullets(s.bullets);
+    return `<header class="rz-head">${h(0, esc(resume.name), 'rz-name')}
 <p class="rz-title">${esc(resume.title)}</p>
-<p class="rz-contact"><span>${esc(resume.location)}</span> <span>${link(`mailto:${contact.email}`, contact.email)}</span> <span>${link(contact.linkedin, bare(contact.linkedin))}</span> <span>${link(contact.github, bare(contact.github))}</span> <span>${link(SITE, bare(SITE))}</span></p></header>
-${section('Summary', `<p>${esc(resume.summary)}</p>`)}
-${section('Technical Skills', resume.skills.map(([k, v]) => `<p class="rz-skill"><b>${esc(k)}:</b> ${esc(v)}</p>`).join(''))}
-${section('Experience', resume.experience.map(entry).join(''))}
-${section('Projects', resumeProjects.map(project).join(''))}
-${section('Leadership &amp; Awards', resume.leadership.map(entry).join(''), ' rz-keep')}
-${section('Education', row(`Bachelor of Science in Information Technology | ${esc(degree.school)}`, `${degree.from} – ${degree.to}`), ' rz-keep')}
-${section('Certifications', bullets(resume.certifications), ' rz-keep')}`;
+<p class="rz-contact">${resume.contact.map(([href, label]) => `<span>${href ? link(href, label) : esc(label)}</span>`).reduce((t, x, i) => t + (i === 3 ? '<br>' : i ? ' | ' : '') + x, '')}</p></header>
+${resume.sections.map((s) => `<section class="rz-section${['Experience', 'Projects'].includes(s.heading) ? '' : ' rz-keep'}">${h(1, esc(s.heading), 'rz-h')}${body(s)}</section>`).join('\n')}`;
 }

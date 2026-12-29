@@ -80,3 +80,5 @@
 }
 html.rv-locked { overflow: hidden; padding-right: var(--rv-gap, 0px); }
 @media (prefers-reduced-motion: reduce) { .rv__seg::before, .rv__down, .rv__icon { transition: none; } }
+.rv__text .rz-org, .rv__text .rz-side { font-weight: 400; font-style: italic; color: var(--ink-2); }
+.rv__text .rz-contact { display: block; }

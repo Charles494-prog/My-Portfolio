@@ -1,99 +1,99 @@
 export default {
-    "size": "98 KB",
-    "bytes": 99931,
-    "sha256": "dd40a64956620259018c88b4511d3713955a9131d8e2d7a3b97c9ea888abe26d",
-    "source": "fb4c76e8ff49319d93841f8433850be7e7092a26f82b024e16b4f9f0cb41458e",
+    "size": "90 KB",
+    "bytes": 91695,
+    "sha256": "92c25fa345db37b7e6744f8dadd812bbe8d31c95dba9a40ea42a96b107117d23",
+    "source": "8194317ce7f64e05f3dad79085cc9b18f1e7e59aa1dee5745d0ff8c5d407e979",
     "pages": [
         {
             "src": "/img/resume-page-1.webp",
-            "sha256": "5f490d72bdbaa6f2df6d7b29fea408a304d103e16ec63c21cc1158d393112a0e",
+            "sha256": "f6f91da5cc29fcfc10f1360f6fb25369fbe644daca839d5f0c9c18b0e7c2f7ad",
             "w": 1240,
             "h": 1754,
             "links": [
                 {
                     "href": "mailto:formalcharlesandreigalvan@gmail.com",
-                    "x": 23.45,
-                    "y": 8.2,
-                    "w": 24.71,
-                    "h": 1.43
+                    "x": 35.3,
+                    "y": 10.69,
+                    "w": 25.59,
+                    "h": 1.25
                 },
                 {
                     "href": "https://www.linkedin.com/in/charles-andrei",
-                    "x": 49.54,
-                    "y": 8.2,
-                    "w": 19.29,
-                    "h": 1.43
+                    "x": 62.15,
+                    "y": 10.69,
+                    "w": 20.8,
+                    "h": 1.25
                 },
                 {
                     "href": "https://github.com/Charles494-prog",
-                    "x": 70.34,
-                    "y": 8.2,
-                    "w": 18.15,
-                    "h": 1.43
+                    "x": 27.23,
+                    "y": 12.12,
+                    "w": 18.78,
+                    "h": 1.25
                 },
                 {
                     "href": "https://charlesandreigalvanportfolio.vercel.app/",
-                    "x": 6.18,
-                    "y": 9.53,
-                    "w": 24.96,
-                    "h": 1.43
+                    "x": 47.15,
+                    "y": 12.12,
+                    "w": 25.72,
+                    "h": 1.25
                 }
             ]
         },
         {
             "src": "/img/resume-page-2.webp",
-            "sha256": "4fa04e58071f0c2aa4d02489fb0401848458c03d8dc44d41703b0ae047dffb79",
+            "sha256": "99e8d9dae9297a8967badad257889e0dff6e3823f72257a4b05ea86c72037677",
             "w": 1240,
             "h": 1754,
             "links": [
                 {
                     "href": "https://smartschoolinstallation.vercel.app/",
-                    "x": 18.78,
-                    "y": 13.36,
-                    "w": 22.69,
-                    "h": 1.43
+                    "x": 32.02,
+                    "y": 18.17,
+                    "w": 23.19,
+                    "h": 1.34
                 },
                 {
                     "href": "https://repwisedownload.vercel.app/",
-                    "x": 12.48,
-                    "y": 16.39,
-                    "w": 18.78,
-                    "h": 1.43
-                },
-                {
-                    "href": "https://github.com/Charles494-prog/SocialEmpires-SocialWars-Modded-Fixed-Bugs-and-Optimized",
-                    "x": 30.63,
-                    "y": 41.07,
-                    "w": 4.66,
-                    "h": 1.43
+                    "x": 31.89,
+                    "y": 22.45,
+                    "w": 18.91,
+                    "h": 1.34
                 },
                 {
                     "href": "https://github.com/Charles494-prog/DungeonBlitz-for-Old-People",
-                    "x": 21.3,
-                    "y": 45.34,
-                    "w": 4.54,
-                    "h": 1.43
+                    "x": 63.79,
+                    "y": 33.49,
+                    "w": 4.66,
+                    "h": 1.34
                 },
                 {
-                    "href": "https://github.com/Charles494-prog/SoundBoard",
-                    "x": 15.13,
-                    "y": 50.95,
-                    "w": 4.54,
-                    "h": 1.43
+                    "href": "https://github.com/Charles494-prog/SocialEmpires-SocialWars-Modded-Fixed-Bugs-and-Optimized",
+                    "x": 66.31,
+                    "y": 37.77,
+                    "w": 4.66,
+                    "h": 1.34
                 },
                 {
                     "href": "https://github.com/Charles494-prog/Stride-App",
-                    "x": 10.84,
-                    "y": 53.89,
-                    "w": 4.66,
-                    "h": 1.43
+                    "x": 32.02,
+                    "y": 46.32,
+                    "w": 27.23,
+                    "h": 1.34
+                },
+                {
+                    "href": "https://github.com/Charles494-prog/SoundBoard",
+                    "x": 34.04,
+                    "y": 50.6,
+                    "w": 28.36,
+                    "h": 1.34
                 },
                 {
                     "href": "https://drive.google.com/drive/folders/1QUCfjQ6FZ_8ziCTF3bZgD3Q-8Ez4R9-k?usp=sharing",
-                    "x": 28.49,
-                    "y": 58.17,
-                    "w": 8.57,
-                    "h": 1.43
+                    "x": 51.56,
+                    "y": 54.87,
+                    "w": 8.32,
+                    "h": 1.34
                 }
             ]
         }

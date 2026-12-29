@@ -1,16 +1,10 @@
-<!-- s08-credits markup. Owned by the s08-credits scene agent. Inlined into index.html at build time.
-     Film end credits: role in large serif, organization in italics, dates small. Final state is a plain,
-     readable list (static mode / no JS). -->
 <div class="s08-credits">
-    <div class="s08-credits__curtain" aria-hidden="true"></div>
     <header class="s08-credits__head">
         <span class="eyebrow scene-index">{{chapters.3.name}}</span>
         <h2 class="scene-title s08-credits__title" id="s08-credits-title">Where I have worked</h2>
+        <p class="s08-credits__year" aria-hidden="true"></p>
     </header>
-    <div class="s08-credits__window">
-        <ol class="s08-credits__roll" aria-label="Work history">
+    <ol class="s08-credits__roll" aria-label="Work history">
             {{render:credits}}
-        </ol>
-    </div>
-    <p class="s08-credits__fin" aria-hidden="true">Fin.</p>
+    </ol>
 </div>
