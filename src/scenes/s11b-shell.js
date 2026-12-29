@@ -1,4 +1,4 @@
-import { person, work, skills, education, certifications, awards, contact, projects } from '../data/portfolio.js';
+import { person, work, skills, education, certifications, badges, awards, contact, projects } from '../data/portfolio.js';
 import { openResume } from '../shell/resume-viewer.js';
 
 const FONT = {
@@ -67,19 +67,29 @@ const table = (heading, rows) => {
     box.append(dl);
     return box;
 };
+const verified = (list) => {
+    const box = table('Certifications', facts(list));
+    box.querySelectorAll('dd').forEach((dd, i) => {
+        const a = anchor(list[i].url, '[Verify]');
+        a.className = 's11b-verify';
+        a.setAttribute('aria-label', `Verify ${list[i].title} on Credly, opens in a new tab`);
+        dd.append(' ', a);
+    });
+    return box;
+};
 const facts = (list) => list.map((x) => [x.title, x.detail]);
 
 const COMMANDS = {
     help: ['Show this list', () => [table('Commands', Object.entries(COMMANDS).filter(([, c]) => c[0]).map(([name, c]) => [name, c[0]]))]],
     education: ['Where I studied', () => [table('Education', facts(education))]],
-    certs: ['My certifications', () => [table('Certifications', facts(certifications))]],
-    awards: ['Awards and leadership', () => [table('Awards and leadership', facts(awards))]],
+    certs: ['My certifications', () => [verified(badges)]],
+    awards: ['Academic awards and leadership', () => [table('Academic awards and leadership', facts(awards))]],
     projects: ['What I have built', () => [table('Projects', projects.map((p) => {
         const href = p.children.find((c) => c.href)?.href;
         return [p.name, href ? bare(href) : p.confidential ? 'Confidential' : 'Part 10 has the details', href];
     }))]],
     skills: ['My tools', () => [table('Skills', skills.map((s) => [s.name, s.items.join(', ')]))]],
-    work: ['Where I have worked', () => [table('Work', work.map((w) => [w.role + (w.note ? ` (${w.note})` : ''), `${w.org}, ${w.dates}`]))]],
+    work: ['Experience', () => [table('Work', work.map((w) => [w.role + (w.note ? ` (${w.note})` : ''), `${w.org}, ${w.dates}`]))]],
     contact: ['How to reach me', () => [table('Contact', [['Email', contact.email, `mailto:${contact.email}`], ['LinkedIn', bare(contact.linkedin), contact.linkedin], ['GitHub', bare(contact.github), contact.github]])]],
     resume: ['Open my résumé', () => { openResume(); return [line('Opening my résumé.')]; }],
     whoami: ['Who I am', () => [line(`${person.name}. ${person.whatIDo}`)]],
@@ -87,18 +97,12 @@ const COMMANDS = {
     sudo: ['', () => [line('Nice try. You already saw the password.')]],
 };
 const ALIAS = { '?': 'help', ls: 'help', certifications: 'certs', cert: 'certs', achievements: 'awards', award: 'awards', trophies: 'awards', project: 'projects', skill: 'skills', tools: 'skills', experience: 'work', jobs: 'work', about: 'whoami', email: 'contact', cv: 'resume', 'résumé': 'resume', school: 'education', cls: 'clear' };
-const KEYS = ['help', 'education', 'certs', 'awards', 'projects', 'skills', 'work', 'contact'];
 
 export function createShell(term) {
     const body = term.querySelector('.s11b-term__body');
     const log = term.querySelector('.s11b-log');
     const form = term.querySelector('.s11b-prompt');
     const field = form.querySelector('input');
-    const keys = el('div', 's11b-keys');
-    keys.setAttribute('role', 'group');
-    keys.setAttribute('aria-label', 'Terminal commands');
-    keys.append(...KEYS.map((name) => { const b = el('button', '', name); b.type = 'button'; return b; }));
-    form.after(keys);
     const history = [];
     let at = 0;
 
@@ -125,11 +129,9 @@ export function createShell(term) {
         at = Math.max(0, Math.min(history.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
         field.value = history[at] ?? '';
     };
-    const onKeys = (e) => { const b = e.target.closest('button'); if (b) run(b.textContent); };
     const onBody = (e) => { if (!field.disabled && !e.target.closest('a, input') && !String(getSelection())) field.focus({ preventScroll: true }); };
     form.addEventListener('submit', onSubmit);
     field.addEventListener('keydown', onKey);
-    keys.addEventListener('click', onKeys);
     body.addEventListener('click', onBody);
 
     return {
@@ -137,16 +139,13 @@ export function createShell(term) {
         enable(on) {
             term.classList.toggle('is-waiting', !on);
             field.disabled = !on;
-            keys.querySelectorAll('button').forEach((b) => { b.disabled = !on; });
             if (!on) field.blur();
         },
         reset() { log.replaceChildren(); field.value = ''; term.classList.remove('is-used'); body.classList.remove('is-clear'); },
         dispose() {
             form.removeEventListener('submit', onSubmit);
             field.removeEventListener('keydown', onKey);
-            keys.removeEventListener('click', onKeys);
             body.removeEventListener('click', onBody);
-            keys.remove();
         },
     };
 }

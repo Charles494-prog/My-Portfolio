@@ -1,11 +1,10 @@
 import {
-    AmbientLight, CanvasTexture, Color, DirectionalLight, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
-    OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+    AmbientLight, Color, DirectionalLight, Group, InstancedMesh, Mesh, MeshLambertMaterial, Object3D,
+    OrthographicCamera, PCFShadowMap, PlaneGeometry, Scene, ShadowMaterial, Vector3, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { fit, view } from './blocks.js';
 
-const FONT = '"Mona Sans", system-ui, sans-serif';
 const TONE_NAMES = ['software', 'systems', 'broadcast', 'plain'];
 const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4);
 const near = (a, b, e) => Math.abs(a - b) < e;
@@ -28,39 +27,16 @@ export function createWorld({ coarse, still, onLost, onRestored }) {
     floor.receiveShadow = true;
     scene.add(ambient, sun, sun.target, floor);
     const camera = new OrthographicCamera();
-    const ray = new Raycaster();
     const dummy = new Object3D();
     const shade = new Color();
     const stages = new Set();
-    let tones = {}, ink = '#000', soft = '#666', frame = 0, lost = false, W = 0, H = 0;
+    let tones = {}, frame = 0, lost = false, W = 0, H = 0;
 
     function readTheme() {
         const cs = getComputedStyle(document.documentElement);
         const get = (k) => cs.getPropertyValue(k).trim();
         TONE_NAMES.forEach((t) => { tones[t] = new Color().setStyle(get(`--lf-${t}`)); });
-        ink = get('--ink'); soft = get('--muted');
         floor.material.opacity = Number(get('--lf-shadow'));
-    }
-
-    function label(l) {
-        const px = coarse ? 64 : 112, c = document.createElement('canvas'), g = c.getContext('2d');
-        const font = `${l.soft ? 500 : 700} ${px}px ${FONT}`;
-        g.font = font;
-        const tw = Math.ceil(g.measureText(l.text).width) + 8;
-        c.width = tw; c.height = Math.ceil(px * 1.3);
-        g.font = font;
-        g.fillStyle = l.soft ? soft : ink;
-        g.textBaseline = 'alphabetic';
-        g.fillText(l.text, 4, px);
-        const map = new CanvasTexture(c);
-        map.colorSpace = SRGBColorSpace;
-        map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        const k = l.size / px, w = tw * k, h = c.height * k;
-        const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
-        m.rotation.x = -Math.PI / 2;
-        m.position.set(l.align === 'right' ? l.x - w / 2 : l.x + w / 2, .03, l.z + h / 2 - px * k);
-        m.renderOrder = 2;
-        return m;
     }
 
     function build(s, fresh = false) {
@@ -77,14 +53,6 @@ export function createWorld({ coarse, still, onLost, onRestored }) {
             m.userData.list = list;
             g.add(m);
             return m;
-        });
-        s.model.labels.forEach((l) => g.add(label(l)));
-        s.model.lines.forEach((l) => {
-            const m = new Mesh(new PlaneGeometry(.14, l.z1 - l.z0), new MeshBasicMaterial({ color: new Color().setStyle(soft), transparent: true, opacity: .45, depthWrite: false }));
-            m.rotation.x = -Math.PI / 2;
-            m.position.set(l.x, .015, (l.z0 + l.z1) / 2);
-            m.renderOrder = 1;
-            g.add(m);
         });
         g.visible = false;
         scene.add(g);
@@ -205,13 +173,6 @@ export function createWorld({ coarse, still, onLost, onRestored }) {
                 },
                 see(on) { s.seen = on; if (on && !s.group) build(s); if (on) { s.dirty = true; wake(); } },
                 set(patch) { Object.assign(s, patch); if (s.seen) wake(); },
-                pick(x, y) {
-                    if (!s.group || lost) return null;
-                    aim(s);
-                    ray.setFromCamera(new Vector2(x / s.w * 2 - 1, 1 - y / s.h * 2), camera);
-                    const hit = ray.intersectObjects(s.meshes, false)[0];
-                    return hit ? hit.object.userData.list[hit.instanceId].group : null;
-                },
             };
         },
         retheme() { readTheme(); stages.forEach((s) => { if (s.group) { build(s); s.dirty = true; } }); wake(); },

@@ -13,8 +13,8 @@ a { color: inherit; text-decoration: none; }
 .rz-title { margin-top: 2pt; font-size: 11.5pt; }
 .rz-contact { margin-top: 5pt; font-size: 9.5pt; }
 .rz-contact span { white-space: nowrap; }
-.rz-h { margin: 12pt 0 5pt; padding-bottom: 2pt; border-bottom: .75pt solid #000; font-size: 11.5pt; line-height: 1.2; font-weight: 700; text-transform: uppercase; break-after: avoid; }
-.rz-entry + .rz-entry { margin-top: 7pt; }
+.rz-h { margin: 10.5pt 0 4pt; padding-bottom: 2pt; border-bottom: .75pt solid #000; font-size: 11.5pt; line-height: 1.2; font-weight: 700; text-transform: uppercase; break-after: avoid; }
+.rz-entry + .rz-entry { margin-top: 5.75pt; }
 .rz-row { display: flex; justify-content: space-between; gap: 12pt; break-after: avoid; }
 .rz-role { font-size: 10.5pt; font-weight: 700; }
 .rz-date { flex: none; }
@@ -23,7 +23,7 @@ a { color: inherit; text-decoration: none; }
 .rz-sub { margin-top: 4pt; font-weight: 700; break-after: avoid; }
 .rz-skill { margin-top: 2pt; }
 ul { margin: 2pt 0 0; padding-left: 14pt; }
-li { margin-top: 1.5pt; break-inside: avoid; }
+li { margin-top: 1pt; break-inside: avoid; }
 .rz-keep { break-inside: avoid; }
 `;
 

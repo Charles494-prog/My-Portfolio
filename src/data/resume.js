@@ -1,4 +1,4 @@
-import { person, reports, tests, journey, work, education, certifications, awards, contact, projects } from './portfolio.js';
+import { person, reports, tests, journey, work, education, certifications, contact, projects } from './portfolio.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -25,15 +25,15 @@ export const resume = {
     title: 'Information Technology Graduate',
     contact: [['', 'Marikina City, Philippines'], [`mailto:${contact.email}`, contact.email], [contact.linkedin, bare(contact.linkedin)], [contact.github, bare(contact.github)], [SITE, bare(SITE)]],
     sections: [
-        { heading: 'Summary', text: `Information Technology graduate with more than five years of hands-on work in software development, networking, IT support, and live broadcasting. Built a records platform that cut a team’s monthly reporting from ${reports.before.text} to ${reports.after.text} for one person. Completed the Cisco Networking Academy CCNA courses and leads a volunteer technical team.` },
+        { heading: 'Summary', text: `Information Technology graduate with more than five years of hands-on work in software development, networking, IT support, and live broadcasting. Built a records platform that cut a team’s monthly reporting from ${reports.before.text} to ${reports.after.text} for one person. Fluent in AI, with chatbots, search, and AI features built into working apps. Completed the Cisco Networking Academy CCNA courses and leads a volunteer technical team.` },
         { heading: 'Technical Skills', skills: [
             ['Languages', 'PHP, JavaScript, TypeScript, Python, Java, Kotlin, Rust, SQL, HTML5, CSS3, C, C++, VB.NET'],
             ['Frameworks', 'Laravel, React, Node.js, Express, Flask, Tauri, Electron, Capacitor, Jetpack Compose, Tailwind CSS, WordPress, Shopify, UI/UX design'],
+            ['AI and Machine Learning', 'AI chatbots (NLP), search algorithms, machine learning, data analytics, statistics, Ollama (open-source models), Gemini API, AI-assisted development, Claude Code, Codex, ChatGPT'],
             ['Data and Testing', 'MySQL, MariaDB, SQLite, Excel VBA, Power BI, REST APIs, PHPUnit, Git, GitHub Actions (CI/CD)'],
             ['Networking and Security', 'TCP/IP, LAN design, router and switch configuration, firewall rules, wireless networks, virtual machines, cloud computing, SSH, cybersecurity'],
             ['IT Support', 'Windows administration, Linux (Ubuntu), BIOS configuration, user accounts, driver and crash troubleshooting, backups, drive encryption, PowerShell, Batch, Bash, remote support (RustDesk, AnyDesk)'],
             ['AV and Video', 'OBS Studio, live streaming, NDI, RTSP, RTMP, sound systems, LED walls, Adobe Premiere Pro, Filmora Pro'],
-            ['AI Tools', 'Claude Code, Codex, ChatGPT'],
         ] },
         { heading: 'Experience', entries: [
             { title: role('intern'), org: 'Nephila Web Technology Inc.', date: span('intern'), points: [
@@ -43,7 +43,7 @@ export const resume = {
             { title: `${role('developer')} (Volunteer)`, org: 'Nonprofit Organization, confidential internal systems', date: span('developer'), points: [
                 'Build and maintain the internal software staff use every day to manage thousands of records: a Laravel web platform, a desktop and mobile app, and Excel VBA tools.',
                 `Cut monthly reporting from ${reports.before.text} of work by a full team to ${reports.after.text} for one person by automating Word, PDF, and Excel reports.`,
-                'Added real-time chat and a chatbot that answers staff questions in English or Filipino from the live database.',
+                'Added real-time chat, and wrote a chatbot search algorithm that forgives typos and ranks answers in English or Filipino.',
                 'Secured the platform with one-time password login, encrypted database columns, role-based access, and audit logs.',
                 `Wrote ${tests.approx} PHPUnit tests and automated deployment, with a database backup before each update.`,
                 'Ported a companion records app from PHP to Rust as a Windows desktop app and an Android app that share one core.',
@@ -68,27 +68,27 @@ export const resume = {
         ] },
         { heading: 'Projects', compact: true, entries: [
             project('eskwela', { org: 'Laravel 13', points: ['School management system with enrollment, grades, attendance, billing, and a parent portal.'] }),
-            project('repwise', { org: 'JavaScript, Capacitor', date: '2026', points: ['Offline-first fitness, nutrition, and fasting app for Android and iPhone, covered by 217 automated tests.'] }),
-            project('dental', { org: 'Capstone, Laravel, MySQL', date: '2025', points: ['Deployed a clinic system with patient records, appointments, restock alerts, and two-factor login.'] }),
-            { title: pick(projects, 'id', 'thesis').name, org: 'Personal Thesis, Confidential', date: 'In progress' },
+            project('repwise', { org: 'JavaScript, Capacitor', date: '2026', points: ['Offline-first fitness, nutrition, and fasting app for Android and iPhone, covered by 217 automated tests.', 'Built an AI food scanner that identifies a meal and counts its calories from a single photo (Gemini API).'] }),
+            project('dental', { org: 'Capstone, Laravel, MySQL', date: '2025', points: ['Deployed a clinic system through Hostinger, with patient records, appointments, restock alerts, and two-factor login.'] }),
+            { title: pick(projects, 'id', 'thesis').name, org: 'Personal Thesis, Confidential', date: 'In progress', points: ['AI + Data Analytics and Research, with machine learning in development.'] },
             project('dungeon', { org: 'Open-Source Contributor, TypeScript, Node.js, Python', points: ['Wrote the missing enemy AI and pathfinding for an abandoned online game and made it playable offline.'] }),
             project('social', { org: 'Open-Source Contributor, Python, Flask', points: ['Extended the servers that keep two shut-down strategy games running, and built a launcher and mod support.'] }),
             { title: 'Battle Realms Clan Buff Mod', org: 'Python, x86 Assembly', date: '2026', points: ['Reverse-engineered a Windows game to raise hard-coded limits, and built tools that generate nine presets.'] },
             project('stride', { linkLabel: 'github.com/Charles494-prog/Stride-App', org: 'Kotlin, Jetpack Compose', date: '2026', points: ['Offline music player for Android that keeps playing with the screen off.'] }),
             project('soundboard', { linkLabel: 'github.com/Charles494-prog/SoundBoard', org: 'JavaScript, Electron', date: '2026', points: ['Free soundboard for Windows and Ubuntu with hotkeys for each sound.'] }),
             project('bluff', { org: 'Microsoft PowerPoint', date: '2024', points: ['Open-source study game for students, played like a TV game show.'] }),
-            { title: 'Other Confidential Systems', points: ['Event RSVP, reservation, and attendance systems; loan management; supply management; and a travel planning app.'] },
+            { title: 'Other Confidential Systems', points: ['Event RSVP, reservation, and attendance systems; loan management on a company’s local network; supply management; and a travel planning app (school thesis project).'] },
         ] },
         { heading: 'Education', compact: true, entries: [{ title: 'Bachelor of Science in Information Technology', org: degree.school, date: `${degree.from} – ${degree.to}` }] },
         { heading: 'Certifications', bullets: [
             'CCNA: Switching, Routing, and Wireless Essentials (SRWE), Cisco Networking Academy',
             'CCNA: Enterprise Networking, Security, and Automation (ENSA), Cisco Networking Academy',
-            `${pick(certifications, 'title', 'CISDSP').detail} (CISDSP), EastWest`,
+            `${pick(certifications, 'title', 'CISDP').detail} (CISDP), East West International Educational Specialists`,
         ] },
-        { heading: 'Leadership and Awards', compact: true, entries: [
+        { heading: 'Leadership and Academic Awards', compact: true, entries: [
             { title: `${journey.event.role}, University TEDx-Style Event`, org: degree.school, points: [`Led speakers, logistics, AV setup, and program flow for an event with ${journey.event.attendees} attendees.`] },
-            { title: `${awards[0].title}, “Para Pasada” Documentary`, org: degree.school, points: ['Directed and shot the film, which won the award at the college-level film competition.'] },
-            { title: 'Competitor, Cisco NetRiders International Competition', org: 'Cisco' },
+            { title: 'Competitor, Cisco NetRiders', org: 'Cisco international competition with students across Southeast Asia' },
+            { title: 'Academic Honors', org: 'Dean’s Lister, multiple times (college); High Honors (high school); Top 5 graduate (elementary)' },
         ] },
     ],
 };

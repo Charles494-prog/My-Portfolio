@@ -55,3 +55,10 @@
     .s09-sdlc__steps { gap: 2px; }
     .s09-sdlc__node { min-width: 44px; padding: 0 6px; }
 }
+.s09-sdlc .scene-title { font-size: clamp(2rem, 1.2rem + 3.2vw, 4.4rem); letter-spacing: -.035em; line-height: 1; }
+.s09-sdlc .s09-sdlc__node, .s09-sdlc .s09-sdlc__node[aria-current="step"] { border: 0; border-radius: 0; background: none; font: 400 1.15rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--muted); }
+.s09-sdlc .s09-sdlc__node:hover { color: var(--ink); }
+.s09-sdlc .s09-sdlc__node[aria-current="step"] { color: var(--machine); font-style: italic; font-size: 1.6rem; }
+.s09-sdlc .s09-sdlc__node[aria-current="step"] { color: var(--ink); }
+.s09-sdlc .s09-sdlc__icon { stroke: var(--ink); }
+.s09-sdlc.is-tape .s09-sdlc__loop { text-wrap: balance; }

@@ -35,7 +35,7 @@ function build() {
     dialog.setAttribute('aria-labelledby', 'rv-title');
     dialog.innerHTML = `<div class="rv__sheet">
         <header class="rv__bar">
-            <div class="rv__who"><h2 class="rv__title" id="rv-title">Resume</h2><p class="rv__meta">${contact.resumeMeta} · ${FILE.pages.length} page${FILE.pages.length === 1 ? '' : 's'}</p></div>
+            <div class="rv__who"><h2 class="rv__title" id="rv-title">Résumé</h2><p class="rv__meta">${contact.resumeMeta} · ${FILE.pages.length} page${FILE.pages.length === 1 ? '' : 's'}</p></div>
             <div class="rv__seg" role="group" aria-label="How to show the resume"><button type="button" data-rv-mode="pages">Pages</button><button type="button" data-rv-mode="text">Text</button></div>
             <div class="rv__acts">
                 <button type="button" class="rv__icon rv__zoom" data-rv-zoom></button>

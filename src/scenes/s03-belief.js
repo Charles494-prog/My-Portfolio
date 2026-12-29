@@ -30,7 +30,7 @@ export default {
         const bars = [...stage.querySelectorAll('.s03-belief__bars b')];
         const sM = q('.s03-belief__story--machine');
         const sH = q('.s03-belief__story--human');
-        const lines = (s) => [s.querySelector('.s03-belief__h'), ...s.querySelectorAll('li')];
+        const lines = (s) => [s.querySelector('.s03-belief__h'), s.querySelector('.s03-belief__quote')];
         const fr = { immediateRender: false };
         const E = SPRING;
         const tapPrev = q('.s03-belief__tap--prev');
@@ -110,13 +110,14 @@ export default {
             gsap.set(bars, { scaleX: 0 });
         }
 
-        const story = (s, bar, dur = 2.5) => gsap.timeline()
+        const story = (s, bar, dur = 5) => gsap.timeline()
             .fromTo(s, { autoAlpha: 0, xPercent: 8 }, { autoAlpha: 1, xPercent: 0, duration: DUR.base, ease: E, ...fr }, 0)
             .fromTo(s.querySelector('.s03-belief__photo'), { scale: 1.08 }, { scale: 1, duration: dur, ease: 'sine.inOut', ...fr }, 0)
             .fromTo(lines(s), { ...fromOrigin({ y: 10, scale: .97 }), transformOrigin: '0% 100%' }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: DUR.base, stagger: .16, ease: E, ...fr }, .2)
             .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: 'none', ...fr }, 0);
 
         const tl = gsap.timeline();
+        tl.set([viewer, scrim, menu, sM, sH], { autoAlpha: 0 }, 0);
         // Beat 1: on Part 2's end screen, the cursor clicks the ringed avatar; "View story" appears beside it.
         tl.add(cursor.enter(avatar ?? root, { from: 'right' }), .3)
             .add(cursor.hover(avatar ?? root, { hold: .2, move: .3 }))

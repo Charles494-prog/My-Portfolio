@@ -3,7 +3,6 @@ import DATA, { experience } from './portfolio.js';
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const RENDER = {
-    beliefList: (key) => DATA.belief[key].items.map((t) => `<li>${esc(t)}</li>`).join('\n                    '),
     testLog: () => DATA.tests.fixes.map((f) => `<li class="s06-log__row" data-at="${f.at}">
                     <span class="s06-log__tag"><span class="s06-log__fail">FAIL</span><span class="s06-log__ok">FIXED</span></span>
                     <span class="s06-log__msg">${esc(f.fail)}</span>
@@ -17,8 +16,8 @@ const RENDER = {
         const t = (v) => v.length === 7 ? new Date(`${v}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : v;
         const dates = w.start ? `<time datetime="${w.start}">${t(w.start)}</time> to ${w.end ? `<time datetime="${w.end}">${t(w.end)}</time>` : 'present'}` : esc(w.dates);
         return `<li class="s08-credits__entry">
-                <h3 class="s08-credits__role">${esc(w.role)}${w.note ? ` <span class="s08-credits__note">(${esc(w.note)})</span>` : ''}</h3>
-                <p class="s08-credits__org">${esc(w.org)}</p>
+                <h3 class="s08-credits__role">${esc(w.role)}</h3>
+                <p class="s08-credits__org">${esc(w.org)}${w.note ? `<span class="s08-credits__note">${esc(w.note)}</span>` : ''}</p>
                 <p class="s08-credits__dates">${dates}</p>
             </li>`;
     }).join('\n            '),
@@ -49,10 +48,12 @@ const RENDER = {
                         </div>
                     </li>`).join('\n                    '),
     stack: () => DATA.skills.map((g) => `<dt>${esc(g.name)}</dt><dd>${esc(g.items.join(', '))}</dd>`).join('\n                        '),
-    trophies: (key) => DATA[key].map((t) => `<div><dt>${esc(t.title)}</dt><dd>${esc(t.detail)}</dd></div>`).join('\n                            '),
+    trophies: (key) => DATA[key].map((t) => `<div><dt>${esc(t.title)}</dt><dd>${esc(t.detail)}${t.url ? ` <a class="s11b-verify" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="Verify ${esc(t.title)} on Credly, opens in a new tab">[Verify]</a>` : ''}</dd></div>`).join('\n                            '),
 };
 
 const GLYPHS = {
+    shield: '<path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.4-1.6-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/>',
+    ai: '<path d="M7 7h10v10H7z"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
     code: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
     pipe: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10 12l1.6 1.6L14.5 10.5"/>',
     data: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
@@ -62,7 +63,7 @@ const GLYPHS = {
     live: '<rect x="3" y="6.5" width="12" height="11" rx="2.5"/><path d="M15 11l6-3.5v9L15 13"/>',
 };
 const glyph = (key) => `<span class="s11-mini" aria-hidden="true"><svg viewBox="0 0 24 24">${GLYPHS[key]}</svg></span>`;
-const MONO = { JavaScript: 'JS', TypeScript: 'TS', PHP: 'PHP', SQL: 'SQL', SSH: 'SSH', Java: 'Jv', 'Node.js': 'No', PowerShell: 'PS', WordPress: 'WP', Shopify: 'Sh', Laravel: 'Lv', 'UI/UX design': 'UX', 'iOS builds': 'iOS', 'Android (Gradle, signed APK)': 'APK', 'Leaflet / OpenStreetMap': 'Map', 'GPS tracking': 'GPS', 'GitHub Actions CI/CD': 'CI', 'WCAG AA accessibility': 'AA', 'CSS theming (custom properties)': 'CSS', 'MySQL / MariaDB': 'My', SQLite: 'Lite', 'Dashboards (Chart.js)': 'Ch', 'LAN design': 'LAN', 'NDI / RTMP': 'NDI', 'WhoCrashed (BSOD analysis)': 'WC', 'DDU (driver cleanup)': 'DDU', 'OBS Studio': 'OBS', 'RustDesk (remote desktop)': 'RD', Cybersecurity: 'Cy' };
+const MONO = { 'AWS VPS': 'AWS', 'Home server lab (old laptop)': 'Lab', Subnetting: 'Sub', 'Webhooks (payments)': 'WH', 'WebSockets (live)': 'WS', DHCP: 'DH', 'Static IP internet': 'SI', 'IP addressing': 'IP', VLANs: 'VL', 'Network design': 'ND', 'PoE cameras': 'PoE', 'IoT setups': 'IoT', Fortinet: 'Fo', OWASP: 'OW', VPNs: 'VPN', 'Database cleaning': 'DC', 'Idempotency keys': 'Key', OAuth: 'OA', 'Data cleaning': 'Cl', JavaScript: 'JS', TypeScript: 'TS', PHP: 'PHP', SQL: 'SQL', SSH: 'SSH', Java: 'Jv', 'Node.js': 'No', PowerShell: 'PS', WordPress: 'WP', Shopify: 'Sh', Laravel: 'Lv', 'UI/UX design': 'UX', 'iOS builds': 'iOS', 'Android (Gradle, signed APK)': 'APK', 'Leaflet / OpenStreetMap': 'Map', 'GPS tracking': 'GPS', 'GitHub Actions CI/CD': 'CI', 'WCAG AA accessibility': 'AA', 'CSS theming (custom properties)': 'CSS', 'MySQL / MariaDB': 'My', SQLite: 'Lite', 'Dashboards (Chart.js)': 'Ch', 'LAN design': 'LAN', 'NDI / RTMP': 'NDI', 'WhoCrashed (BSOD analysis)': 'WC', 'DDU (driver cleanup)': 'DDU', 'OBS Studio': 'OBS', 'RustDesk (remote desktop)': 'RD', Cybersecurity: 'Cy' };
 const mono = (t) => MONO[t] ?? (t.split(/[\s-]+/).length > 1 ? t.split(/[\s-]+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('').replace(/[^A-Z0-9]/g, '') : t.slice(0, 2));
 
 const get = (path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), DATA);

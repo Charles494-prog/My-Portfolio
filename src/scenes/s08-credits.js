@@ -1,5 +1,5 @@
 import './s08-credits.css';
-import { SPRING, SPRING_SOFT, MOVE, DUR } from '../shell/motion.js';
+import { SPRING, MOVE, DUR } from '../shell/motion.js';
 import { work } from '../data/portfolio.js';
 import { createReplica } from './s06-tests.replica.js';
 
@@ -11,7 +11,7 @@ const since = `Since ${Math.min(...work.filter((w) => w.start).map((w) => Number
 
 export default {
     id: 's08-credits',
-    title: 'Where I have worked',
+    title: 'Experience',
     continuesFrom: true,
     camera: { home: HOME, handoff: 'cut' },
 
@@ -22,7 +22,7 @@ export default {
         const head = stage.querySelector('.s08-credits__head');
         const year = stage.querySelector('.s08-credits__year');
         const last = cards.length - 1;
-        const S = { at: -1.2, list: 0 };
+        const S = { at: -1, list: 0 };
         year.textContent = since;
 
         const setYear = (text) => {
@@ -31,47 +31,47 @@ export default {
             if (!reducedMotion) gsap.fromTo(year, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: DUR.fast, ease: SPRING, overwrite: true });
         };
         const render = () => {
-            const middle = roll.offsetHeight / 2;
             cards.forEach((card, i) => {
-                const deep = i - S.at;
-                const back = Math.max(0, deep);
-                const past = clamp(-deep);
-                const settle = SPRING_AT(clamp((S.list * 1.5) - i * .1));
-                const home = middle - card.offsetTop - card.offsetHeight / 2;
-                const y = mix(home + 105 - back * 80 + past * 210, 0, settle);
-                const z = mix(110 - back * 190 + past * 420, 0, settle);
-                const tilt = mix(past * -34, 0, settle);
-                card.style.transform = settle >= 1 ? '' : `translate3d(0, ${y}px, ${z}px) rotateX(${tilt}deg)`;
-                card.style.zIndex = String(cards.length - i);
-                card.style.opacity = String(mix(back > 0 ? clamp(4.4 - back) : clamp(1.5 - past * 1.6), 1, clamp(settle * 1.6)));
-card.style.setProperty('--deep', settle < 1 ? (Math.min(back, 4) * 24 * (1 - settle)).toFixed(1) : '0');
+                const shown = clamp(S.at - i + 1);
+                const focus = 1 - clamp(S.at - i);
+                card.style.setProperty('--in', shown.toFixed(3));
+                card.style.setProperty('--lit', (shown * mix(.42, 1, Math.max(focus, S.list))).toFixed(3));
             });
             setYear(S.list > .15 ? since : years[Math.min(last, Math.max(0, Math.round(S.at)))]);
         };
-        const SPRING_AT = gsap.parseEase(SPRING_SOFT);
         const F = { immediateRender: false };
         const rep = createReplica(ctx, 's08-replica');
+        const edge = document.createElement('i');
+        edge.className = 's08-edge';
+        rep.wrap.append(edge);
+        const line = { t: 0, l: 0, w: 1, h: 1 };
+        const measure = () => {
+            const a = rep.wrap.getBoundingClientRect(), r = roll.getBoundingClientRect();
+            Object.assign(line, { t: r.top - a.top, l: r.left - a.left, w: r.width, h: a.height, full: a.width });
+        };
 
         const tl = gsap.timeline();
-        tl.fromTo(rep.plate, { scale: 1, borderRadius: 0 }, { scale: .52, borderRadius: 28, duration: .75, ease: MOVE }, 0)
-            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .28, ease: 'none', ...F }, .84)
-            .fromTo(rep.plate, { scale: .52, yPercent: 0, rotationX: 0 }, { scale: 1.9, yPercent: 46, rotationX: -30, duration: .4, ease: 'power2.in', ...F }, .75)
-            .fromTo(head, { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: DUR.slow, ease: SPRING }, 1.15)
-            .fromTo(S, { at: -1.2, list: 0 }, { at: 0, duration: .9, ease: SPRING_SOFT, onUpdate: render }, 1)
-            .to({}, { duration: .85 });
+        tl.set(rep.wrap, { autoAlpha: 1 }, 0)
+            .fromTo(rep.plate, { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.05, duration: 1, ease: 'power2.inOut' }, 0)
+            .fromTo(edge, { autoAlpha: 0, x: () => line.full / 2, y: () => line.h * .6, width: 0 }, { autoAlpha: 1, x: 0, width: () => line.full, duration: .7, ease: 'expo.inOut' }, 0)
+            .fromTo(edge, { x: 0, y: () => line.h * .6, width: () => line.full }, { x: () => line.l, y: () => line.t, width: () => line.w, duration: 1, ease: 'expo.inOut', ...F }, .7)
+            .fromTo(rep.wrap, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ease: 'none', ...F }, 1.9)
+            .fromTo(head, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: DUR.slow, ease: SPRING }, 1.45)
+            .fromTo(S, { at: -1, list: 0 }, { at: 0, duration: .8, ease: MOVE, onUpdate: render }, 1.45)
+            .to({}, { duration: .7 });
         for (let i = 1; i <= last; i++) {
-            tl.to(S, { at: i, duration: .75, ease: MOVE, onUpdate: render }).to({}, { duration: .85 });
+            tl.to(S, { at: i, duration: .7, ease: MOVE, onUpdate: render }).to({}, { duration: .7 });
         }
-        tl.to(S, { list: 1, duration: 1.25, ease: 'none', onUpdate: render }).to({}, { duration: .3 });
+        tl.to(S, { list: 1, duration: .8, ease: MOVE, onUpdate: render }).to({}, { duration: .3 });
         if (!isStatic) render();
 
         const settleNow = () => { S.at = last; S.list = 1; render(); };
-        const onResize = () => render();
+        const onResize = () => { measure(); render(); };
         window.addEventListener('resize', onResize);
 
         return {
             timeline: tl,
-            onEnter({ from }) { rep.build(from); render(); },
+            onEnter({ from }) { rep.build(from); measure(); tl.invalidate(); render(); },
             static() {
                 gsap.set(rep.wrap, { autoAlpha: 0 });
                 gsap.set(head, { clearProps: 'all' });

@@ -28,10 +28,20 @@ export function createBackdrop(before) {
     const phone = document.documentElement.dataset.device === 'mobile';
     let word = null;
     let shown = '';
+    let tone = 'plain';
+    const night = matchMedia('(prefers-color-scheme: dark)');
+    const paint = () => {
+        const mode = document.documentElement.dataset.theme;
+        const dark = mode ? mode === 'dark' : night.matches;
+        document.documentElement.dataset.page = dark ? tone : 'plain';
+    };
+    night.addEventListener('change', paint);
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     return function show(id) {
         const next = PAGES[id] ?? PAGES.cover;
-        document.documentElement.dataset.page = phone && ['s04-hire', 's05-reports'].includes(id) ? 'plain' : next.tone;
+        tone = phone && id === 's04-hire' ? 'plain' : next.tone;
+        paint();
         if (next.word === shown) return;
         shown = next.word;
         const old = word;

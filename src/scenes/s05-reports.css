@@ -1,68 +1,45 @@
-/* s05-reports styles. Owned by the s05-reports scene agent. Scoped under .s05-reports / #s05-reports. Default = end state. */
-.s05-reports { --hand: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; display: grid; width: 100%; max-width: 54rem; margin-inline: auto; align-content: center; min-width: 0; }
-.s05-reports svg { flex: none; }
-
-/* Replica of Part 4's end at the same rect; it lifts away as the notebook slides in. */
+.s05-reports {
+    --day: linear-gradient(180deg, #1f4a8a, #8fb2e4); --day-ghost: rgba(31, 74, 138, .08); --day-foot: rgba(31, 74, 138, .45);
+    display: grid; width: 100%; max-width: 88rem; min-width: 0; margin-inline: auto; align-content: center; align-items: end;
+    grid-template: "cap cap" auto "time line" auto "month month" auto / minmax(0, 1fr) minmax(0, 23rem);
+    column-gap: var(--space-5); row-gap: clamp(1rem, 4svh, 2.75rem); padding-inline: clamp(0rem, 3vw, 3rem); color: var(--ink);
+}
+:root[data-theme="dark"] .s05-reports { --ink: #fff; --ink-2: #d5e2f5; --muted: #c0d2ec; --day: linear-gradient(180deg, #dbe8fb, #5f8fd0); --day-ghost: rgba(190, 212, 245, .08); --day-foot: rgba(190, 212, 245, .5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s05-reports { --ink: #fff; --ink-2: #d5e2f5; --muted: #c0d2ec; --day: linear-gradient(180deg, #dbe8fb, #5f8fd0); --day-ghost: rgba(190, 212, 245, .08); --day-foot: rgba(190, 212, 245, .5); } }
 #s05-reports .s05-ghost { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; overflow: hidden; }
 #s05-reports .s05-ghost > * { position: absolute; margin: 0; }
-
-/* Notebook sheet: ruled lines + margin rule, drawn from palette tokens. */
-.s05-reports .s05-sheet { position: relative; margin: 0; display: grid; gap: clamp(var(--space-2), 2vh, var(--space-4)); min-width: 0;
-    padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.75rem) clamp(1rem, 3.5vw, 2rem) clamp(1.4rem, 6vw, 4rem);
-    border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--surface-solid); box-shadow: var(--shadow);
-    background-image: linear-gradient(90deg, transparent calc(clamp(1.4rem, 6vw, 4rem) - .9rem), var(--human-soft) 0, var(--human-soft) calc(clamp(1.4rem, 6vw, 4rem) - .75rem), transparent 0),
-        repeating-linear-gradient(180deg, transparent 0 1.95rem, var(--machine-soft) 1.95rem 2rem);
-    transform-origin: 50% 100%; }
-.s05-reports .s05-sheet__cap { display: grid; gap: var(--space-1); min-width: 0; }
+.s05-cap { grid-area: cap; display: grid; gap: var(--space-3); }
 .s05-reports .s05-eyebrow { color: var(--muted); }
-.s05-reports .s05-title { margin: 0; font: 700 clamp(1.9rem, 1.3rem + 3vw, 3.4rem)/1.05 var(--hand); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
-.s05-reports .s05-title__ink { display: inline-block; }
-
-.s05-reports .s05-graph { display: block; width: 100%; height: auto; overflow: visible; }
-.s05-reports .s05-hand { font-family: var(--hand); font-weight: 700; fill: var(--ink); }
-.s05-reports .s05-name { font-size: 36px; }
-.s05-reports .s05-axis-note { font-size: 20px; font-weight: 500; fill: var(--muted); }
-.s05-reports { --crayon-red: #e2483d; --crayon-orange: #f39a2b; --crayon-green: #3aa655; --crayon-blue: #3b6fd8; }
-/* Item 87: labels are clean bold handwriting in solid ink (no crayon filter); a paper-coloured halo keeps
-   "30 days" legible on the hatch inside the bar. */
-.s05-reports { --label-old: #b8322a; --label-new: #23803f; }
-:root[data-theme="dark"] .s05-reports, .dark .s05-reports { --label-old: #ff7a6e; --label-new: #5fd07f; }
-.s05-reports .s05-label { font-weight: 700; paint-order: stroke fill; stroke: var(--surface-solid); stroke-width: 7px; stroke-linejoin: round; }
-.s05-reports .s05-old { font-size: 40px; fill: var(--label-old); }
-.s05-reports .s05-new { font-size: 42px; fill: var(--label-new); }
-.s05-reports .s05-axes { stroke: var(--crayon-blue); filter: url(#s05-crayon); }
-.s05-reports .s05-ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.s05-reports .s05-bar { stroke: var(--crayon-red); stroke-width: 4.5; filter: url(#s05-crayon); }
-.s05-reports .s05-cap { stroke: var(--crayon-green); stroke-width: 4.5; filter: url(#s05-crayon); }
-.s05-reports .s05-fill { fill: url(#s05-hatch); stroke: none; filter: url(#s05-crayon); }
-.s05-reports .s05-hatch-line { stroke: var(--crayon-orange); stroke-width: 3.2; opacity: .85; }
-.s05-reports .s05-hatch-line--b { stroke: var(--crayon-red); stroke-width: 1.6; opacity: .45; }
-.s05-reports .s05-eraser__body { fill: var(--surface-2, var(--surface-solid)); stroke: var(--ink-2, var(--ink)); stroke-width: 2; }
-.s05-reports .s05-eraser__sleeve { fill: var(--machine); }
-.s05-reports .s05-pen__body { fill: var(--ink); }
-.s05-reports .s05-pen__tip { fill: var(--ink-2, var(--ink)); }
-
-.s05-reports .s05-line { margin: 0; max-width: 42rem; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--ink-2, var(--ink)); text-wrap: pretty; }
-
-/* Item 95 (mobile only): the sheet is a note in a notes app, filling the phone canvas (top toggles to the bottom
-   bar). Plain app paper (no ruled lines, no card border or margin rule), app chrome on top, home indicator. */
-:root[data-device="mobile"] #s05-reports { --app-top: calc(max(12px, env(safe-area-inset-top)) + 44px);
-    --app-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; }
-:root[data-device="mobile"] .s05-reports .s05-sheet--app {
-    position: fixed; z-index: 3; left: 0; right: 0; top: var(--app-top); bottom: var(--controls-h);
-    align-content: start; gap: 12px; padding: 0 20px 28px; border: 0; border-radius: 0; box-shadow: none;
-    background-image: none; font-family: var(--app-font); overflow: hidden; }
-:root[data-device="mobile"] .s05-reports .s05-app { margin: 0 -20px; color: var(--ink); background: var(--surface-solid); }
-:root[data-device="mobile"] .s05-reports .s05-app .ios-status { height: 24px; padding: 0 22px 0 26px; font-size: 14px; }
-:root[data-device="mobile"] .s05-reports .s05-app .ios-status svg { height: 12px; width: auto; fill: currentColor; }
-:root[data-device="mobile"] .s05-reports .s05-app__nav { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 16px 0 8px; color: var(--human); font-size: 17px; }
-:root[data-device="mobile"] .s05-reports .s05-app__back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
-:root[data-device="mobile"] .s05-reports .s05-app__back svg { width: 12px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-:root[data-device="mobile"] .s05-reports .s05-app__acts { display: inline-flex; align-items: center; gap: 20px; min-height: 44px; }
-:root[data-device="mobile"] .s05-reports .s05-app__acts svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-:root[data-device="mobile"] .s05-reports .s05-app__acts b { font-weight: 600; }
-:root[data-device="mobile"] .s05-reports .s05-app__date { margin: 2px 0 6px; text-align: center; font-size: 13px; color: var(--muted); }
-:root[data-device="mobile"] .s05-reports .s05-app__home { position: absolute; left: 50%; bottom: 6px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: .8; }
-:root[data-device="mobile"] .s05-reports .s05-sheet--app .s05-eyebrow { font: 600 13px/1.3 var(--app-font); letter-spacing: 0; text-transform: none; }
-:root[data-device="mobile"] .s05-reports .s05-sheet--app .s05-title { font-size: clamp(1.9rem, 9vw, 2.4rem); }
-:root[data-device="mobile"] .s05-reports .s05-sheet--app .s05-line { font: 400 17px/1.45 var(--app-font); }
+.s05-title { margin: 0; overflow: hidden; padding-bottom: .16em; font: italic 400 clamp(1.5rem, 1rem + 1.7vw, 2.5rem)/1.1 var(--serif); letter-spacing: -.015em; color: var(--ink); }
+.s05-title__ink { display: inline-block; }
+.s05-time { grid-area: time; min-width: 0; }
+.s05-label { display: block; font: 600 var(--fs-small)/1 var(--sans); color: var(--ink-2); }
+.s05-num { position: relative; display: grid; margin: 0 0 0 -.04em; overflow: hidden; padding: .06em .04em .2em 0; font: 400 min(13.5vw, 30svh, 14rem)/.95 var(--serif); letter-spacing: -.055em; white-space: nowrap; color: var(--ink); }
+.s05-num > span { grid-area: 1 / 1; }
+.s05-num__old { visibility: hidden; }
+.s05-line { grid-area: line; margin: 0 0 clamp(.75rem, 4svh, 2.4rem); font: 400 var(--fs-body)/1.55 var(--sans); color: var(--ink-2); text-wrap: pretty; }
+.s05-month { grid-area: month; min-width: 0; }
+.s05-days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: clamp(2px, .55vw, 9px); height: clamp(6rem, 25svh, 16rem); }
+.s05-day { position: relative; display: block; overflow: hidden; background: var(--day-ghost); border-bottom: 2px solid var(--day-foot); }
+.s05-day i { position: absolute; inset: 0; background: var(--day); transform: scaleY(0); transform-origin: 50% 100%; }
+.s05-day:first-child i { transform: scaleY(.0833); }
+.s05-ticks { position: relative; height: 1.2em; margin-top: .6rem; font: 500 var(--fs-small)/1.2 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+.s05-ticks span { position: absolute; translate: -50%; }
+.s05-ticks span:nth-child(1) { left: calc(100% / 60); }
+.s05-ticks span:nth-child(2) { left: calc(100% * 19 / 60); }
+.s05-ticks span:nth-child(3) { left: calc(100% * 39 / 60); }
+.s05-ticks span:nth-child(4) { left: calc(100% * 59 / 60); }
+.s06-replica .replica__plate:has(.s05-reports) { background: var(--page-deep) !important; }
+@media (max-width: 760px) {
+    .s05-reports { grid-template: "cap" auto "time" auto "month" auto "line" auto / minmax(0, 1fr); padding-inline: 0; row-gap: clamp(1.25rem, 4svh, 2.25rem); }
+    .s05-num { font-size: min(21.5vw, 24svh); }
+    .s05-line { margin: 0; }
+}
+.s05-reports .s05-eyebrow { line-height: 1.45; }
+@media (min-width: 761px) and (max-height: 760px) {
+    .s05-reports { row-gap: .75rem; }
+    .s05-cap { gap: var(--space-2); }
+    .s05-num { font-size: min(13.5vw, 27svh); }
+    .s05-days { height: 21svh; }
+    #s05-reports .scene-stage { padding-top: 3rem; }
+}

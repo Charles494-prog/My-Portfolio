@@ -1,54 +1,15 @@
-<!-- s05-reports markup. Owned by the s05-reports scene agent. Inlined into index.html at build time.
-     Round 13 (item 74): begins on Part 4's editorial ("Let me show you, with receipts."), then a hand-drawn notebook
-     graph: the pen draws a long "30 days" bar, an eraser rubs most of it out and "1-2 hours" is written in its place.
-     Default markup = end state (short bar, "1-2 hours"). -->
 <div class="s05-reports">
-    <figure class="s05-sheet" aria-labelledby="s05-reports-title">
-        <figcaption class="s05-sheet__cap">
-            <span class="eyebrow s05-eyebrow">{{beats.s05-reports}} &middot; {{reports.place}}</span>
-            <h2 class="scene-title s05-title" id="s05-reports-title"><span class="s05-title__ink">{{hire.cta}}</span></h2>
-        </figcaption>
-        <svg class="s05-graph" viewBox="0 0 640 290" role="img" aria-labelledby="s05-graph-desc">
-            <desc id="s05-graph-desc">Hand-drawn graph, Monthly report: it used to take {{reports.before.text}}, now it takes {{reports.after.text}}.</desc>
-            <defs>
-                <pattern id="s05-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
-                    <line x1="0" y1="0" x2="0" y2="9" class="s05-hatch-line"/>
-                    <line x1="4.5" y1="0" x2="4.5" y2="9" class="s05-hatch-line s05-hatch-line--b"/>
-                </pattern>
-                <!-- Crayon wax: a grainy, slightly wobbly edge (user: "crayon colors in the graph"). -->
-                <filter id="s05-crayon" x="-5%" y="-20%" width="110%" height="140%">
-                    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="grain"/>
-                    <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.2" result="wobble"/>
-                    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="holes"/>
-                    <feComposite in="wobble" in2="holes" operator="in"/>
-                </filter>
-                <clipPath id="s05-erase-clip"><rect class="s05-erase-rect" x="0" y="0" width="128" height="290"/></clipPath>
-                <clipPath id="s05-write-clip"><rect class="s05-write-rect" x="0" y="0" width="640" height="290"/></clipPath>
-                <clipPath id="s05-name-clip"><rect class="s05-name-rect" x="0" y="0" width="640" height="290"/></clipPath>
-            </defs>
-            <text class="s05-hand s05-name" x="40" y="54" clip-path="url(#s05-name-clip)">{{reports.label}}</text>
-            <path class="s05-ink s05-axes" pathLength="1" d="M70 82 C69 140 72 200 70 252 C220 250 420 254 612 249"/>
-            <text class="s05-hand s05-axis-note" x="78" y="276">time it takes &rarr;</text>
-            <g clip-path="url(#s05-erase-clip)">
-                <path class="s05-fill" d="M80 142 C200 139 420 145 582 140 C584 160 579 182 583 201 C430 204 230 198 81 202 C78 180 83 160 80 142Z"/>
-                <path class="s05-ink s05-bar" pathLength="1" d="M80 142 C200 139 420 145 582 140 C584 160 579 182 583 201 C430 204 230 198 81 202 C78 180 83 160 80 142"/>
-                <text class="s05-hand s05-label s05-old" x="566" y="184" text-anchor="end">{{reports.before.text}}</text>
-            </g>
-            <path class="s05-ink s05-cap" pathLength="1" d="M127 141 C129 160 125 182 128 202"/>
-            <text class="s05-hand s05-label s05-new" x="146" y="184" clip-path="url(#s05-write-clip)">{{reports.after.text}}</text>
-            <g class="s05-eraser" aria-hidden="true" opacity="0">
-                <g transform="rotate(-24)">
-                    <rect x="-20" y="-46" width="40" height="58" rx="7" class="s05-eraser__body"/>
-                    <rect x="-20" y="-46" width="40" height="24" rx="7" class="s05-eraser__sleeve"/>
-                </g>
-            </g>
-            <g class="s05-pen" aria-hidden="true" opacity="0">
-                <g transform="rotate(32)">
-                    <path d="M0 0 L-5 -14 L5 -14 Z" class="s05-pen__tip"/>
-                    <rect x="-6" y="-80" width="12" height="66" rx="4" class="s05-pen__body"/>
-                </g>
-            </g>
-        </svg>
-        <p class="s05-line">{{reports.line}}</p>
-    </figure>
+    <header class="s05-cap">
+        <span class="eyebrow s05-eyebrow">{{beats.s05-reports}} &middot; {{reports.place}}</span>
+        <h2 class="s05-title" id="s05-reports-title"><span class="s05-title__ink">{{hire.cta}}</span></h2>
+    </header>
+    <div class="s05-time">
+        <span class="s05-label">{{reports.label}}</span>
+        <p class="s05-num"><span class="s05-num__old" aria-hidden="true">{{reports.before.text}}</span><span class="s05-num__new">{{reports.after.text}}</span></p>
+    </div>
+    <p class="s05-line">{{reports.line}}</p>
+    <div class="s05-month" role="img" aria-label="Thirty columns, one for each day. {{reports.label}}: it used to take {{reports.before.text}}, now it takes {{reports.after.text}}.">
+        <div class="s05-days"></div>
+        <div class="s05-ticks" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>30</span></div>
+    </div>
 </div>

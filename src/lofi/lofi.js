@@ -1,14 +1,15 @@
+import { scrawl } from './kit.js';
 import '../styles/base.css';
 import '../styles/view.css';
 import './lofi.css';
-import { person, work } from '../data/portfolio.js';
-import { esc } from '../data/render.js';
+import { person } from '../data/portfolio.js';
 import { mountViewSwitch } from '../shell/view.js';
 import '../shell/resume-viewer.js';
 import { lofiHTML, SECTIONS } from './content.js';
-import { MODELS, dot, fit, view } from './blocks.js';
+import { MODELS } from './blocks.js';
 import { glide, slideNav } from './hover.js';
-import { raiseOnScroll, smoothWheel } from './scroll.js';
+import { MOTION, ScrollTrigger, gsap, later, pace } from './motion.js';
+import { smoothWheel } from './scroll.js';
 
 const html = document.documentElement;
 const $$ = (s, from = document) => [...from.querySelectorAll(s)];
@@ -30,8 +31,8 @@ document.title = `${person.name}, ${person.degree}`;
 document.querySelector('.skip-link')?.setAttribute('href', '#lf-name');
 document.getElementById('lf-name').tabIndex = -1;
 
-const paintChrome = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
-paintChrome();
+let under = null;
+const paintChrome = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(under ?? html).getPropertyValue('--bg').trim());
 
 const FROM_STORY = { receipts: 'results', path: 'experience', method: 'skills', built: 'projects', talk: 'contact' };
 const TO_STORY = { experience: 's08-credits', results: 's05-reports', projects: 's10-built', skills: 's11-toolkit', education: 's11b-trophies', contact: 's12-contact' };
@@ -47,11 +48,29 @@ const findPlace = () => {
     showCurrent(navLinks.find((a) => a.dataset.id === here));
     navLinks.forEach((a) => (a.dataset.id === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
 };
+const TOKENS = ['--bg', '--ink', '--ink-2', '--muted', '--line', '--surface', '--surface-2', '--surface-solid', '--machine', '--machine-soft', '--accent-ink', '--ring', '--lf-software', '--lit', '--lit-ink'];
+const chrome = [root.querySelector('.lf-top'), document.querySelector('.view-switch'), document.getElementById('themeToggle')];
+const dressChrome = () => {
+    const style = getComputedStyle(under), values = TOKENS.map((k) => style.getPropertyValue(k).trim());
+    chrome.forEach((n) => n && TOKENS.forEach((k, i) => (values[i] ? n.style.setProperty(k, values[i]) : n.style.removeProperty(k))));
+    paintChrome();
+};
+const findArea = () => {
+    const now = places.findLast((n) => n.getBoundingClientRect().top <= 34) ?? places[0];
+    if (now === under) return;
+    under = now;
+    dressChrome();
+};
+addEventListener('scroll', findArea, { passive: true });
+addEventListener('resize', findArea, { passive: true });
 addEventListener('scroll', findPlace, { passive: true });
 addEventListener('resize', findPlace, { passive: true });
 root.addEventListener('toggle', findPlace, true);
 findPlace();
 mountViewSwitch({ anchorFor: () => TO_STORY[here] ?? '' });
+chrome[1] ??= document.querySelector('.view-switch');
+findArea();
+query('(prefers-color-scheme: dark)').addEventListener('change', dressChrome);
 
 const bar = root.querySelector('.lf-bar');
 const menu = bar.querySelector('details');
@@ -66,23 +85,7 @@ document.addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.t
 menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); } });
 
 const wide = () => innerWidth >= 900;
-const RECTS = {
-    career: (w, h) => {
-        if (!wide()) return { x: 16, y: 4, w: w - 32, h: h - 12 };
-        const model = modelOf('career'), v = view(model.az, model.el), slope = v.u[0] / v.r[0], x0 = w * .045;
-        const box = root.querySelector('.lf-stage--career').getBoundingClientRect();
-        const text = $$('.lf-hero__text > :not(.lf-name):not(.lf-actions), .lf-hero .lf-btn', root).map((n) => n.getBoundingClientRect());
-        let rect;
-        for (let x = x0; x < w * .5; x += 16) {
-            rect = { x, y: h * .2, w: w - x0 - x, h: h * .76, ax: 1, ay: x > x0 ? .7 : 1 };
-            const f = fit(model.box, v, rect), back = [0, 6, model.box[2]];
-            const tipX = f.ox + dot(back, v.r) * f.scale, tipY = f.oy - dot(back, v.u) * f.scale;
-            if (!text.some((r) => { const right = r.right - box.left + 28; return tipX < right && tipY - (right - tipX) * slope < r.bottom - box.top + 28; })) break;
-        }
-        return rect;
-    },
-};
-const rectOf = (id, w, h) => RECTS[id]?.(w, h) ?? { x: w * .05, y: h * .05, w: w * .9, h: h * .88 };
+const rectOf = (w, h) => ({ x: w * -.16, y: h * -.16, w: w * 1.32, h: h * 1.32 });
 const models = {};
 const modelOf = (id) => { const k = `${id}|${!wide()}`; return (models[k] ??= MODELS[id]({ compact: !wide() })); };
 
@@ -93,7 +96,7 @@ const flatten = async () => {
     flat = true;
     html.classList.add('lf-is-flat');
     flatDrawer ??= (await import('./flat.js')).drawFlat;
-    if (flat) stages.forEach((s) => { if (s.w) flatDrawer(s.node, modelOf(s.id), rectOf(s.id, s.w, s.h), s.w, s.h); });
+    if (flat) stages.forEach((s) => { if (s.w) flatDrawer(s.node, modelOf(s.id), rectOf(s.w, s.h), s.w, s.h); });
 };
 const unflatten = () => { flat = false; html.classList.remove('lf-is-flat'); $$('.lf-flat', root).forEach((n) => n.remove()); };
 
@@ -101,16 +104,17 @@ const measure = (s) => {
     const w = s.node.clientWidth, h = s.node.clientHeight;
     if (!w || !h) return;
     Object.assign(s, { w, h });
-    s.three?.size(w, h, rectOf(s.id, w, h), modelOf(s.id));
-    if (flat && flatDrawer) flatDrawer(s.node, modelOf(s.id), rectOf(s.id, w, h), w, h);
+    s.three?.size(w, h, rectOf(w, h), modelOf(s.id));
+    if (flat && flatDrawer) flatDrawer(s.node, modelOf(s.id), rectOf(w, h), w, h);
 };
 const sizes = new ResizeObserver((list) => list.forEach((e) => measure(stages.find((s) => s.node === e.target))));
 stages.forEach((s) => sizes.observe(s.node));
 
 glide(root.querySelector('.lf-jobs'));
-glide(root.querySelector('.lf-best'), { pad: 24, rise: 22 });
+glide(root.querySelector('.lf-outcomes'));
+$$('.lf-best', root).forEach((list) => glide(list, { pad: 14, rise: 14 }));
 glide(root.querySelector('#projects .lf-more ul'));
-$$('.lf-creds ul', root).forEach((n) => glide(n, { rise: 11 }));
+$$('.lf-creds ul', root).forEach((n) => glide(n, { rise: 20 }));
 glide(root.querySelector('.lf-groups'));
 $$('.lf-btn', root).forEach((n) => ['pointerenter', 'pointerleave'].forEach((t) => n.addEventListener(t, (e) => {
     const r = n.getBoundingClientRect();
@@ -118,17 +122,12 @@ $$('.lf-btn', root).forEach((n) => ['pointerenter', 'pointerleave'].forEach((t) 
     n.style.setProperty('--y', `${e.clientY - r.top}px`);
 })));
 
-const info = Object.fromEntries(work.map((w) => [w.id, [w.role, `${w.org}${w.note ? `, ${w.note.toLowerCase()}` : ''}, ${w.dates}`]]));
-const readout = root.querySelector('[data-readout]');
-const resting = readout.innerHTML;
-const byId = (id) => stages.find((s) => s.id === id);
-const activate = (id, group) => {
-    const s = byId(id);
-    if (!s.three || s.three.state.active === group) return;
-    s.three.set({ active: group });
-    if (id === 'career') readout.innerHTML = group ? `<b>${esc(info[group][0])}</b><br><span>${esc(info[group][1])}</span>` : resting;
-};
 $$('.lf-groups details', root).forEach((d, i, all) => d.addEventListener('toggle', () => { if (d.open) all.forEach((o) => { if (o !== d) o.open = false; }); }));
+const kit = root.querySelector('.lf-kit');
+const lightKit = (e) => { const id = e.target.closest?.('[data-group]')?.dataset.group; kit.querySelectorAll('[data-k]').forEach((n) => n.classList.toggle('is-lit', n.dataset.k === id)); };
+['pointerover', 'focusin', 'pointerleave', 'focusout'].forEach((t) => root.querySelector('.lf-groups').addEventListener(t, (e) => lightKit(t === 'pointerleave' || t === 'focusout' ? { target: root } : e)));
+const jiggle = scrawl(kit, reduce.matches);
+new IntersectionObserver((l) => jiggle(l.at(-1).isIntersecting)).observe(kit);
 const picks = $$('.lf-pick button', root);
 picks.forEach((b) => b.addEventListener('click', () => {
     const { show } = b.dataset;
@@ -145,7 +144,7 @@ const follow = () => {
     stages.forEach((s) => {
         if (!s.three || !s.three.state.seen) return;
         const r = s.node.getBoundingClientRect();
-        const k = s.id === 'career' ? Math.max(0, -r.top / r.height) * .9 : Math.max(0, ((r.top + r.height / 2) / innerHeight - .5) * 1.5);
+        const k = Math.max(0, ((r.top + r.height / 2) / innerHeight - .5) * 1.5);
         s.three.set({ toTilt: Math.min(1, k) * 40 });
     });
 };
@@ -166,16 +165,99 @@ function drive(s) {
     const stop = () => { from = null; el.classList.remove('is-turning'); };
     addEventListener('pointerup', stop);
     addEventListener('pointercancel', stop);
-    if (s.id !== 'career') return;
-    const at = (e) => { const r = el.getBoundingClientRect(); return s.three.pick(e.clientX - r.left, e.clientY - r.top); };
-    let queued = false;
-    el.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse' || from || queued) return;
-        queued = true;
-        requestAnimationFrame(() => { queued = false; const g = at(e); activate(s.id, g); el.classList.toggle('is-over', !!g); });
-    });
-    el.addEventListener('pointerleave', () => { activate(s.id, null); });
-    el.addEventListener('click', (e) => { if (!moved) { const g = at(e); activate(s.id, e.pointerType === 'mouse' || g !== s.three.state.active ? g : null); } });
+}
+
+const hero = root.querySelector('.lf-hero');
+const heroCanvas = hero.querySelector('.lf-hero__name');
+const heading = hero.querySelector('.lf-name');
+async function raiseName() {
+    const calm = reduce.matches;
+    if (calm) hero.classList.add('is-calm');
+    const show = () => hero.classList.remove('is-waiting');
+    const fallback = setTimeout(show, 2500);
+    let name;
+    try {
+        const [{ createName }] = await Promise.all([import('./name3d.js'), document.fonts?.load('700 40px "Mona Sans"')]);
+        name = createName({ canvas: heroCanvas, heading, coarse, still: calm, onLost: () => hero.classList.remove('is-3d'), onRestored: () => hero.classList.add('is-3d') });
+    } catch { hero.classList.add('is-calm'); show(); return; }
+    clearTimeout(fallback);
+    hero.classList.add('is-3d');
+    const pin = hero.firstElementChild, details = [...hero.querySelectorAll('.lf-hero__text > *')], { shift, delay, stagger } = MOTION.text;
+    const reveal = () => {
+        name.enter();
+        gsap.to(details, { y: 0, clipPath: 'inset(0% -1% 0% -1%)', visibility: 'visible', ...pace(MOTION.enter), delay: later(delay), stagger: later(stagger), overwrite: true, clearProps: 'clipPath,transform' });
+    };
+    const hide = () => {
+        name.leave();
+        gsap.to(details, { y: -shift, clipPath: 'inset(0% -1% 100% -1%)', ...pace(MOTION.leave), stagger: later(stagger / 2), overwrite: true, onComplete: () => gsap.set(details, { visibility: 'hidden' }) });
+    };
+    if (!calm) {
+        gsap.set(details, { y: shift, clipPath: 'inset(0% -1% 100% -1%)' });
+        if (getComputedStyle(pin).position === 'sticky') ScrollTrigger.create({ start: () => innerHeight * MOTION.heading.leaveAt, end: 'max', onEnter: hide, onLeaveBack: reveal });
+        if (scrollY < innerHeight * MOTION.heading.leaveAt) reveal();
+    }
+    show();
+    new ResizeObserver(name.measure).observe(pin);
+    new IntersectionObserver((l) => name.see(l.at(-1).isIntersecting)).observe(pin);
+    if (fine && !calm) {
+        addEventListener('pointermove', (e) => { if (scrollY < innerHeight) name.look(e.clientX, e.clientY); }, { passive: true });
+        document.documentElement.addEventListener('pointerleave', name.rest);
+    }
+    query('(prefers-color-scheme: dark)').addEventListener('change', name.theme);
+    document.getElementById('themeToggle')?.addEventListener('click', () => requestAnimationFrame(name.theme));
+    document.fonts?.ready.then(name.measure);
+}
+
+let traffic = null, trafficHeld = false;
+const holdTraffic = (on) => { trafficHeld = on; traffic?.hold(on); };
+async function raisePicture() {
+    if (reduce.matches) return;
+    const frame = root.querySelector('.lf-shot'), picture = frame.querySelector('img');
+    try {
+        const panel = await (await import('./panel3d.js')).createPanel({ frame, picture, live: frame.querySelector('.lf-traffic'), hold: holdTraffic });
+        document.getElementById('themeToggle')?.addEventListener('click', () => requestAnimationFrame(panel.theme));
+    } catch { frame.classList.remove('is-moving'); holdTraffic(false); }
+}
+
+function raiseTraffic() {
+    if (reduce.matches) return;
+    const canvas = root.querySelector('.lf-traffic'), frame = canvas.parentElement;
+    let started = false;
+    const near = new IntersectionObserver((l) => { if (l.at(-1).isIntersecting) start(); }, { rootMargin: '600px 0px' });
+    const start = async () => {
+        if (started) return;
+        started = true;
+        near.disconnect();
+        try { traffic = await (await import('./traffic3d.js')).createTraffic({ canvas, frame }); traffic.hold(trafficHeld); } catch { canvas.remove(); }
+    };
+    near.observe(frame);
+    setTimeout(() => (window.requestIdleCallback ?? setTimeout)(start), 3000);
+}
+
+function raiseCards() {
+    const section = root.querySelector('.lf-contact'), canvas = section.querySelector('.lf-cards3d');
+    let started = false;
+    const near = new IntersectionObserver((l) => { if (l.at(-1).isIntersecting) start(); }, { rootMargin: '900px 0px' });
+    const start = async () => {
+        if (started) return;
+        started = true;
+        near.disconnect();
+        const still = reduce.matches;
+        try {
+            const [{ createCards }] = await Promise.all([import('./cards3d.js'), document.fonts?.load('700 40px "Mona Sans"')]);
+            const cards = createCards({ canvas, section, heading: section.querySelector('h2'), coarse, still });
+            new ResizeObserver(cards.measure).observe(section);
+            new IntersectionObserver((l) => cards.see(l.at(-1).isIntersecting)).observe(section);
+            if (!still) new IntersectionObserver((l) => (l.at(-1).isIntersecting ? cards.enter() : cards.leave()), { rootMargin: '0px 0px -45% 0px' }).observe(section);
+            if (fine && !still) {
+                section.addEventListener('pointermove', (e) => cards.look(e.clientX, e.clientY), { passive: true });
+                section.addEventListener('pointerleave', cards.rest);
+            }
+            document.getElementById('themeToggle')?.addEventListener('click', () => requestAnimationFrame(cards.theme));
+            query('(prefers-color-scheme: dark)').addEventListener('change', cards.theme);
+        } catch { canvas.remove(); }
+    };
+    near.observe(section);
 }
 
 async function raise() {
@@ -185,7 +267,7 @@ async function raise() {
         world = createWorld({ coarse, still: reduce.matches, onLost: flatten, onRestored: unflatten });
     } catch { await flatten(); return; }
     stages.forEach((s) => {
-        s.three = world.add(s.canvas, { lift: s.id === 'career' ? 2.6 : 1.4 });
+        s.three = world.add(s.canvas, { lift: 1.4 });
         measure(s);
         drive(s);
     });
@@ -195,7 +277,7 @@ async function raise() {
     }, { rootMargin: '0px 0px -8% 0px' });
     stages.forEach((s) => seen.observe(s.node));
     addEventListener('scroll', follow, { passive: true });
-    if (fine) addEventListener('pointermove', (e) => { if (!reduce.matches) stages.forEach((s) => { if (s.three.state.seen) s.three.set({ toYaw: (.5 - e.clientX / innerWidth) * (s.over && s.id !== 'career' ? 34 : 7) }); }); }, { passive: true });
+    if (fine) addEventListener('pointermove', (e) => { if (!reduce.matches) stages.forEach((s) => { if (s.three.state.seen) s.three.set({ toYaw: (.5 - e.clientX / innerWidth) * (s.over ? 34 : 7) }); }); }, { passive: true });
     reduce.addEventListener('change', () => location.reload());
     const retheme = () => { paintChrome(); world.retheme(); };
     query('(prefers-color-scheme: dark)').addEventListener('change', retheme);
@@ -206,10 +288,10 @@ async function raise() {
 document.getElementById('themeToggle')?.addEventListener('click', () => {
     html.dataset.theme = getComputedStyle(html).colorScheme.includes('dark') ? 'light' : 'dark';
     try { localStorage.setItem('theme', html.dataset.theme); } catch { }
-    paintChrome();
+    dressChrome();
 });
 
 const goTo = location.hash.slice(1);
 if (goTo) requestAnimationFrame(() => document.getElementById(FROM_STORY[goTo] ?? goTo)?.scrollIntoView({ behavior: 'instant' }));
-if (!reduce.matches) requestAnimationFrame(() => { raiseOnScroll(root); smoothWheel(); });
-requestAnimationFrame(() => setTimeout(raise, 0));
+if (!reduce.matches) requestAnimationFrame(() => { smoothWheel(); });
+requestAnimationFrame(() => setTimeout(() => { raiseName(); raisePicture(); raiseTraffic(); raiseCards(); raise(); }, 0));

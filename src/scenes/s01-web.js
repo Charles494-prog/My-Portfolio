@@ -6,7 +6,7 @@ const ROWS = [
     ['me', person.name, 'Active now', `<img src="${person.photo}" alt="" width="160" height="160">`],
     ['news', 'The Hiring Times', 'Why should we hire you?', icon('<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4"/>')],
     ['files', 'Projects', `${projects[0].name}, ${projects[1].name} and more`, icon('<path d="M3 7h6l2 2h10v10H3z"/>')],
-    ['tools', 'MyTools', 'Software, networks, live video', icon('<path d="M4 9h16v10H4zM9 9V6h6v3M4 13h16"/>')],
+    ['tools', 'MyTools', 'Software, AI, networks, live video', icon('<path d="M4 9h16v10H4zM9 9V6h6v3M4 13h16"/>')],
     ['term', 'Trophy case', `BSIT, ${certifications.map((c) => c.title).join(', ')}`, icon('<path d="M6 8l4 4-4 4M12 17h6"/>')],
 ];
 const FACTS = [

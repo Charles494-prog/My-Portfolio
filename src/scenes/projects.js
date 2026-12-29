@@ -6,6 +6,7 @@
 
 export const CONFIDENTIAL_NOTE = "This project is confidential, so I can’t share the code or a live link. Thank you for understanding.";
 
+const MASKED = 'Part of the name is hidden to keep the client confidential.';
 const readme = (id) => ({ id: `${id}-readme`, name: 'README.txt', type: 'txt', readme: id });
 const locked = (id, name, type = 'exe') => ({ id, name, type, confidential: true });
 const host = (href) => href.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -15,24 +16,24 @@ function project(p) {
     if (p.href) files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', href: p.href, action: p.action, source: p.source, meta: p.action || `Opens ${host(p.href)}` });
     else if (p.confidential) files.push(locked(`${p.id}-file`, p.file, p.fileType));
     else files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', meta: 'Download link coming soon', nolink: true });
-    return { ...p, children: p.children ? [readme(p.id), ...p.children] : files };
+    return { ...p, desc: p.credit ? `${p.desc} ${p.credit}` : p.desc, children: p.children ? [readme(p.id), ...p.children] : files };
 }
 
 export const PROJECTS = [
     project({ id: 'eskwela', name: 'E-Skwela E-School', file: 'ESkwela.exe', href: 'https://smartschoolinstallation.vercel.app',
         desc: 'Laravel 13 school management system, run hosted or on a school LAN. Enrollment, grades, attendance, billing and a parent portal.' }),
     project({ id: 'repwise', name: 'Repwise', file: 'Repwise.exe', href: 'https://repwisedownload.vercel.app/',
-        desc: 'Offline-first fitness, nutrition and fasting app for Android and iPhone.' }),
+        desc: 'Offline-first fitness and nutrition app with an AI food scanner that counts calories from one photo.' }),
     project({ id: 'bluffshow', name: 'Celebrity Bluff Game Show', file: 'CelebrityBluff.exe', href: 'https://celebritybluffinstallation.vercel.app', noResume: true,
         desc: 'A TV-style game show for a live event: a big stage screen, a host controller, and phones as team buzzers. Runs on Windows and Linux without internet.' }),
-    project({ id: 'thesis', name: 'Traffic Data Analytics & Optimization', file: 'Thesis (in progress)', fileType: 'doc', confidential: true, noResume: true,
-        desc: 'My personal thesis project. Still in progress.',
+    project({ id: 'thesis', name: 'Traffic System Optimization', file: 'Thesis (in progress)', fileType: 'doc', confidential: true, noResume: true,
+        desc: 'AI + Data Analytics and Research, with machine learning in development. My personal thesis, still in progress.',
         context: 'I will share more when it is finished.' }),
     project({ id: 'dental', name: 'Dental Clinic Management System', file: 'DentalClinic.exe', confidential: true,
-        desc: 'Capstone: patient records, scheduling and inventory with restock alerts and 2FA.',
+        desc: 'Capstone: patient records, scheduling and inventory with restock alerts and 2FA. Deployed online through Hostinger.',
         context: 'Built for SmileSpace, who now hold all the rights to it.' }),
     project({ id: 'records', name: 'Records & Reporting Platform', confidential: true, nested: true,
-        desc: 'In-house records and reporting systems for a nonprofit organization I volunteer for: web, desktop, mobile and spreadsheet.',
+        desc: 'In-house records and reporting systems for a nonprofit organization I volunteer for: web, desktop, mobile and spreadsheet. Its chatbot runs on a search algorithm I wrote: it weighs each word, forgives typos and ranks the best answer, in English or Filipino.',
         context: 'Built as a volunteer. The organization owns it.',
         children: [
             locked('records-web', 'Records Web', 'web'),
@@ -51,24 +52,38 @@ export const PROJECTS = [
             locked('venue', 'Venue Attendance Portal', 'web'),
         ] }),
     project({ id: 'loan', name: 'Loan Management System', file: 'LoanManagement.exe', confidential: true,
-        desc: 'Loan records, schedules and payments in one system.',
+        desc: 'Loan records, schedules and payments in one system. Deployed on the company’s own local network.',
         context: 'Proprietary: now owned by an agricultural start-up in Libmanan, Bicol.' }),
     project({ id: 'supply', name: 'Supply Management System', file: 'SupplyManagement.exe', confidential: true,
         desc: 'Stock, suppliers and deliveries for a growing business.',
         context: 'Used by a business based in Quezon City.' }),
     project({ id: 'audit', name: 'Supply / Audit Tracker Mobile App', file: 'SupplyAuditTracker.apk', fileType: 'apk', confidential: true, noResume: true,
         desc: 'A mobile app for tracking supplies and audits.' }),
-    project({ id: 'los', name: 'LOS Monitoring', file: 'LOSMonitoring.apk', fileType: 'apk', confidential: true, noResume: true,
-        desc: 'An offline Android app for monitoring records, made to replace a spreadsheet.' }),
+    project({ id: 'enrollment', name: 'L*S Monitoring', file: 'Monitoring.apk', fileType: 'apk', confidential: true, noResume: true,
+        desc: `A requirement and enrollment management system: an offline Android app that replaced a spreadsheet. ${MASKED}` }),
+    project({ id: 'office', name: 'L*PDMS', file: 'OfficeSystem.exe', confidential: true, noResume: true,
+        desc: `An office automation system that keeps client records and automates legal forms and requirements. ${MASKED}` }),
+    project({ id: 'organization', name: 'LT*VSS', confidential: true, nested: true, noResume: true,
+        desc: `An organizational system for web, desktop and mobile that also automates the organization’s paperwork. ${MASKED}`,
+        children: [
+            locked('organization-web', 'Website', 'web'),
+            locked('organization-exe', 'Desktop app.exe', 'exe'),
+            locked('organization-apk', 'Mobile app.apk', 'apk'),
+        ] }),
     project({ id: 'travel', name: 'Travel Mobile App', file: 'TravelApp.apk', fileType: 'apk', confidential: true,
-        desc: 'A mobile app for planning trips.',
-        context: 'Proprietary to the company I built it for.' }),
+        desc: 'A school thesis project: a mobile app for planning trips.' }),
     project({ id: 'social', name: 'Social Empires & Social Wars Revival', file: 'GitHub repository', fileType: 'repo',
         href: 'https://github.com/Charles494-prog/SocialEmpires-SocialWars-Modded-Fixed-Bugs-and-Optimized',
-        desc: 'Revival of two shut-down social strategy games, modded, with bugs fixed and performance optimized.' }),
+        desc: 'Revival of two shut-down social strategy games, modded, with bugs fixed and performance optimized.',
+        credit: 'Original games by Social Point.' }),
     project({ id: 'dungeon', name: 'Dungeon Blitz Revival', file: 'GitHub repository', fileType: 'repo',
         href: 'https://github.com/Charles494-prog/DungeonBlitz-for-Old-People',
-        desc: 'An abandoned Flash game made playable again, offline and single-player.' }),
+        desc: 'An abandoned Flash game made playable again, offline and single-player.',
+        credit: 'Original game by Blue Mammoth Games.' }),
+    project({ id: 'battlerealms', name: 'Battle Realms Clan Buff Mod', file: 'GitHub repository', fileType: 'repo', noResume: true,
+        href: 'https://github.com/Charles494-prog/battle-realms-modded',
+        desc: 'A mod for a classic strategy game: stronger clans, and built-in limits raised.',
+        credit: 'Original game by Liquid Entertainment.' }),
     project({ id: 'soundboard', name: 'SoundBoard', file: 'GitHub repository', fileType: 'repo',
         href: 'https://github.com/Charles494-prog/SoundBoard',
         desc: 'A free soundboard for Windows and Ubuntu: add an MP3, get a button, play it with a click or a hotkey. No payment, no freemium.' }),

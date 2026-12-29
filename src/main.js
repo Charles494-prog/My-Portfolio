@@ -6,6 +6,7 @@
 import './styles/base.css';
 import './styles/ios.css';
 import './styles/view.css';
+import './shell/chrome.css';
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { SCENES } from './scenes/index.js';
@@ -161,7 +162,7 @@ const intro = document.getElementById('intro');
 const scrubHint = document.getElementById('scrubHint');
 if (isPhone) {
     document.getElementById('scrubLabel').textContent = 'Swipe up, or tap Next';
-    const lead = document.getElementById('introLead'); if (lead) lead.textContent = 'Better experience with headphones.';
+    document.querySelectorAll('.intro-lead').forEach((lead) => { lead.textContent = 'Better experience with headphones.'; });
 }
 const pad = (n) => String(n).padStart(2, '0');
 stepTotal.textContent = pad(mounted.length);
@@ -245,7 +246,7 @@ function showSection(m, from, direction = 1) {
     gsap.killTweensOf(m.section);
     const release = () => { if (!from || from === m) return; from.section.classList.remove('is-turning', 'is-outgoing'); gsap.set(from.section, { clearProps: clearT }); };
     if (from && from !== m) { gsap.killTweensOf(from.section); from.section.classList.add('is-outgoing'); } // stays painted
-    if (instant()) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); afterPaint(release); return; }
+    if (instant() || (!from && direction > 0)) { gsap.set(m.section, { autoAlpha: 1, clearProps: 'transform,filter' }); afterPaint(release); return; }
     const continues = direction > 0 && continuesFrom(m);
     const t = continues ? TRANSITIONS.seamless : direction > 0 ? (TRANSITIONS[m.mod.transition] ?? TRANSITIONS.fade) : TRANSITIONS.fade;
     const rev = direction < 0;

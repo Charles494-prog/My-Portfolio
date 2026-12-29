@@ -1,21 +1,23 @@
 import { PROJECTS, CONFIDENTIAL_NOTE } from '../scenes/projects.js';
 import RESUME_FILE from './resume-file.js';
 
+const whatIDo = 'I’m a Software Engineer, Sound Engineer, Event Technician and IT Personnel for network and computer troubleshooting.';
+
 export const person = {
     name: 'Charles Andrei Galvan',
     first: 'Charles',
     photo: '/img/charles.jpg',
     degree: 'BS Information Technology',
-    headline: 'BS Information Technology graduate. Software, networks and live broadcast.',
-    whatIDo: "I’m a new BS Information Technology graduate who builds software, runs networks and keeps live broadcasts on air.",
-    location: 'Metro Manila, Philippines',
-    status: 'Open to entry-level roles',
+    headline: 'Software Engineer, Sound Engineer, Event Technician and IT Personnel.',
+    whatIDo,
+    location: 'Based in Metro Manila, Philippines',
+    status: 'Open to entry to mid-level roles, onsite or remote',
     bio: 'I don’t believe machines will replace people. I believe they are the most reliable tools we have ever had. So I give them the repetitive work, the counting and checking and copying, and give people their time back for the work that really matters.',
 };
 
 export const belief = {
-    machines: { title: 'Machines are great at', items: ['Repeating the same task perfectly', 'Counting thousands of records', 'Checking every rule, every time', 'Never getting tired'] },
-    people: { title: 'People are great at', items: ["Judgment when rules don’t fit", 'Caring for the people we serve', 'Creativity and new ideas', 'Leading and teaching others'] },
+    machines: { title: 'Machine', quote: 'I’ve used AI a lot as a Software Engineer. It’s really an amazing tool. But because I’ve used it so much, I’ve also seen its limits a thousand times.' },
+    people: { title: 'Human', quote: 'AI is just all of humanity’s advancement in your hands. But to further advance and innovate, you need a human.' },
 };
 
 export const hire = {
@@ -89,24 +91,33 @@ const AS_OF = 2026;
 export const experience = (g) => { const n = Math.max(1, AS_OF - g.since); return `${n} year${n > 1 ? 's' : ''}`; };
 
 export const skills = [
-    { id: 'software', name: 'Software', since: 2023, where: 'Volunteer software developer', mini: 'code', items: ['PHP', 'JavaScript', 'TypeScript', 'Python', 'Rust', 'Java', 'SQL', 'Laravel', 'React', 'Node.js', 'Tauri', 'Tailwind CSS', 'WordPress', 'Shopify', 'UI/UX design', 'Batch', 'PowerShell'] },
+    { id: 'software', name: 'Software', since: 2023, where: 'Volunteer software developer', mini: 'code', items: ['PHP', 'JavaScript', 'TypeScript', 'Python', 'Rust', 'Java', 'SQL', 'Laravel', 'React', 'Node.js', 'Tauri', 'Tailwind CSS', 'WordPress', 'Shopify', 'UI/UX design', 'Batch', 'PowerShell', 'System design', 'Scaling', 'Rate limiting', 'Load balancing', 'Database sharding', 'Idempotency keys', 'Webhooks (payments)', 'WebSockets (live)', 'Authentication', 'OAuth'] },
+    { id: 'ai', name: 'AI & machine learning', since: 2026, where: 'Fluent in AI: chatbots, search and AI features inside my apps', mini: 'ai', items: ['AI chatbots (NLP)', 'Search algorithms', 'Machine learning', 'Data analytics', 'Statistics', 'Ollama (open-source models)', 'Gemini API', 'AI photo recognition', 'AI features in apps'] },
     { id: 'mobile', name: 'Mobile, testing & DevOps', since: 2026, where: 'Repwise and Stride', mini: 'pipe', items: ['Capacitor 8', 'Android (Gradle, signed APK)', 'iOS builds', 'Offline-first apps', 'Local notifications', 'Leaflet / OpenStreetMap', 'GPS tracking', 'GitHub Actions CI/CD', 'Vercel', 'Node.js test runner', 'Chrome DevTools Protocol', 'End-to-end UI testing', 'CSS theming (custom properties)', 'WCAG AA accessibility'] },
-    { id: 'data', name: 'Data', since: 2023, where: 'Records and reports for a nonprofit', mini: 'data', items: ['MySQL / MariaDB', 'SQLite', 'Database design', 'Excel VBA', 'Power BI', 'Dashboards (Chart.js)', 'Data visualization'] },
-    { id: 'net', name: 'Networking', since: 2020, where: 'Volunteer technical team', mini: 'net', items: ['LAN design', 'Routers & switches', 'Firewalls', 'SSH', 'Cybersecurity', 'Cloud computing'] },
-    { id: 'linux', name: 'Linux & virtual machines', since: 2020, where: 'Volunteer technical team', mini: 'ssh', items: ['Ubuntu', 'Kali Linux', 'Arch Linux', 'Linux admin', 'Virtual machines', 'Cloud labs', 'SSH'] },
+    { id: 'data', name: 'Data', since: 2023, where: 'Records and reports for a nonprofit', mini: 'data', items: ['MySQL / MariaDB', 'SQLite', 'Database design', 'Excel VBA', 'Power BI', 'Dashboards (Chart.js)', 'Data visualization', 'Data cleaning', 'Big data', 'Database cleaning', 'Database optimization', 'SQL query optimization', 'Indexing'] },
+    { id: 'net', name: 'Networking', since: 2020, where: 'Volunteer technical team', mini: 'net', items: ['LAN design', 'Routers & switches', 'Firewalls', 'SSH', 'Cloud computing', 'IP addressing', 'Subnetting', 'DHCP', 'Static IP internet', 'VLANs', 'VPNs', 'Network design', 'Fortinet', 'PoE cameras', 'IoT setups'] },
+    { id: 'security', name: 'Cybersecurity', since: 2025, where: 'CISDP certified. Basic knowledge of OWASP, Burp Suite, Wireshark and network protection', mini: 'shield', items: ['Kali Linux', 'Penetration testing', 'Endpoint testing', 'Port scanning', 'OWASP', 'Burp Suite', 'Wireshark', 'Firewalls', 'Fortinet', 'VPNs', 'Cloudflare'] },
+    { id: 'linux', name: 'Linux & virtual machines', since: 2020, where: 'Volunteer technical team', mini: 'ssh', items: ['Ubuntu', 'Kali Linux', 'Arch Linux', 'Linux admin', 'Virtual machines', 'Cloud labs', 'SSH', 'AWS VPS', 'Home server lab (old laptop)'] },
     { id: 'windows', name: 'Windows troubleshooting', since: 2020, where: 'Volunteer technical team', mini: 'bsod', items: ['WhoCrashed (BSOD analysis)', 'DDU (driver cleanup)', 'System Restore', 'Driver troubleshooting', 'Windows admin', 'RustDesk (remote desktop)'] },
-    { id: 'av', name: 'AV & video', since: 2019, where: 'Freelance video editing, live broadcasts', mini: 'live', items: ['OBS Studio', 'Live streaming', 'NDI / RTMP', 'Sound systems', 'Premiere Pro'] },
+    { id: 'av', name: 'AV & video', since: 2019, where: 'Freelance video editing, live broadcasts', mini: 'live', items: ['OBS Studio', 'Live streaming', 'NDI / RTMP', 'LED walls', 'Multi-computer sources', 'Multi-output', 'HDMI splitters', 'Video switchers', 'Sound mixers', 'Sound engineering', 'Sound systems', 'Premiere Pro'] },
 ];
 
 export const education = [{ title: 'BS Information Technology', detail: 'FEU Roosevelt Marikina, 2022 to 2026', school: 'FEU Roosevelt Marikina', from: 2022, to: 2026 }];
 export const certifications = [
     { title: 'CCNA', detail: 'Cisco: SRWE and ENSA' },
-    { title: 'CISDSP', detail: 'Certified Information Data Security Practitioner' },
+    { title: 'CISDP', detail: 'Certified Information Security and Data Privacy Practitioner' },
+];
+export const badges = [
+    { id: 'ensa', title: 'CCNA: Enterprise Networking, Security, and Automation', detail: 'Cisco, Nov 2025', url: 'https://www.credly.com/badges/22f576e7-ece3-4281-8ef0-257f10e534cd' },
+    { id: 'cisdp', title: 'Certified Information Security and Data Privacy Practitioner (CISDP)', detail: 'East West International Educational Specialists, May 2025', url: 'https://www.credly.com/badges/aacc237b-5697-4b96-9d9c-e341c9166ae2' },
+    { id: 'srwe', title: 'CCNA: Switching, Routing, and Wireless Essentials', detail: 'Cisco, Feb 2025', url: 'https://www.credly.com/badges/2777d541-7a88-4fe7-9bbb-26d18a3cc14f' },
 ];
 export const awards = [
-    { title: 'Best in Cinematography', detail: '“Para Pasada” documentary' },
     { title: 'TEDx-style event', detail: 'Lead Organizer, 400 attendees' },
-    { title: 'Cisco NetRiders', detail: 'International competitor' },
+    { title: 'Cisco NetRiders', detail: 'International competition with Southeast Asian students' },
+    { title: 'Dean’s Lister', detail: 'College, multiple times' },
+    { title: 'High Honors', detail: 'High school' },
+    { title: 'Top 5 graduate', detail: 'Elementary, with consistent awards' },
 ];
 
 export const contact = {
@@ -142,7 +153,7 @@ export const beats = {
     's05-reports': 'Receipt 1 of 2',
     's06-tests': 'Receipt 2 of 2',
     's07-journey': '2020 to now',
-    's08-credits': 'Where I have worked',
+    's08-credits': 'Experience',
     's09-sdlc': 'My SDLC',
     's10-built': 'Projects',
     's11-toolkit': 'Toolkit',
@@ -171,5 +182,5 @@ export const skillStats = {
     tools: skills.reduce((n, g) => n + g.items.length, 0),
 };
 
-export const DATA = { person, belief, hire, reports, tests, journey, work, sdlc, skills, education, certifications, awards, contact, chapters, beats, projects, projectStats, skillStats, confidentialNote };
+export const DATA = { person, belief, hire, reports, tests, journey, work, sdlc, skills, education, certifications, badges, awards, contact, chapters, beats, projects, projectStats, skillStats, confidentialNote };
 export default DATA;

@@ -84,15 +84,10 @@
     <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
         <div class="intro-inner">
             <p class="hello-name">{{person.name}}</p>
-            <h1 class="intro-title" id="intro-title">This portfolio tells a story.</h1>
-            <svg class="intro-phones" viewBox="0 0 120 80" aria-hidden="true">
-                <path class="ip-wave ip-wave--l2" d="M14 26q-8 14 0 28"/><path class="ip-wave ip-wave--l1" d="M22 31q-5 9 0 18"/>
-                <path class="ip-wave ip-wave--r1" d="M98 31q5 9 0 18"/><path class="ip-wave ip-wave--r2" d="M106 26q8 14 0 28"/>
-                <g class="ip-set"><path class="ip-band" d="M36 50V40a24 24 0 0 1 48 0v10"/>
-                <rect class="ip-cup" x="30" y="44" width="12" height="20" rx="5"/><rect class="ip-cup" x="78" y="44" width="12" height="20" rx="5"/></g>
-            </svg>
-            <p class="intro-lead" id="introLead">Better experience with headphones and a mouse.</p>
-            <button type="button" class="intro-lofi" id="introLofi">Short on time? See it all at a glance in <b>Lo-Fi</b></button>
+            <h1 class="intro-title" id="intro-title"><span>This portfolio</span> <em>tells a story.</em></h1>
+            <svg class="intro-string" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C145.7 -3.3 254.3 -3.3 400.0 50C545.7 103.3 654.3 103.3 800.0 50C945.7 -3.3 1054.3 -3.3 1200.0 50"/><path d="M0 50C87.4 10.0 152.6 10.0 240.0 50C327.4 90.0 392.6 90.0 480.0 50C567.4 10.0 632.6 10.0 720.0 50C807.4 90.0 872.6 90.0 960.0 50C1047.4 10.0 1112.6 10.0 1200.0 50"/><path d="M0 50C54.6 23.3 95.4 23.3 150.0 50C204.6 76.7 245.4 76.7 300.0 50C354.6 23.3 395.4 23.3 450.0 50C504.6 76.7 545.4 76.7 600.0 50C654.6 23.3 695.4 23.3 750.0 50C804.6 76.7 845.4 76.7 900.0 50C954.6 23.3 995.4 23.3 1050.0 50C1104.6 76.7 1145.4 76.7 1200.0 50"/></svg>
+            <div class="intro-foot"><p class="intro-lead" id="introLead">Better experience with headphones and a mouse.</p>
+            <button type="button" class="intro-lofi" id="introLofi">Short on time? See it all at a glance in <b>Lo-Fi</b></button></div>
         </div>
     </section>
 
@@ -108,10 +103,10 @@
         </div>
         <div class="rail-line" aria-hidden="true"><span class="rail-line__fill" id="railFill"></span><span class="rail-line__ticks" id="railTicks"></span></div>
         <button type="button" class="step-back" id="prevScene" aria-label="Back" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <svg viewBox="0 0 40 20" aria-hidden="true"><path d="M1 10H39M8 3L1 10l7 7"/></svg>
         </button>
         <button type="button" class="step-next" id="nextScene" aria-label="Next">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <svg viewBox="0 0 76 20" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path class="arrow-line" d="M1 10H75"/><path d="M68 3l7 7-7 7"/></svg>
         </button>
     </div>
     <p class="scrub-hint" id="scrubHint" aria-hidden="true"><span class="intro-mouse"><span class="intro-wheel"></span></span><span class="swipe-up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span id="scrubLabel">Scroll, or press Next</span></p>

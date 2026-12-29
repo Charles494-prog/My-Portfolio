@@ -159,9 +159,10 @@ export default {
             tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, maxAniso);
             return tex;
         }
-        const filmBase = () => (theme.dark ? theme.css.surface2 : theme.css.ink);
+        const filmBase = () => (theme.dark ? '#2b2c2f' : '#0d0e10');
+        const PRINT = { paper: '#e9eaec', fresh: '#ffffff', ink: '#0b0c0e', soft: '#46484d' };
         function drawFrame(tex, s, wiser) {
-            const c = tex.image, g = c.getContext('2d'), css = theme.css;
+            const c = tex.image, g = c.getContext('2d'), css = theme.css, ink = PRINT.ink;
             const W = CW, Hc = CH, band = Hc * .115;
             g.clearRect(0, 0, W, Hc);
             g.fillStyle = filmBase(); g.fillRect(0, 0, W, Hc);
@@ -173,34 +174,26 @@ export default {
             }
             // the frame window (the "picture")
             const fx = W * .035, fy = band * 1.15, fw = W - fx * 2, fh = Hc - fy * 2;
-            g.fillStyle = css.surfaceSolid; g.beginPath(); g.roundRect(fx, fy, fw, fh, W * .012); g.fill();
-            if (wiser) {
-                g.save(); g.globalAlpha = theme.dark ? .22 : .12; g.fillStyle = css.machine;
-                g.beginPath(); g.roundRect(fx, fy, fw, fh, W * .012); g.fill(); g.restore();
-                g.strokeStyle = css.machine; g.lineWidth = W * .006;
-                g.beginPath(); g.roundRect(fx + g.lineWidth / 2, fy + g.lineWidth / 2, fw - g.lineWidth, fh - g.lineWidth, W * .012); g.stroke();
-            }
+            g.fillStyle = wiser ? PRINT.fresh : PRINT.paper; g.beginPath(); g.roundRect(fx, fy, fw, fh, W * .006); g.fill();
             const px = fx + W * .055, maxW = fw - W * .11;
             let y = fy + fh * .1;
             g.textBaseline = 'top';
-            g.fillStyle = css.machine;
-            g.font = `300 ${Math.round(Hc * .17)}px Fraunces, Georgia, serif`;
-            g.fillText(s.num, px, y);
-            const kick = (wiser ? `${s.kicker} · cycle 2` : s.kicker).toUpperCase();
-            g.font = `600 ${Math.round(Hc * .042)}px Inter, system-ui, sans-serif`;
+            g.fillStyle = ink;
+            g.font = `300 ${Math.round(Hc * .25)}px Fraunces, Georgia, serif`;
+            g.fillText(s.num, px - Hc * .012, y - Hc * .05);
+            g.fillStyle = PRINT.soft;
+            g.font = `italic 400 ${Math.round(Hc * .056)}px Fraunces, Georgia, serif`;
             g.textAlign = 'right';
-            if ('letterSpacing' in g) g.letterSpacing = `${Math.round(Hc * .006)}px`;
-            g.fillText(kick, fx + fw - W * .055, y + Hc * .02);
-            if ('letterSpacing' in g) g.letterSpacing = '0px';
+            g.fillText(s.kicker.replace(/^Step \d+ · /i, '') + (wiser ? ', again' : ''), fx + fw - W * .055, y + Hc * .02);
             g.textAlign = 'left';
-            y += Hc * .22;
-            g.fillStyle = css.ink;
-            const hs = Math.round(Hc * .085);
-            g.font = `500 ${hs}px Fraunces, Georgia, serif`;
+            y += Hc * .235;
+            g.fillStyle = ink;
+            const hs = Math.round(Hc * .084);
+            g.font = `400 ${hs}px Fraunces, Georgia, serif`;
             for (const ln of wrap(g, s.heading, maxW).slice(0, 2)) { g.fillText(ln, px, y); y += hs * 1.15; }
             y += Hc * .025;
             const os = Math.round(Hc * .05);
-            g.fillStyle = css.ink2;
+            g.fillStyle = PRINT.soft;
             g.font = `400 ${os}px Inter, system-ui, sans-serif`;
             const out = wiser ? 'Fed by 06: what the launch taught me becomes the next requirements.' : s.outcome;
             for (const ln of wrap(g, out, maxW).slice(0, 3)) { g.fillText(ln, px, y); y += os * 1.45; }
@@ -213,14 +206,14 @@ export default {
         pivot.add(tape); scene.add(pivot);
         const frames = [];
         const disposables = [];
-        const backMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true });
+        const backMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true, fog: false });
         disposables.push(backMat);
         for (let i = 0; i < N; i++) {
             const geo = new THREE.PlaneGeometry(SEG, H, COLS, ROWS);
             const base = geo.attributes.position.array.slice();
             geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
             const tex = makeTex();
-            const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, vertexColors: true });
+            const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, vertexColors: true, fog: false });
             const front = new THREE.Mesh(geo, mat);
             const back = new THREE.Mesh(geo, backMat);
             front.frustumCulled = back.frustumCulled = false;
@@ -230,7 +223,7 @@ export default {
         }
         // Frame 01, reinforced by 06: an overlay that fades in when the loop closes.
         const wiseTex = makeTex();
-        const wiseMat = new THREE.MeshBasicMaterial({ map: wiseTex, transparent: true, opacity: 0, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        const wiseMat = new THREE.MeshBasicMaterial({ map: wiseTex, transparent: true, opacity: 0, depthWrite: false, vertexColors: true, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
         const wise = new THREE.Mesh(frames[0].geo, wiseMat); wise.frustumCulled = false; wise.renderOrder = 2;
         tape.add(wise);
         disposables.push(wiseTex, wiseMat);
@@ -244,7 +237,7 @@ export default {
         function drawGlow() {
             const g = glowC.getContext('2d'); g.clearRect(0, 0, 128, 128);
             const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-            grd.addColorStop(0, theme.css.machine); grd.addColorStop(.25, theme.css.machine); grd.addColorStop(1, 'rgba(0,0,0,0)');
+            grd.addColorStop(0, theme.css.ink); grd.addColorStop(.12, theme.css.ink); grd.addColorStop(1, 'rgba(0,0,0,0)');
             g.fillStyle = grd; g.fillRect(0, 0, 128, 128); glowTex.needsUpdate = true;
         }
         function paint() {
@@ -258,22 +251,71 @@ export default {
         const offTheme = onTheme(paint);
 
         // ---------- per-frame deformation ----------
-        const S = { loop: 0, spin: 0, tint: 0, pu: -L / 2, pa: 0, enter: 0, away: 0 };
+        const S = { loop: 0, spin: 0, tint: 0, pu: -L / 2, pa: 0, enter: 0, peel: 0, run: 0 };
+        const FAR = 230, NS = 180, REST = frontOf(0) - 2 * Math.PI, U0 = uOf(0), DU = L / NS;
+        const line = Array.from({ length: NS + 1 }, () => ({ x: 0, y: 0, z: 0, h: 0 }));
+        const ease = THREE.MathUtils.smoothstep;
+        const bend = () => (aspect() > 1.2 ? 1.2 : 1.4);
+        const heading = (s) => bend() * ease(s, 2, 30) + .8 * ease(s, 16, 60) * Math.sin(s * .078);
+        const climb = (s) => .17 * ease(s, 8, 60) + .2 * ease(s, 20, 70) * Math.sin(s * .055);
+        const path = [];
+        const layPath = () => {
+            let x = 0, y = 0, z = 0; path.length = 0;
+            for (let s = 0; s <= FAR + L + 2; s++) {
+                path.push([x, y, z]);
+                const h = heading(s + .5), c = climb(s + .5);
+                x += Math.cos(h) * Math.cos(c); y += Math.sin(c); z -= Math.sin(h) * Math.cos(c);
+            }
+        };
+        const layLine = () => {
+            const m = S.peel, at = Math.min(path.length - 2, Math.floor(S.run)), fr = S.run - at;
+            const mid = (U0 + L / 2) / DU, i0 = Math.round(mid);
+            const start = path[at].map((v, k) => (v + (path[at + 1][k] - v) * fr) * m);
+            const dir = (i) => {
+                const d = (i - mid) * DU;
+                const h = d * RING * (1 - m) + heading(S.run + d) * m, c = climb(S.run + d) * m;
+                return [Math.cos(h) * Math.cos(c), Math.sin(c), -Math.sin(h) * Math.cos(c), h];
+            };
+            const put = (i, x, y, z) => { const o = line[i]; o.x = x; o.y = y; o.z = z; o.h = dir(i)[3]; };
+            put(i0, ...start);
+            for (let i = i0; i < NS; i++) { const d = dir(i + .5), a = line[i]; put(i + 1, a.x + d[0] * DU, a.y + d[1] * DU, a.z + d[2] * DU); }
+            for (let i = i0; i > 0; i--) { const d = dir(i - .5), a = line[i]; put(i - 1, a.x - d[0] * DU, a.y - d[1] * DU, a.z - d[2] * DU); }
+        };
+        const clothPoint = (u, v, t, o) => {
+            const f = Math.min(NS - .001, Math.max(0, (u + L / 2) / DU)), i = Math.floor(f), k = f - i, a = line[i], b = line[i + 1];
+            const h = a.h + (b.h - a.h) * k, s = S.run + u - U0, w = S.peel * (.12 + 1.5 * ease(s, 4, 70));
+            const nx = Math.sin(h), nz = Math.cos(h);
+            const tw = .03 * Math.sin(u * RING * 3 - t * .5) + w * .34 * Math.sin(u * .24 - t * 1.7);
+            const off = .05 * Math.sin(u * RING * 2 + t * .8) + w * .8 * Math.sin(u * .42 - t * 2.6) + v * Math.sin(tw);
+            o.x = a.x + (b.x - a.x) * k + nx * off;
+            o.y = a.y + (b.y - a.y) * k + v * Math.cos(tw) + .12 * Math.sin(t * .5 + u * RING) + w * .5 * Math.sin(u * .3 - t * 2.1 + 1);
+            o.z = a.z + (b.z - a.z) * k + nz * off;
+        };
+        let clear = false;
+        const fade = () => {
+            const o = 1 - ease(S.run / FAR, .78, 1);
+            if (clear !== o < 1) { clear = o < 1; [backMat, ...frames.map((f) => f.mat)].forEach((m) => { m.transparent = clear; m.needsUpdate = true; }); }
+            backMat.opacity = o; frames.forEach((f) => { f.mat.opacity = o; });
+            return o;
+        };
         const p = new THREE.Vector3(), q = new THREE.Vector3(), nrm = new THREE.Vector3();
         const view = new THREE.Vector3(), turn = new THREE.Quaternion();
         function deform(t) {
             const e = S.enter;
             tape.position.set((1 - e) * 16, (1 - e) * -2.5, R - (1 - e) * 12);
             tape.rotation.set(0, (1 - e) * -.6, (1 - e) * .12);
-            const f = S.away;
-            pivot.position.set(f * 26, f * 15 + Math.sin(f * Math.PI) * 1.5, f * 9 - R);
-            pivot.rotation.set(f * -.5, S.spin, f * .7);
-            pivot.visible = f < 1;
+            const loose = S.peel > 0;
+            pivot.position.set(0, 0, loose ? 0 : -R);
+            pivot.rotation.set(0, loose ? 0 : S.spin, 0);
+            if (loose) { tape.position.set(0, 0, 0); layLine(); }
+            const seen = fade();
+            pivot.visible = S.run < FAR;
             camera.getWorldDirection(view).applyQuaternion(tape.getWorldQuaternion(turn).invert());
             for (const f of frames) {
                 const pos = f.geo.attributes.position, arr = pos.array, b = f.base;
                 for (let j = 0; j < arr.length; j += 3) {
-                    tapePoint(f.u0 + b[j] + SEG / 2, b[j + 1], t, S.loop, p);
+                    if (loose) clothPoint(f.u0 + b[j] + SEG / 2, b[j + 1], t, p);
+                    else tapePoint(f.u0 + b[j] + SEG / 2, b[j + 1], t, S.loop, p);
                     arr[j] = p.x; arr[j + 1] = p.y; arr[j + 2] = p.z;
                 }
                 pos.needsUpdate = true;
@@ -286,7 +328,7 @@ export default {
                 }
                 f.geo.attributes.color.needsUpdate = true;
             }
-            wiseMat.opacity = S.tint;
+            wiseMat.opacity = S.tint * seen;
             glowMat.opacity = S.pa;
             if (S.pa > .001) {
                 tapePoint(S.pu, H / 2 + .02, t, S.loop, q);
@@ -321,9 +363,26 @@ export default {
         function wideShot() {
             const a = aspect();
             const el = .16;
-            const d = Math.max((2 * R + .6) / ((ctx.device === 'mobile' ? 1.18 : a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / ((window.innerHeight < 720 && a > 1.2 ? .42 : .6) * 2 * TAN)) + R;
-            return { position: [0, d * Math.sin(el), -R + d * Math.cos(el)], target: [0, -.45, -R], fov: FOV };
+            const d = Math.max((2 * R + .6) / ((ctx.device === 'mobile' ? 1.18 : a < .8 ? .94 : .85) * 2 * TAN * a), (H + 2 * R * Math.sin(el)) / ((window.innerHeight < 720 && a > 1.2 ? .5 : .6) * 2 * TAN)) + R;
+            return { position: [0, d * Math.sin(el), -R + d * Math.cos(el)], target: [0, -.8, -R], fov: FOV };
         }
+
+        const farewell = () => {
+            const w = wideShot(), z = w.position[2];
+            return aspect() > 1.2 ? { position: [-1, -.8, z * .8], target: [4.5, 1, -8], fov: FOV } : { position: [-.5, -.6, z * .86], target: [1.6, .8, -8], fov: FOV };
+        };
+        const onPath = (d) => path[Math.min(path.length - 1, Math.max(0, Math.round(d)))];
+        const chase = () => {
+            const from = farewell();
+            return Array.from({ length: 24 }, (_, i) => {
+                const k = (i + 1) / 24, run = FAR * k * k, near = onPath(run * .62), aim = onPath(run + 9), hold = ease(k, .08, .5);
+                return {
+                    position: from.position.map((v, a) => v + near[a] * .9),
+                    target: from.target.map((v, a) => v + (aim[a] - [0, 1.5, 0][a] - v) * hold), fov: FOV,
+                };
+            });
+        };
+        layPath();
 
         // ---------- the timeline ----------
         const tl = gsap.timeline();
@@ -356,12 +415,14 @@ export default {
         for (let i = 0; i < N; i++) {
             tl.to(S, { spin: frontOf(i), duration: i ? .5 : .4, ease: 'power2.inOut' }, i ? '>.16' : 'again');
         }
-        tl.to(S, { spin: frontOf(0) - 2 * Math.PI, duration: .7, ease: 'power2.inOut' }, '>.16')
+        tl.to(S, { spin: REST, duration: .7, ease: 'power2.inOut' }, '>.16')
             .to({}, { duration: .25 })
             .addLabel('rest')
-            .to(S, { spin: frontOf(0) - 4.4 * Math.PI, duration: 1.7, ease: 'power1.in' }, 'rest')
-            .to(S, { away: 1, duration: 1.45, ease: 'power2.in' }, 'rest+=.25')
-            .to(S, { loop: .3, duration: 1.2, ease: 'power2.in' }, 'rest+=.45')
+            .fromTo(S, { peel: 0 }, { peel: 1, duration: 2.1, ease: 'power2.inOut', immediateRender: false }, 'rest+=.1')
+            .add(director.to(farewell(), { duration: 1.3, ease: 'sine.inOut' }), 'rest+=.1')
+            .add(director.path(chase(), { duration: 4.6, ease: 'none' }), 'rest+=1.4')
+            .fromTo(S, { run: 0 }, { run: FAR, duration: 4.6, ease: 'power1.in', immediateRender: false }, 'rest+=1.4')
+            .add(director.to(wideShot(), { duration: .01, ease: 'none' }), 'rest+=6.02')
             .to([root.querySelector('.s09-sdlc__steps'), note], { autoAlpha: 0, y: 24, duration: DUR.base, ease: 'power2.in' }, 'rest+=.1')
             .to(head, { autoAlpha: 0, x: -50, duration: DUR.base, ease: 'power2.in' }, 'rest+=.55');
 

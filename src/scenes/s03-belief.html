@@ -20,18 +20,14 @@
             <img class="s03-belief__photo" src="/scenes/s03/machine.jpg" alt="A gaming PC lit with RGB lights" width="860" height="860" loading="lazy" decoding="async">
             <div class="s03-belief__card">
                 <h3 class="s03-belief__h">{{belief.machines.title}}</h3>
-                <ul class="s03-belief__list">
-                    {{render:beliefList:machines}}
-                </ul>
+                <blockquote class="s03-belief__quote">“{{belief.machines.quote}}”</blockquote>
             </div>
         </div>
         <div class="s03-belief__story s03-belief__story--human">
             <img class="s03-belief__photo" src="/scenes/s03/human.jpg" alt="A bodybuilder flexing, in black and white" width="640" height="426" loading="lazy" decoding="async">
             <div class="s03-belief__card">
                 <h3 class="s03-belief__h">{{belief.people.title}}</h3>
-                <ul class="s03-belief__list">
-                    {{render:beliefList:people}}
-                </ul>
+                <blockquote class="s03-belief__quote">“{{belief.people.quote}}”</blockquote>
             </div>
         </div>
     </section>

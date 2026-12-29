@@ -37,7 +37,6 @@ export default {
         $('.s01-time__t').textContent = `Today ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 
         // Item 24: the icon is clicked by the narrated cursor only; the visitor cannot click it.
-        // Round 5 item 40: Part 1 begins on the intro screen's end UI (a static replica), then it tilts away.
         const rep = $('.s01-introrep');
         const introInner = document.querySelector('#intro .intro-inner');
         if (introInner && !rep.firstChild) {
@@ -85,12 +84,23 @@ export default {
             { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: DUR.slow, ease: SPRING_SOFT });
 
         const tl = gsap.timeline();
-        // 0. Intro hand-over: the intro text tilts back into depth while the app icon rises from the same spot.
         const IO = MOVE;
         if (repInner) {
-            tl.add(ff(repInner, { rotationX: 0, z: 0, scale: 1, autoAlpha: 1 },
-                { rotationX: 62, z: -420, scale: .7, autoAlpha: 0, duration: DUR.cameraLong, ease: IO }), .35)
-                .add(ff(rep, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }), '>');
+            const lines = repInner.querySelectorAll('.intro-title > *'), string = repInner.querySelector('.intro-string');
+            const quiet = repInner.querySelectorAll('.hello-name, .intro-foot'), OUT = 'power3.inOut';
+            tl.call(() => {
+                const live = document.querySelectorAll('#intro .intro-string path');
+                string.querySelectorAll('path').forEach((path, i) => {
+                    const t = live[i] && getComputedStyle(live[i]).transform;
+                    path.style.setProperty('--at', t && t !== 'none' ? new DOMMatrix(t).d.toFixed(4) : 0);
+                });
+            }, null, 0)
+                .add(ff(quiet, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -14, duration: .5, ease: 'power2.in', stagger: .06 }), .02)
+                .add(ff(lines, { yPercent: 0, clipPath: 'inset(-15% -8% -35% -8%)' },
+                    { yPercent: -155, clipPath: 'inset(140% -8% -35% -8%)', duration: .95, ease: OUT, stagger: .11 }), .04)
+                .add(ff(string, { '--ring': 1 }, { '--ring': 0, duration: .55, ease: 'power2.out' }), .02)
+                .add(ff(string, { scaleX: 1, transformOrigin: '100% 50%' }, { scaleX: 0, duration: .95, ease: OUT }), .16)
+                .add(ff(rep, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }), 1.14);
         }
         tl.add(ff(app, { autoAlpha: 0, y: -innerHeight * .42, scale: .92 },
             { autoAlpha: 1, y: 0, scale: 1, duration: DUR.camera, ease: SPRING_SOFT }), repInner ? .95 : 0)

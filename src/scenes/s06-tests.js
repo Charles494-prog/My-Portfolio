@@ -9,6 +9,7 @@ import './s06-tests.css';
 import { createReplica } from './s06-tests.replica.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
 import { statusBar } from '../shell/ios.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // Item 95 (mobile only): the code background is a mobile code editor app; the wizard is an iOS progress sheet.
 const IDE_TOP = `<div class="s06-app__status">${statusBar('9:41')}</div>
@@ -31,7 +32,14 @@ export function wallPlace(ctx) {
         s: phone ? Math.min(.36, (visW * .78) / (COLS * STEP)) : (ctx.isMobile ? .5 : .78),
     };
 }
-export const WALL = { COLS, ROWS, N, STEP };
+export const WALL = { COLS, ROWS, N, STEP, YAW: -.3 };
+export const tileGeometry = () => new RoundedBoxGeometry(STEP * .84, STEP * .84, .16, 2, .045);
+export const tileTone = (colors, i, out) => {
+    const c = (i % COLS) / (COLS - 1), r = Math.floor(i / COLS) / (ROWS - 1);
+    const t = .65 * c + .35 * (1 - r);
+    const night = colors.bg.r + colors.bg.g + colors.bg.b < .5;
+    return out.setHSL(.618 - .012 * t, .78, (night ? .36 : .27) + .36 * t);
+};
 
 export default {
     id: 's06-tests',
@@ -56,8 +64,8 @@ export default {
         wall.scale.setScalar(wallS);
         scene.add(wall);
 
-        const tileGeo = new THREE.BoxGeometry(STEP * .82, STEP * .82, .12);
-        const tileMat = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0 });
+        const tileGeo = tileGeometry();
+        const tileMat = new THREE.MeshStandardMaterial({ roughness: .38, metalness: .05 });
         const tiles = new THREE.InstancedMesh(tileGeo, tileMat, N);
         const w = (COLS - 1) * STEP;
         const h = (ROWS - 1) * STEP;
@@ -81,12 +89,11 @@ export default {
         wall.add(tiles);
 
         // Colours: a pure function of sweep progress, so scrubbing back is exact.
-        const cols = { bad: new THREE.Color(), good: new THREE.Color(), flash: new THREE.Color() };
+        const cols = { bad: new THREE.Color(), good: Array.from({ length: N }, () => new THREE.Color()) };
         const tmp = new THREE.Color();
         const setColors = (t) => {
             cols.bad.copy(t.colors.bad);
-            cols.good.copy(t.colors.good);
-            cols.flash.copy(t.colors.good).lerp(new THREE.Color(1, 1, 1), .45);
+            cols.good.forEach((c, i) => tileTone(t.colors, i, c));
         };
         setColors(theme);
 
@@ -94,17 +101,25 @@ export default {
         const meterFill = $('.s06-meter__fill');
         const sweep = { p: 0 };
         let lastPassing = -1;
-        const FLASH = .03;
+        const FLASH = .09;
+        const turn = new THREE.Matrix4();
+        const pose = (i, u) => {
+            const c = i % COLS, r = Math.floor(i / COLS);
+            m4.makeTranslation(c * STEP - w / 2, h / 2 - r * STEP, Math.sin(Math.PI * u) * .9);
+            tiles.setMatrixAt(i, u > 0 && u < 1 ? m4.multiply(turn.makeRotationY(Math.PI * u)) : m4);
+        };
         const paint = () => {
             const p = sweep.p;
             let passing = 0;
             for (let i = 0; i < N; i++) {
-                if (p < fixAt[i]) { tiles.setColorAt(i, cols.bad); continue; }
+                if (p < fixAt[i]) { tiles.setColorAt(i, cols.bad); pose(i, 0); continue; }
                 passing++;
-                const since = p - fixAt[i];
-                tiles.setColorAt(i, since < FLASH ? tmp.copy(cols.flash).lerp(cols.good, since / FLASH) : cols.good);
+                const u = p >= 1 ? 1 : Math.min(1, (p - fixAt[i]) / FLASH);
+                pose(i, u);
+                tiles.setColorAt(i, u < 1 ? tmp.copy(cols.bad).lerp(cols.good[i], THREE.MathUtils.smoothstep(u, .3, .7)) : cols.good[i]);
             }
             tiles.instanceColor.needsUpdate = true;
+            tiles.instanceMatrix.needsUpdate = true;
             if (passing !== lastPassing) {
                 lastPassing = passing;
                 countEl.textContent = String(passing);
@@ -116,7 +131,7 @@ export default {
 
         // gentle idle drift of the wall (not a story beat)
         const offFrame = ctx.onFrame((dt, t) => {
-            wall.rotation.y = Math.sin(t * .25) * .06 - (isMobile ? 0 : .12);
+            wall.rotation.y = Math.sin(t * .25) * .05 + (isMobile ? 0 : WALL.YAW);
             wall.rotation.x = Math.sin(t * .2) * .03;
         });
 

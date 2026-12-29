@@ -12,7 +12,7 @@ const MS = journey.milestones;
 import './s07-journey.css';
 import { SPRING, SPRING_POP, MOVE, EXIT, DUR } from '../shell/motion.js';
 import { createReplica } from './s06-tests.replica.js';
-import { wallPlace, WALL } from './s06-tests.js';
+import { wallPlace, WALL, tileGeometry, tileTone } from './s06-tests.js';
 
 const ROAD_START = 6;
 const ROAD_LEN = 96;
@@ -51,7 +51,15 @@ export default {
         const inkMat = keep(new THREE.MeshStandardMaterial({ color: theme.colors.ink, roughness: .6 }));
         const haloMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.human, transparent: true, opacity: .35, depthWrite: false }));
         const beamMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.human, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-        const crowdMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.ink2 }));
+        const crowdMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        const isNight = () => ctx.theme.colors.ink.getHSL({}).l > .5;
+        const rigMat = keep(new THREE.MeshBasicMaterial({ color: 0x1b2a45 }));
+        const lipMat = keep(new THREE.MeshBasicMaterial({ color: theme.colors.machine }));
+        const fadeCv = document.createElement('canvas'); fadeCv.width = 4; fadeCv.height = 256;
+        const fadeG = fadeCv.getContext('2d'), ramp = fadeG.createLinearGradient(0, 0, 0, 256);
+        ramp.addColorStop(0, '#fff'); ramp.addColorStop(.35, '#777'); ramp.addColorStop(1, '#000');
+        fadeG.fillStyle = ramp; fadeG.fillRect(0, 0, 4, 256);
+        beamMat.alphaMap = keep(new THREE.CanvasTexture(fadeCv));
 
         // ---------- the road ----------
         const roadGeo = keep(new THREE.PlaneGeometry(2.6, ROAD_LEN).rotateX(-Math.PI / 2).translate(0, 0, -ROAD_LEN / 2));
@@ -61,7 +69,7 @@ export default {
         const edgeGeo = keep(new THREE.PlaneGeometry(.05, ROAD_LEN).rotateX(-Math.PI / 2).translate(0, .005, -ROAD_LEN / 2));
         [-1.3, 1.3].forEach((x) => { const e = new THREE.Mesh(edgeGeo, edgeMat); e.position.set(x, 0, ROAD_START); root.add(e); });
         // the light that travels with you: a centre strip that grows as the scene plays
-        const stripGeo = keep(new THREE.PlaneGeometry(.18, ROAD_LEN).rotateX(-Math.PI / 2).translate(0, .01, -ROAD_LEN / 2));
+        const stripGeo = keep(new THREE.PlaneGeometry(.1, ROAD_LEN + 9.9).rotateX(-Math.PI / 2).translate(0, .01, -(ROAD_LEN + 9.9) / 2));
         const strip = new THREE.Mesh(stripGeo, litMat);
         strip.position.z = ROAD_START;
         strip.scale.z = .001;
@@ -71,7 +79,7 @@ export default {
         // roadside lamps: one InstancedMesh
         const lampSpacing = quality === 'low' ? 4 : 2.5;
         const lampRows = Math.floor(ROAD_LEN / lampSpacing);
-        const lampGeo = keep(new THREE.SphereGeometry(.07, 8, 6));
+        const lampGeo = keep(new THREE.SphereGeometry(.032, 10, 8));
         const lamps = new THREE.InstancedMesh(lampGeo, lampMat, lampRows * 2);
         const m4 = new THREE.Matrix4();
         for (let i = 0; i < lampRows; i++) {
@@ -80,12 +88,12 @@ export default {
         root.add(lamps);
 
         const place = wallPlace(ctx);
-        const tileMat = keep(new THREE.MeshStandardMaterial({ color: theme.colors.good, roughness: .55, metalness: 0, transparent: true }));
-        const tiles = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(WALL.STEP * .82, WALL.STEP * .82, .12)), tileMat, WALL.N);
+        const tileMat = keep(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .38, metalness: .05, transparent: true }));
+        const tiles = new THREE.InstancedMesh(keep(tileGeometry()), tileMat, WALL.N);
         tiles.frustumCulled = false;
         root.add(tiles);
         const LANES = 5;
-        const wallQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, isMobile ? 0 : -.12, 0));
+        const wallQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, isMobile ? 0 : WALL.YAW, 0));
         const flatQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
         const paving = Array.from({ length: WALL.N }, (_, i) => {
             const c = i % WALL.COLS, r = Math.floor(i / WALL.COLS);
@@ -109,7 +117,10 @@ export default {
             tiles.instanceMatrix.needsUpdate = true;
         };
         const tintPaving = () => {
-            tileMat.color.copy(ctx.theme.colors.good).lerp(ctx.theme.colors.machine, Math.min(1, lay.tone * .75));
+            const c = new THREE.Color();
+            const even = Math.min(1, lay.tone * .75);
+            for (let i = 0; i < WALL.N; i++) tiles.setColorAt(i, tileTone(ctx.theme.colors, i, c).lerp(ctx.theme.colors.machine, even));
+            tiles.instanceColor.needsUpdate = true;
             tileMat.opacity = 1 - .72 * lay.tone;
         };
         drawPaving(); tintPaving();
@@ -117,7 +128,6 @@ export default {
         // ---------- checkpoints: roadside posts with their text in 3D (item 66) ----------
         // Each sign is a thick panel (a box) with its face drawn on a 2x canvas, so the words sit in the
         // world, turn toward the road, and slide past and behind the camera as the visitor scrolls.
-        const postGeo = keep(new THREE.CylinderGeometry(.04, .04, 1, 8).translate(0, .5, 0));
         const bulbGeo = keep(new THREE.SphereGeometry(.22, 20, 14));
         const haloGeo = keep(new THREE.RingGeometry(.35, .5, 40).rotateX(-Math.PI / 2));
         const maxAniso = ctx.renderer?.capabilities?.getMaxAnisotropy?.() ?? 4;
@@ -127,67 +137,78 @@ export default {
             const { cv, spec } = sg;
             const g = cv.getContext('2d');
             const W = cv.width, H = cv.height, k = W / 1024;
-            const col = ctx.theme.colors;
-            g.clearRect(0, 0, W, H);
-            g.fillStyle = css(col.surfaceSolid);
-            g.beginPath(); g.roundRect(0, 0, W, H, 28 * k); g.fill();
-            g.fillStyle = css(col.human); g.fillRect(0, 0, 14 * k, H); // accent edge = the checkpoint colour
-            let y = 64 * k;
-            if (spec.kicker) {
-                g.fillStyle = css(col.human);
-                g.font = `600 ${44 * k}px Inter, system-ui, sans-serif`;
-                g.fillText(spec.kicker.toUpperCase(), 64 * k, y + 40 * k); y += 84 * k;
-            }
-            g.fillStyle = css(col.ink);
-            const serif = (px) => { g.font = `${spec.italic ? 'italic ' : ''}400 ${px}px Fraunces, Georgia, serif`; };
-            serif(spec.size * k);
-            const size = spec.size * k * Math.min(1, (W - 124 * k) / Math.max(...spec.lines.map((line) => g.measureText(line).width)));
-            serif(size);
-            for (const line of spec.lines) { g.fillText(line, 64 * k, y + size * .86); y += size * 1.18; }
-            if (spec.foot) {
-                g.fillStyle = css(col.ink);
-                g.font = `600 ${spec.footSize * k}px Inter, system-ui, sans-serif`;
-                g.fillText(spec.foot, 64 * k, y + spec.footSize * k * .95);
-            }
+            const tone = isNight() ? { cloth: '#f3f5f8', text: '#0c1424', mark: '#2f5d9e' } : { cloth: '#14294d', text: '#ffffff', mark: '#a9c8f5' };
+            g.fillStyle = tone.cloth; g.fillRect(0, 0, W, H);
+            const pad = 72 * k, room = W - pad * 2, tx = spec.center ? W / 2 : pad;
+            const write = (font, px, text, x, y) => { const z = px / 16; g.save(); g.translate(x, y); g.scale(z, z); g.font = font(16); g.fillText(text, 0, 0); g.restore(); };
+            const footFont = (px) => `600 ${px}px Fraunces, Georgia, serif`;
+            const fit = (font, px, texts) => { g.font = font(16); return Math.min(px, 16 * room / Math.max(...texts.map((t) => g.measureText(t).width))); };
+            const kickFont = (px) => `italic 600 ${px}px Fraunces, Georgia, serif`;
+            const lineFont = (px) => `${spec.italic ? 'italic ' : ''}500 ${px}px Fraunces, Georgia, serif`;
+            const kick = spec.kicker ? fit(kickFont, (spec.kicker.length > 14 ? 66 : 128) * k, [spec.kicker]) : 0;
+            const size = fit(lineFont, spec.size * k, spec.lines);
+            const foot = spec.foot ? spec.footSize * k : 0;
+            let y = (H - (kick * 1.2 + size * 1.18 * spec.lines.length + foot * 1.25)) / 2;
+            g.textAlign = spec.center ? 'center' : 'left';
+            if (kick) { g.fillStyle = tone.mark; write(kickFont, kick, spec.kicker, tx, y + kick * .84); y += kick * 1.2; }
+            g.fillStyle = tone.text;
+            for (const line of spec.lines) { write(lineFont, size, line, tx, y + size * .86); y += size * 1.18; }
+            if (foot) { g.fillStyle = tone.mark; write(footFont, foot, spec.foot, tx, y + foot * 1.05); }
             sg.tex.needsUpdate = true;
         };
         // spec: { kicker, lines, size, foot, footSize, italic }, h = canvas height at 1024 wide
+        const poleGeo = keep(new THREE.BoxGeometry(.035, 1, .035).translate(0, .5, 0));
+        const barGeo = keep(new THREE.BoxGeometry(1, .035, .035));
+        const sway = (t) => signs.forEach((sg, n) => {
+            if (Math.abs(ctx.camera.position.z - sg.z) > 26) return;
+            const pos = sg.cloth.attributes.position, col = sg.cloth.attributes.color;
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i), hang = .5 - pos.getY(i) / sg.h, a = x * 2.1 + hang * 1.4 - t * 1.5 + n;
+                pos.setZ(i, (Math.sin(a) * .07 + Math.sin(a * .53 + 1) * .05) * (.15 + hang));
+                const shade = .93 + .07 * Math.cos(a) * Math.min(1, .3 + hang);
+                col.setXYZ(i, shade, shade, shade);
+            }
+            pos.needsUpdate = true; col.needsUpdate = true;
+        });
         const makeSign = ({ z, side, w, h, spec, y = 1.9, yaw = .5, x }) => {
             const cv = document.createElement('canvas');
             cv.width = 2048; cv.height = Math.round(2048 * h / w);
             const tex = keep(new THREE.CanvasTexture(cv));
             tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
-            const face = keep(new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+            const face = keep(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, toneMapped: false }));
             const g = new THREE.Group();
-            g.position.set(x ?? side * (isMobile ? 2 : 2.9), 0, z);
+            g.position.set(x ?? side * (isMobile ? 2 : 3.7), 0, z);
             const panel = new THREE.Group();
             panel.position.y = y;
             panel.rotation.y = -side * yaw; // turn the face toward the oncoming camera
-            const back = new THREE.Mesh(keep(new THREE.BoxGeometry(w + .06, h + .06, .12)), inkMat);
-            back.position.z = -.07; panel.add(back);
-            const front = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), face);
+            const cloth = keep(new THREE.PlaneGeometry(w, h, 28, 10));
+            cloth.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cloth.attributes.position.count * 3).fill(1), 3));
+            const front = new THREE.Mesh(cloth, face);
+            if (side) {
+                [-1, 1].forEach((sd) => { const pole = new THREE.Mesh(poleGeo, lipMat); pole.scale.y = y + h / 2 + .06; pole.position.set(sd * (w / 2 + .07), -y, 0); panel.add(pole); });
+                const bar = new THREE.Mesh(barGeo, lipMat); bar.scale.x = w + .175; bar.position.y = h / 2 + .05; panel.add(bar);
+            }
             panel.add(front);
             g.add(panel);
-            const post = new THREE.Mesh(postGeo, inkMat); post.scale.y = y - h / 2; post.position.x = 0; g.add(post);
-            const on = new THREE.Mesh(bulbGeo, litMat); on.position.set(side * -(w / 2 + .2), .25, 0); on.scale.setScalar(.001); g.add(on);
-            const halo = new THREE.Mesh(haloGeo, haloMat); halo.position.set(on.position.x, .02, 0); halo.scale.setScalar(.001); g.add(halo);
+                        const on = new THREE.Mesh(bulbGeo, litMat); on.position.set(side * -(w / 2 + .2), .25, 0); on.scale.setScalar(.001); on.visible = false; g.add(on);
+            const halo = new THREE.Mesh(haloGeo, haloMat); halo.position.set(on.position.x, .02, 0); halo.scale.setScalar(.001); halo.visible = false; g.add(halo);
             panel.scale.setScalar(.001);
             root.add(g);
-            const sg = { g, panel, on, halo, cv, tex, spec };
+            const sg = { g, panel, on, halo, cv, tex, spec, cloth, h, z };
             drawSign(sg); signs.push(sg);
             return sg;
         };
-        const sw2 = isMobile ? 2.4 : 3.2;
-        const c2020 = makeSign({ z: -6, side: -1, w: sw2, h: sw2 * .42, spec: { kicker: MS[0].when, lines: MS[0].lines, size: 92 } });
-        const cMoments = makeSign({ z: -17, side: 1, w: sw2, h: sw2 * .5, spec: { kicker: MS[1].when, lines: MS[1].lines, size: 70 } });
-        const c2024 = makeSign({ z: -28, side: -1, w: sw2 * 1.1, h: sw2 * 1.1 * .36, y: 2.3, spec: { kicker: MS[2].when, lines: MS[2].lines, size: 108 } });
-        const cNow = makeSign({ z: -40, side: 1, w: sw2, h: sw2 * .3, yaw: .35, spec: { kicker: MS[3].when, lines: MS[3].lines, size: 88, italic: true } });
+        const sw2 = isMobile ? 2.4 : 4.4;
+        const c2020 = makeSign({ z: -6, side: -1, w: sw2, h: sw2 * .46, spec: { kicker: MS[0].when, lines: MS[0].lines, size: 92 } });
+        const cMoments = makeSign({ z: -17, side: 1, w: sw2, h: sw2 * .5, y: 2, spec: { kicker: MS[1].when, lines: MS[1].lines, size: 70 } });
+        const c2024 = makeSign({ z: -28, side: -1, w: sw2 * 1.1, h: sw2 * 1.1 * .38, y: 2.3, spec: { kicker: MS[2].when, lines: MS[2].lines, size: 108 } });
+        const cNow = makeSign({ z: -40, side: 1, w: sw2, h: sw2 * .36, yaw: .35, spec: { kicker: MS[3].when, lines: MS[3].lines, size: 88, italic: true } });
         // the highway gantry: a big sign spanning the road
         const gw = isMobile ? 3.6 : 5.2;
-        const cTedx = makeSign({ z: -70, side: 0, x: 0, w: gw, h: gw * .5, y: 3.6, yaw: 0, spec: { kicker: journey.event.kicker, lines: journey.event.lines, size: 96, foot: journey.event.foot, footSize: 64 } });
-        const gantryGeo = keep(new THREE.BoxGeometry(.18, 1, .18).translate(0, .5, 0));
-        [-1, 1].forEach((sd) => { const leg = new THREE.Mesh(gantryGeo, inkMat); leg.scale.y = 3.6 + gw * .25; leg.position.set(sd * (gw / 2 + .2), 0, 0); cTedx.g.add(leg); });
-        cTedx.g.children.filter((o) => o.geometry === postGeo).forEach((o) => { o.visible = false; });
+        const cTedx = makeSign({ z: -70, side: 0, x: 0, w: gw, h: gw * .5, y: 3.86, yaw: 0, spec: { kicker: journey.event.kicker, lines: journey.event.lines, center: true, size: 96, foot: journey.event.foot, footSize: 64 } });
+        const gantryGeo = keep(new THREE.BoxGeometry(.035, 1, .035).translate(0, .5, 0));
+        [-1, 1].forEach((sd) => { const leg = new THREE.Mesh(gantryGeo, lipMat); leg.scale.y = 3.9 + gw * .25; leg.position.set(sd * (gw / 2 + .2), 0, 0); cTedx.g.add(leg); });
+        const lintel = new THREE.Mesh(keep(new THREE.BoxGeometry(gw + .435, .035, .035)), lipMat); lintel.position.y = 3.9 + gw * .25; cTedx.g.add(lintel);
         const redrawSigns = () => signs.forEach(drawSign);
         document.fonts?.ready?.then(() => { if (signs.length) redrawSigns(); });
 
@@ -213,11 +234,11 @@ export default {
         const helix = new THREE.Curve();
         helix.getPoint = (t, out = new THREE.Vector3()) => out.set(Math.cos(t * Math.PI * 10) * .45, t * .6, Math.sin(t * Math.PI * 10) * .45);
         const cableGeo = keep(new THREE.TubeGeometry(helix, quality === 'low' ? 120 : 240, .035, 6, false));
-        const cable = new THREE.Mesh(cableGeo, litMat);
+        const cable = new THREE.Mesh(cableGeo, lipMat);
         cable.position.set(1.9, 0, -14);
         root.add(cable);
         const switchGeo = keep(new THREE.BoxGeometry(1.1, .22, .5));
-        const sw = new THREE.Mesh(switchGeo, inkMat); sw.position.set(-2.2, .5, -15); root.add(sw);
+        const sw = new THREE.Mesh(switchGeo, rigMat); sw.position.set(-2.2, .5, -15); root.add(sw);
         const portGeo = keep(new THREE.BoxGeometry(.08, .06, .02));
         const ports = new THREE.InstancedMesh(portGeo, litMat, 8);
         for (let i = 0; i < 8; i++) { m4.makeTranslation(-.42 + i * .12, 0, .26); ports.setMatrixAt(i, m4); }
@@ -229,10 +250,10 @@ export default {
         const bodyGeo = keep(new THREE.BoxGeometry(.7, .45, .4));
         const lensGeo = keep(new THREE.CylinderGeometry(.15, .17, .35, 16).rotateX(Math.PI / 2));
         const legGeo = keep(new THREE.CylinderGeometry(.02, .02, 1.3, 6).translate(0, -.65, 0));
-        const camBody = new THREE.Mesh(bodyGeo, inkMat); camBody.position.y = 1.35; broadcast.add(camBody);
-        const lens = new THREE.Mesh(lensGeo, inkMat); lens.position.set(0, 1.35, .37); broadcast.add(lens);
+        const camBody = new THREE.Mesh(bodyGeo, rigMat); camBody.position.y = 1.35; broadcast.add(camBody);
+        const lens = new THREE.Mesh(lensGeo, rigMat); lens.position.set(0, 1.35, .37); broadcast.add(lens);
         const tally = new THREE.Mesh(bulbGeo, litMat); tally.scale.setScalar(.18); tally.position.set(.25, 1.62, .1); broadcast.add(tally);
-        [0, 2.1, 4.2].forEach((a) => { const l = new THREE.Mesh(legGeo, inkMat); l.position.y = 1.15; l.rotation.set(Math.cos(a) * .35, 0, Math.sin(a) * .35); broadcast.add(l); });
+        [0, 2.1, 4.2].forEach((a) => { const l = new THREE.Mesh(legGeo, rigMat); l.position.y = 1.15; l.rotation.set(Math.cos(a) * .35, 0, Math.sin(a) * .35); broadcast.add(l); });
         root.add(broadcast);
         const moments = [cable, sw, broadcast];
         moments.forEach((o) => o.scale.setScalar(.001));
@@ -243,46 +264,49 @@ export default {
         stageG.scale.setScalar(isMobile ? .7 : .85); // keep the stage and crowd clear of the text column
         root.add(stageG);
         const deckGeo = keep(new THREE.BoxGeometry(12, .6, 5));
-        const deck = new THREE.Mesh(deckGeo, inkMat); deck.position.y = .3; stageG.add(deck);
-        const trussV = keep(new THREE.BoxGeometry(.25, 6, .25));
-        const trussH = keep(new THREE.BoxGeometry(12.5, .25, .25));
-        [-6.1, 6.1].forEach((x) => { const t = new THREE.Mesh(trussV, inkMat); t.position.set(x, 3, -1.8); stageG.add(t); });
-        const beam = new THREE.Mesh(trussH, inkMat); beam.position.set(0, 6, -1.8); stageG.add(beam);
+        const deck = new THREE.Mesh(deckGeo, rigMat); deck.position.y = .3; stageG.add(deck);
+        const lip = new THREE.Mesh(keep(new THREE.BoxGeometry(12.02, .05, .05)), lipMat); lip.position.set(0, .6, 2.5); stageG.add(lip);
+        const aisleLen = 10;
+        const aisle3d = new THREE.Mesh(keep(new THREE.PlaneGeometry(2.6, aisleLen).rotateX(-Math.PI / 2)), roadMat); aisle3d.position.set(0, 0, -90 - aisleLen / 2); root.add(aisle3d);
+        [-1.3, 1.3].forEach((x) => { const e = new THREE.Mesh(keep(new THREE.PlaneGeometry(.05, aisleLen).rotateX(-Math.PI / 2)), edgeMat); e.position.set(x, .005, -90 - aisleLen / 2); root.add(e); });
+        const trussV = keep(new THREE.BoxGeometry(.07, 6.6, .07));
+        const trussH = keep(new THREE.BoxGeometry(12.6, .07, .07));
+        [-6.25, -5.95, 5.95, 6.25].forEach((x) => { const t = new THREE.Mesh(trussV, rigMat); t.position.set(x, 3.3, -1.8); stageG.add(t); });
+        [6.3, 6.6].forEach((y) => { const beam = new THREE.Mesh(trussH, rigMat); beam.position.set(0, y, -1.8); stageG.add(beam); });
         // truss lights + spotlight beams (open cones), swept by onFrame as idle motion
         const spotCount = isMobile ? 4 : 6;
-        const coneGeo = keep(new THREE.ConeGeometry(1.4, 7, 24, 1, true).translate(0, -3.5, 0));
+        const coneGeo = keep(new THREE.ConeGeometry(1.25, 9, 40, 1, true).translate(0, -4.5, 0));
         const cans = [];
         const spots = [];
         for (let i = 0; i < spotCount; i++) {
             const x = -5 + (10 / (spotCount - 1)) * i;
-            const pivot = new THREE.Group(); pivot.position.set(x, 5.8, -1.6); stageG.add(pivot);
-            const can = new THREE.Mesh(bulbGeo, dimMat); can.scale.setScalar(.7); pivot.add(can);
+            const pivot = new THREE.Group(); pivot.position.set(x, 6.3, -1.6); stageG.add(pivot);
+            const can = new THREE.Mesh(bulbGeo, rigMat); can.scale.setScalar(.5); pivot.add(can);
             const canOn = new THREE.Mesh(bulbGeo, litMat); canOn.scale.setScalar(.001); pivot.add(canOn);
             const cone = new THREE.Mesh(coneGeo, beamMat); pivot.add(cone);
             pivot.rotation.x = .55;
             cans.push(canOn); spots.push({ pivot, phase: i * 1.3 });
         }
         // LED wall (item 81): the track title is a title card on the stage screen, not a DOM pill
-        const ledCv = document.createElement('canvas'); ledCv.width = 2048; ledCv.height = 820;
+        const ledCv = document.createElement('canvas'); ledCv.width = 2048; ledCv.height = 900;
         const ledTex = keep(new THREE.CanvasTexture(ledCv)); ledTex.colorSpace = THREE.SRGBColorSpace; ledTex.anisotropy = maxAniso;
         const ledMat = keep(new THREE.MeshBasicMaterial({ map: ledTex, transparent: true, opacity: 0, toneMapped: false }));
-        const ledW = 8.6, ledH = ledW * 820 / 2048;
-        const ledFrame = new THREE.Mesh(keep(new THREE.BoxGeometry(ledW + .2, ledH + .2, .15)), inkMat);
-        ledFrame.position.set(0, 3.45, -2.05); stageG.add(ledFrame);
+        const ledW = 10.8, ledH = ledW * 900 / 2048;
+        const ledFrame = new THREE.Mesh(keep(new THREE.BoxGeometry(ledW + .06, ledH + .06, .1)), rigMat);
+        ledFrame.position.set(0, 3.5, -2.05); stageG.add(ledFrame);
         const led = new THREE.Mesh(keep(new THREE.PlaneGeometry(ledW, ledH)), ledMat);
-        led.position.set(0, 3.45, -1.96); stageG.add(led);
+        led.position.set(0, 3.5, -1.96); stageG.add(led);
         const drawLed = () => {
             const g = ledCv.getContext('2d'); const W = ledCv.width, H = ledCv.height;
             const col = ctx.theme.colors;
-            g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, W, H); // an LED panel is dark in either theme
-            g.fillStyle = css(col.human); g.fillRect(0, H - 18, W, 18);
-            g.textAlign = 'center';
-            g.fillStyle = '#c9ccd2'; g.font = '600 64px Inter, system-ui, sans-serif';
-            g.letterSpacing = '12px'; g.fillText('NOW PLAYING', W / 2, 230); g.letterSpacing = '0px';
-            g.fillStyle = '#f5f5f2'; g.font = 'italic 400 260px Fraunces, Georgia, serif';
-            g.fillText('Multo', W / 2, 500);
-            g.fillStyle = '#b9bcc2'; g.font = '500 92px Inter, system-ui, sans-serif';
-            g.fillText('Cup of Joe', W / 2, 660);
+            const sky = g.createLinearGradient(0, 0, W, H);
+            sky.addColorStop(0, '#0d2450'); sky.addColorStop(.55, '#1f4a8a'); sky.addColorStop(1, '#5b8fd6');
+            g.fillStyle = sky; g.fillRect(0, 0, W, H);
+            g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.arc(W * .8, H * .3, H * .62, 0, Math.PI * 2); g.fill();
+            g.textAlign = 'left'; g.fillStyle = '#fff';
+            g.font = 'italic 300 560px Fraunces, Georgia, serif'; g.fillText('Multo', 110, H - 210);
+            g.font = '400 104px Fraunces, Georgia, serif'; g.fillText('Cup of Joe', 130, H - 72);
+            g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'italic 400 60px Fraunces, Georgia, serif'; g.fillText('Now playing', W - 110, H - 80);
             ledTex.needsUpdate = true;
         };
         drawLed();
@@ -290,8 +314,8 @@ export default {
         // the crowd (item 67): 400 small people, a head and shoulders each, with an aisle down the middle that the
         // road leads into, so the camera can glide between them to the stage
         const crowdG = new THREE.Group();
-        const headGeo = keep(new THREE.SphereGeometry(.1, 10, 8));
-        const bodyGeo2 = keep(new THREE.CylinderGeometry(.13, .19, .7, 8).translate(0, .35, 0));
+        const headGeo = keep(new THREE.SphereGeometry(.098, 14, 10).scale(.88, 1.12, .95));
+        const bodyGeo2 = keep(new THREE.LatheGeometry([[.15, 0], [.158, .25], [.172, .48], [.17, .57], [.14, .635], [.09, .675], [.05, .7], [.044, .78]].map(([x, y]) => new THREE.Vector2(x, y)), 16).scale(1.12, 1, .68));
         const heads = new THREE.InstancedMesh(headGeo, crowdMat, CROWD);
         const bodies = new THREE.InstancedMesh(bodyGeo2, crowdMat, CROWD);
         const seat = [];
@@ -309,24 +333,35 @@ export default {
                 const [x, z, p, sc] = seat[i];
                 const y = jump ? Math.max(0, Math.sin(t * 3 + p)) * jump : 0;
                 m4.makeScale(sc, sc, sc).setPosition(x, y, z); bodies.setMatrixAt(i, m4);
-                m4.makeScale(sc, sc, sc).setPosition(x, y + .82 * sc, z); heads.setMatrixAt(i, m4);
+                m4.makeScale(sc, sc, sc).setPosition(x, y + .86 * sc, z); heads.setMatrixAt(i, m4);
             }
             heads.instanceMatrix.needsUpdate = true; bodies.instanceMatrix.needsUpdate = true;
         };
-        placeCrowd();
+        const tintCrowd = () => {
+            const night = isNight(), near = new THREE.Color(night ? 0x13203a : 0x14294d), far = new THREE.Color(night ? 0x86b0ea : 0x7fa3d8), c = new THREE.Color();
+            seat.forEach(([, z], i) => {
+                const d = THREE.MathUtils.clamp((z - 4.2) / 9.6, 0, 1);
+                c.copy(far).lerp(near, Math.pow(d, .7)); bodies.setColorAt(i, c);
+                heads.setColorAt(i, c.lerp(far, .16));
+            });
+            bodies.instanceColor.needsUpdate = true; heads.instanceColor.needsUpdate = true;
+            rigMat.color.set(night ? 0x2a3d61 : 0x14294d);
+        };
+        placeCrowd(); tintCrowd();
         crowdG.add(bodies, heads);
         crowdG.scale.y = .001;
         stageG.add(crowdG);
 
         // ---------- idle motion (not story beats) ----------
         const offFrame = ctx.onFrame((dt, t) => {
+            sway(ctx.reducedMotion ? 0 : t);
             for (const s of spots) { s.pivot.rotation.z = Math.sin(t * .7 + s.phase) * .45; }
             if (crowdG.scale.y > .5 && !ctx.reducedMotion) placeCrowd(t, .08 * Math.min(1, vol.v * 1.5));
         });
         const offTheme = ctx.onTheme((th) => {
             roadMat.color.copy(th.colors.machine); edgeMat.color.copy(th.colors.machine);
             litMat.color.copy(th.colors.human); haloMat.color.copy(th.colors.human); beamMat.color.copy(th.colors.human);
-            dimMat.color.copy(th.colors.muted); lampMat.color.copy(th.colors.muted); tintPaving(); inkMat.color.copy(th.colors.ink); crowdMat.color.copy(th.colors.ink2);
+            dimMat.color.copy(th.colors.muted); lampMat.color.copy(th.colors.muted); tintPaving(); inkMat.color.copy(th.colors.ink); lipMat.color.copy(th.colors.machine); tintCrowd();
             redrawSigns(); drawLed();
         });
 
@@ -366,7 +401,7 @@ export default {
 
         const C = [0, 1.5, STAGE_Z]; // stage centre (scene-local)
         // desktop: the desk sits on the right, so the stage shots aim a little right and the stage reads left of it
-        const px = isMobile ? 0 : 2.2;
+        const px = isMobile ? 0 : 3.3;
         const shot = (p, t, fov = 45) => ({ position: [p[0] + ox, p[1], p[2]], target: [t[0] + ox, t[1], t[2]], fov });
         const cam1 = shot([px, 5.5, STAGE_Z + 22], [px, 2, STAGE_Z], 46);
         const cam2 = shot([1.2 + px, 2.6, STAGE_Z + 10], [px, 2.4, STAGE_Z - 1], 38);
@@ -456,8 +491,8 @@ export default {
         const aisle = (z, y, tz, ty, fov) => shot([0, y, z], [0, ty, tz], fov);
         tl.addLabel('party')
             .fromTo(crowdG.scale, { y: .001 }, { y: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party')
-            .fromTo(beamMat, { opacity: 0 }, { opacity: .16, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.2')
-            .add(cans.map((c) => pop(c, .7, .5)), 'party+=.2')
+            .fromTo(beamMat, { opacity: 0 }, { opacity: .5, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.2')
+            .add(cans.map((c) => pop(c, .4, .5)), 'party+=.2')
             .fromTo(ledMat, { opacity: 0 }, { opacity: 1, duration: DUR.slow, ease: SPRING, immediateRender: false }, 'party+=.3')
             .fromTo(vol, { v: 0 }, { v: .45, duration: 1.6, ease: 'none', immediateRender: false, onUpdate: setVol }, 'party')
             .add(director.path([

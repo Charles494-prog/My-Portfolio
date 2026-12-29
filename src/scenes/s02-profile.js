@@ -101,6 +101,7 @@ export default {
 
         const tl = gsap.timeline();
         // Beat 0 (item 22): the chat from Part 1; right-click Charles's avatar -> View profile -> chat fades out.
+        tl.set([picker, stats, comment], { autoAlpha: 0 }, 0);
         const hov = (el) => (f) => el.classList.toggle('is-hover', f);
         tl.add(cursor.enter(chatAv, { from: 'right' }), .3)
             .add(cursor.hover(chatAv, { hold: .2, move: .3 }))
