@@ -1,6 +1,7 @@
 import { KIT } from './kit.js';
 import DATA, { experience } from '../data/portfolio.js';
 import { esc } from '../data/render.js';
+import { NO_LINK_NOTE } from '../scenes/projects.js';
 import { TONES } from './blocks.js';
 
 const { person, reports, tests, journey, work, skills, education, badges, awards, contact, projects } = DATA;
@@ -12,7 +13,7 @@ const DONE = {
     video: 'Edit gaming and film content, motion graphics and color.',
     staff: 'Office work alongside college.',
 };
-const CARDS = ['eskwela', 'repwise', 'stride', 'bluffshow', 'soundboard', 'dungeon', 'social', 'battlerealms'];
+const CARDS = ['eskwela', 'repwise', 'stride', 'ipon', 'bluffshow', 'soundboard', 'dungeon', 'social', 'battlerealms'];
 const ACCENTS = ['software', 'broadcast', 'systems'];
 const SHOWN_TOOLS = 3;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -24,7 +25,8 @@ const NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>';
 const ARROW = '<svg class="lf-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg>';
 const PLUS = '<svg class="lf-plus" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/><path class="v" d="M10 3v14"/></svg>';
 const out = (href, text) => `<a class="lf-a" href="${esc(href)}" target="_blank" rel="noopener"><span>${text}</span>${ARROW}${NEW_TAB}</a>`;
-const pictured = (p, i) => `<li class="lf-t-${ACCENTS[i % ACCENTS.length]}"><a class="lf-pic" href="${esc(linkOf(p).href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/img/project-${p.id}.webp" width="1000" height="750" alt="" loading="lazy" decoding="async"></a><h3>${esc(p.name)}</h3><p>${esc(firstLine(p.desc))}</p>${p.credit ? `<p class="lf-credit">${esc(p.credit)}</p>` : ''}${projectLink(p)}</li>`;
+const picture = (p) => { const img = `<img src="/img/project-${p.id}.webp" width="1000" height="750" alt="" loading="lazy" decoding="async">`; return linkOf(p) ? `<a class="lf-pic" href="${esc(linkOf(p).href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img}</a>` : `<span class="lf-pic">${img}</span>`; };
+const pictured = (p, i) => `<li class="lf-t-${ACCENTS[i % ACCENTS.length]}">${picture(p)}<h3>${esc(p.name)}</h3><p>${esc(firstLine(p.desc))}</p>${p.credit ? `<p class="lf-credit">${esc(p.credit)}</p>` : ''}${linkOf(p) ? projectLink(p) : `<span class="lf-quiet">${NO_LINK_NOTE}</span>`}</li>`;
 const projectLink = (p) => { const f = linkOf(p), text = esc(f.action || (f.type === 'repo' ? 'View on GitHub' : 'Visit the website')); return `<a class="lf-go" data-text="${text}" href="${esc(f.href)}" target="_blank" rel="noopener">${text}<span class="sr-only">, ${esc(p.name)}</span>${NEW_TAB}</a>`; };
 const stage = (id, label) => `<div class="lf-stage lf-stage--${id}" data-stage="${id}" role="img" aria-label="${esc(label)}"><canvas aria-hidden="true"></canvas></div>`;
 

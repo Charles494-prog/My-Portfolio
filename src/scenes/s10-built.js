@@ -5,7 +5,7 @@
 // the visitor browses folders, README.txt and .exe files themselves (the only data-visitor area) ->
 // on > the cursor clicks the window's close button and the browser closes (lead-in to the macOS desktop, s11).
 import './s10-built.css';
-import { PROJECTS, byId, pathTo, infoOf, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
+import { PROJECTS, byId, pathTo, infoOf, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE, NO_LINK_NOTE } from './projects.js';
 import { createSwitcher } from '../shell/apple.js';
 import { phoneDesk } from './ios-desk.js';
 import { SPRING, SPRING_SOFT, SPRING_POP, MOVE, EXIT, DUR, STAGGER } from '../shell/motion.js';
@@ -38,7 +38,7 @@ function infoHTML(id) {
     const i = infoOf(id);
     const tail = i.locked
         ? `<p class="s10-note">${LOCK.replace('pj-lock', 's10-badge')}<span>${esc(CONFIDENTIAL_NOTE)}</span></p>${i.context ? `<p class="s10-muted">${esc(i.context)}</p>` : ''}`
-        : i.launcher ? `<p>Open <strong>${esc(i.launcher)}</strong> to visit the project.</p>` : '<p class="s10-muted">Download link coming soon.</p>';
+        : i.launcher ? `<p>Open <strong>${esc(i.launcher)}</strong> to visit the project.</p>` : `<p class="s10-muted">${NO_LINK_NOTE}.</p>`;
     return `<p class="s10-viewer__title">${esc(i.title)}</p><p>${esc(i.desc)}</p>${tail}`;
 }
 

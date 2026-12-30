@@ -149,7 +149,7 @@ html[data-view="lofi"] .view-switch__opt { border-radius: 8px; font-size: .85rem
 .lf-lead > .lf-shot { grid-column: 1 / -1; position: relative; aspect-ratio: 2 / 1; width: 100%; max-height: 78svh; }
 .lf-lead h3 { max-width: 11em; font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5.6rem); line-height: .98; letter-spacing: -.035em; }
 .lf-lead p { margin: .35rem 0 .75rem; max-width: 28rem; }
-.lf-best { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(3.5rem, 5vw, 4.5rem) clamp(1.75rem, 2.6vw, 3rem); margin-top: clamp(4rem, 8vw, 8rem) !important; }
+.lf-best { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(3.5rem, 5vw, 4.5rem) clamp(1.75rem, 2.6vw, 3rem); margin-top: clamp(4rem, 8vw, 8rem) !important; }
 .lf-best > li:not(.lf-glide) { display: flex; flex-direction: column; align-items: flex-start; }
 .lf-best p { margin: .5rem 0 .9rem; font-size: 1rem; line-height: 1.45; }
 .lf-best h3 { font-size: 1.3rem; line-height: 1.15; text-wrap: balance; }
@@ -329,10 +329,10 @@ html[data-view="lofi"] .rv__seg::before { border-radius: 8px; }
 .lf-go { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem 1.25rem; overflow: hidden; border: 1.5px solid var(--word, var(--ink)); border-radius: 2px; color: var(--word, var(--ink)); font-size: 1rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; }
 .lf-go::after { content: attr(data-text) / ""; position: absolute; inset: -1.5px; display: flex; align-items: center; justify-content: center; padding: inherit; background: var(--word, var(--ink)); color: var(--paper, var(--bg)); clip-path: inset(0 0 0 100%); transition: clip-path .5s cubic-bezier(.65, 0, .35, 1); }
 .lf-best .lf-go { margin-top: auto; }
+.lf-best .lf-quiet { display: flex; align-items: center; min-height: 44px; margin-top: auto; }
 .lf-go:focus-visible::after, .lf-groups summary:focus-visible .lf-go::after, details[open] > summary .lf-go::after { clip-path: inset(0); transition: none; animation: lf-swipe .5s cubic-bezier(.65, 0, .35, 1); }
 @media (hover: hover) { .lf-go:hover::after, .lf-groups summary:hover .lf-go::after { clip-path: inset(0); transition: none; animation: lf-swipe .5s cubic-bezier(.65, 0, .35, 1); } }
 @keyframes lf-swipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@media (min-width: 900px) and (max-width: 1199px) { .lf-best { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .lf-see { width: 100%; padding-inline: .75rem; white-space: nowrap; }
 .lf-see__close, details[open] .lf-see__open { display: none; }
 details[open] .lf-see__close { display: inline; }

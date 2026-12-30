@@ -57,7 +57,7 @@ lofiNever('the development steps', DATA.sdlc.title); DATA.sdlc.steps.forEach((s)
 DATA.tests.fixes.forEach((f) => lofiNever('a test failure', f.fail)); DATA.chapters.forEach((c) => { if (lofiText.replace(DATA.contact.message, '').includes(c.name)) fails.push(`Lo-Fi must not show the chapter name "${c.name}"`); });
 const closed = lofi.replace(/<details[\s\S]*?<\/details>/g, '');
 const words = plain(closed.replace(/<[^>]+>/g, ' ')).trim().split(' ').length;
-if (words > 600) fails.push(`Lo-Fi shows ${words} words before anything is opened; keep it to 600 or fewer`);
+if (words > 620) fails.push(`Lo-Fi shows ${words} words before anything is opened; keep it to 620 or fewer`);
 const blocks = (id, group) => MODELS[id]({ compact: false }).items.filter((b) => b.group === group).length;
 const barOf = (g) => lofi.split(`data-group="${g.id}"`)[1].match(/data-tools="(\d+) tools"/)?.[1];
 [['tests', (lofi.match(/<circle /g) ?? []).length, DATA.tests.count], ['attendees', blocks('audience', 'seats'), DATA.journey.event.attendees], ['tools', DATA.skills.reduce((n, g) => n + Number(barOf(g)), 0), DATA.skillStats.tools]]

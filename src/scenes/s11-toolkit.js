@@ -3,7 +3,7 @@
 // opt-in Tech Stack button. Achievements live in s11b-trophies (terminal).
 import './s11-toolkit.css';
 import { linksBubbleHTML, bindContactPopup } from './contact-links.js';
-import { PROJECTS, byId, pathTo, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE } from './projects.js';
+import { PROJECTS, byId, pathTo, iconOf, esc, LOCK, TYPE_LABEL, CONFIDENTIAL_NOTE, NO_LINK_NOTE } from './projects.js';
 import { createGenie } from '../shell/genie.js';
 import { phoneDesk, originAt } from './ios-desk.js';
 import { statusBar } from '../shell/ios.js';
@@ -113,7 +113,7 @@ export default {
             const link = n.children?.find((c) => c.href);
             const tail = link ? `<a class="s11-link" href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.action || link.meta.replace(/^Opens /, 'Open '))}</a>`
                 : n.confidential ? `<span class="s11-muted">${esc(CONFIDENTIAL_NOTE)}${n.context ? ` ${esc(n.context)}` : ''}</span>`
-                : '<span class="s11-muted">Download link coming soon.</span>';
+                : `<span class="s11-muted">${NO_LINK_NOTE}.</span>`;
             return `<li class="s11-proj">${iconOf(n)}<div>${name}<p class="s11-proj__desc">${esc(n.desc)}</p>${tail}</div></li>`;
         };
         const showFiles = (id) => {

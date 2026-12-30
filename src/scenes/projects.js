@@ -5,6 +5,7 @@
 // `confidential: true` = no link, no download; the polite note is shown instead.
 
 export const CONFIDENTIAL_NOTE = "This project is confidential, so I can’t share the code or a live link. Thank you for understanding.";
+export const NO_LINK_NOTE = 'Personal project, no public link';
 
 const MASKED = 'Part of the name is hidden to keep the client confidential.';
 const readme = (id) => ({ id: `${id}-readme`, name: 'README.txt', type: 'txt', readme: id });
@@ -15,7 +16,7 @@ function project(p) {
     const files = [readme(p.id)];
     if (p.href) files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', href: p.href, action: p.action, source: p.source, meta: p.action || `Opens ${host(p.href)}` });
     else if (p.confidential) files.push(locked(`${p.id}-file`, p.file, p.fileType));
-    else files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', meta: 'Download link coming soon', nolink: true });
+    else files.push({ id: `${p.id}-file`, name: p.file, type: p.fileType || 'exe', meta: NO_LINK_NOTE, nolink: true });
     return { ...p, desc: p.credit ? `${p.desc} ${p.credit}` : p.desc, children: p.children ? [readme(p.id), ...p.children] : files };
 }
 
@@ -26,6 +27,8 @@ export const PROJECTS = [
         desc: 'Offline-first fitness and nutrition app with an AI food scanner that counts calories from one photo.' }),
     project({ id: 'bluffshow', name: 'Celebrity Bluff Game Show', file: 'CelebrityBluff.exe', href: 'https://celebritybluffinstallation.vercel.app', noResume: true,
         desc: 'A TV-style game show for a live event: a big stage screen, a host controller, and phones as team buzzers. Runs on Windows and Linux without internet.' }),
+    project({ id: 'ipon', name: 'Ipon', file: 'Ipon', fileType: 'web', noResume: true,
+        desc: 'A personal money app for the Philippines: type “lunch 120” and it is recorded. It plans each pay, tracks goals and investments, estimates Pag-IBIG MP2 growth, and compares a loan now with buying later. Built in plain JavaScript. Saved numbers stay on the device; questions may go to Google’s AI.' }),
     project({ id: 'thesis', name: 'Traffic System Optimization', file: 'Thesis (in progress)', fileType: 'doc', confidential: true, noResume: true,
         desc: 'AI + Data Analytics and Research, with machine learning in development. My personal thesis, still in progress.',
         context: 'I will share more when it is finished.' }),
