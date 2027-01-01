@@ -27,7 +27,7 @@ export const PROJECTS = [
         desc: 'Offline-first fitness and nutrition app with an AI food scanner that counts calories from one photo.' }),
     project({ id: 'bluffshow', name: 'Celebrity Bluff Game Show', file: 'CelebrityBluff.exe', href: 'https://celebritybluffinstallation.vercel.app', noResume: true,
         desc: 'A TV-style game show for a live event: a big stage screen, a host controller, and phones as team buzzers. Runs on Windows and Linux without internet.' }),
-    project({ id: 'ipon', name: 'Ipon', file: 'GitHub repository', fileType: 'repo', href: 'https://github.com/Charles494-prog/Ipon', noResume: true,
+    project({ id: 'ipon', name: 'Ipon', file: 'Ipon website', fileType: 'web', href: 'https://iponphinstallation.vercel.app', noResume: true,
         desc: 'A financial advisor app for your pay, debts and investments. Made for the Philippines. Ask it anything: it plans your goals, tells you what to do next, compares a loan now with saving for later, and estimates Pag-IBIG MP2 growth, with studies behind its advice. Type “lunch 120” and it is recorded. Built in plain JavaScript. Saved numbers stay on the device; questions may go to Google’s AI.' }),
     project({ id: 'thesis', name: 'Traffic System Optimization', file: 'Thesis (in progress)', fileType: 'doc', confidential: true, noResume: true,
         desc: 'AI + Data Analytics and Research, with machine learning in development. My personal thesis, still in progress.',

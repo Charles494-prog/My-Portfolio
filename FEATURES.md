@@ -141,5 +141,6 @@ Evidence: `.verify/2026-12-29-web-chat-terminal/`.
 ## Ipon in the project list (2026-12-30, separate grade: PASS)
 Evidence: `.verify/2026-12-30-ipon/`.
 - [x] **"Put this project in my portfolio"**: Ipon is a picture card in Lo-Fi, and a folder in Hi-Fi part 10, the Files window of part 11 and the terminal list. No link: it says "Personal project, no public link". The picture shows only the made-up person Alex. Not on the résumé. `src/scenes/projects.js`, `src/lofi/content.js`, `public/img/project-ipon.webp`
+- [ ] **"Point to the Vercel link"**: Ipon now opens https://iponphinstallation.vercel.app instead of its GitHub page (2027-01-02, built, not graded). `src/scenes/projects.js`
 - [x] **Lo-Fi project pictures stand three in a row**: nine cards, so the rows are full (they were four in a row on wide screens and two on tablets). `src/lofi/lofi.css`
 - [x] **Lo-Fi word limit is 620** before anything is opened (was 600), to make room for Ipon. `scripts/check-data.mjs`
